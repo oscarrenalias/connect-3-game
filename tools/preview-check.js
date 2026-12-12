@@ -18,6 +18,19 @@ try {
     dir = await mkdtemp(join(tmpdir(), "duel-"));
     await cp(source, join(dir, "preview"), { recursive: true });
     server = await preview({
+      // Reproduce a cold portrait fetch in the downloaded build. Serve the
+      // actual file after a delay so navigating too early cancels its request.
+      plugins: [
+        {
+          name: "slow-portrait",
+          configurePreviewServer(host) {
+            host.middlewares.use(
+              "/preview/art/mara-idle.webp",
+              (_req, _res, next) => setTimeout(next, 750),
+            );
+          },
+        },
+      ],
       build: { outDir: dir },
       preview: { host: "127.0.0.1", port: 4191, strictPort: true },
     });
@@ -55,7 +68,9 @@ try {
   page.on("console", (m) => {
     if (m.type() === "error") errors.push(m.text());
   });
-  page.on("requestfailed", (r) => errors.push(r.url()));
+  page.on("requestfailed", (r) =>
+    errors.push(r.url() + " " + r.failure()?.errorText),
+  );
   page.on("response", (r) => {
     if (r.status() >= 400 || !r.url().startsWith(base.href))
       errors.push(r.url());
@@ -64,8 +79,11 @@ try {
     (r) => r.url() === new URL("art/hall.webp", base).href,
   );
   await page.goto(base.href);
-  assert((await castle).ok());
+  const landscape = await castle;
+  assert(landscape.ok());
+  await landscape.finished();
   await page.getByText("New character", { exact: true }).click();
+  await page.locator("#hall img.mini").evaluate((img) => img.decode());
   await page.getByText("Begin adventure").click();
   await expect(page.locator(".foe img")).toHaveCount(5);
   await page
