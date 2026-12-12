@@ -23,6 +23,12 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:ci
+      - run: npx playwright install --with-deps webkit
+      - name: Exercise the mobile HUD on WebKit
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+        run: xvfb-run -a npx playwright test -c playwright.webkit.config.js --headed
       - name: Identify the exact build in both artifacts
         run: echo "$GITHUB_SHA" > dist/revision.txt
       - uses: actions/upload-artifact@v4

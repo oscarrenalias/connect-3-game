@@ -30,14 +30,25 @@ const names = ["Mara", "The Warden"],
     S: "Skull",
     E: "Ember Skull · +5 damage",
   };
-function icon(t) {
+function icon(t, size) {
+  const offset = (tiles.indexOf(t) * 100) / (tiles.length - 1);
+  const dimensions = size ? "width:" + size + "px;height:" + size + "px;" : "";
   return (
-    '<i class="icon" title="' +
+    '<img class="icon" alt="' +
     labels[t] +
-    '" style="background-image:url(./art/tiles.png);background-position:' +
-    (tiles.indexOf(t) * 100) / (tiles.length - 1) +
-    '% 0"></i>'
+    '" title="' +
+    labels[t] +
+    '" src="./art/tiles.png" draggable="false" style="' +
+    dimensions +
+    "object-position:" +
+    offset +
+    '% center">'
   );
+}
+function portrait(el, side, state) {
+  const img = el.querySelector(".portrait");
+  const path = "./art/" + manifest.portraits[side][state];
+  if (img.getAttribute("src") !== path) img.setAttribute("src", path);
 }
 function gallery() {
   $("#app").id = "gallery";
@@ -47,14 +58,7 @@ function gallery() {
       .map(
         (n) =>
           '<div class="row">' +
-          [...tiles]
-            .map((t) =>
-              icon(t).replace(
-                'style="',
-                'style="width:' + n + "px;height:" + n + "px;",
-              ),
-            )
-            .join("") +
+          [...tiles].map((t) => icon(t, n)).join("") +
           "</div>",
       )
       .join("") +
@@ -85,7 +89,7 @@ function gallery() {
     names
       .map(
         (n) =>
-          '<article><div class="face"></div><div class="stats"><h3>' +
+          '<article><div class="face"><img class="portrait" alt="" draggable="false"></div><div class="stats"><h3>' +
           n +
           '</h3><div class="life"><div class="bar"><i style="width:70%"></i></div><span>70 / 100</span></div></div></article>',
       )
@@ -94,8 +98,7 @@ function gallery() {
   $("#samples").append(demo);
   const pose = () =>
     document.querySelectorAll("#examples .face").forEach((el, i) => {
-      el.style.backgroundImage =
-        'url("./art/' + manifest.portraits[i][$("#expression").value] + '")';
+      portrait(el, i, $("#expression").value);
     });
   $("#expression").onchange = pose;
   pose();
@@ -130,7 +133,7 @@ async function duel() {
   });
   for (const el of panels)
     el.innerHTML =
-      '<div class="face"></div><div class="stats"><h3></h3><div class="life"><div class="bar"><i></i></div><span></span></div><div class="resources"></div><div class="counters"></div><div class="condition"></div></div><div class="book"></div>';
+      '<div class="face"><img class="portrait" alt="" draggable="false"></div><div class="stats"><h3></h3><div class="life"><div class="bar"><i></i></div><span></span></div><div class="resources"></div><div class="counters"></div><div class="condition"></div></div><div class="book"></div>';
   let s,
     initial,
     actions,
@@ -346,10 +349,7 @@ async function duel() {
               ? "wounded"
               : "idle";
       p.classList.toggle("active", s.phase !== "over" && s.actor === i);
-      p.querySelector(".face").style.backgroundImage =
-        'url("./art/' +
-        manifest.portraits[s.version === 3 ? roster[f.id].portrait : i][state] +
-        '")';
+      portrait(p, s.version === 3 ? roster[f.id].portrait : i, state);
       p.dataset.state = state;
       names[i] =
         s.version === 3 ? roster[f.id].name : ["Mara", "The Warden"][i];
@@ -358,12 +358,21 @@ async function duel() {
       p.querySelector("h3").textContent = names[i];
       p.querySelector(".bar i").style.width = (f.hp / f.max) * 100 + "%";
       p.querySelector(".life span").textContent = f.hp + " / " + f.max;
-      const stats = (ids) =>
-        [...ids]
-          .map((t) => '<span class="stat">' + icon(t) + f[t] + "</span>")
-          .join("");
-      p.querySelector(".resources").innerHTML = stats("RBGY");
-      p.querySelector(".counters").innerHTML = stats("PC");
+      for (const [selector, ids] of [
+        [".resources", "RBGY"],
+        [".counters", "PC"],
+      ]) {
+        const group = p.querySelector(selector);
+        if (!group.childElementCount)
+          group.innerHTML = [...ids]
+            .map(
+              (t) => '<span class="stat">' + icon(t) + "<span></span></span>",
+            )
+            .join("");
+        [...group.children].forEach(
+          (el, k) => (el.lastElementChild.textContent = f[ids[k]]),
+        );
+      }
     });
     drawMagic();
     const status = $("#status"),
@@ -406,7 +415,7 @@ async function duel() {
     casting = null;
     clearCue();
     bonusTurn = false;
-    document.querySelectorAll(".damage").forEach((el) => el.remove());
+    clearFeedback();
     clearTimeout(timer);
     busy = false;
     selected = drag = -1;
@@ -437,6 +446,35 @@ async function duel() {
       }
       requestAnimationFrame(tick);
     });
+  }
+  function clearFeedback() {
+    document
+      .querySelectorAll(".damage,.restoration")
+      .forEach((el) => el.remove());
+  }
+  function showRestoration(effect) {
+    const face = panels[effect.actor].querySelector(".face");
+    const label = document.createElement("strong");
+    label.className = "restoration " + (effect.shield ? "ward" : "heal");
+    label.setAttribute("role", "status");
+    label.textContent = effect.shield
+      ? "+" + effect.shield + " shield"
+      : effect.healed
+        ? "+" + effect.healed + " HP"
+        : "Cleansed";
+    face.querySelector(".restoration")?.remove();
+    face.append(label);
+    if (+speed.value)
+      label.animate(
+        [
+          { opacity: 0.6, transform: "translateY(12%)" },
+          { opacity: 1, transform: "none", offset: 0.18 },
+          { opacity: 1, transform: "none", offset: 0.8 },
+          { opacity: 0, transform: "translateY(-15%)" },
+        ],
+        timing.restoration,
+      );
+    setTimeout(() => label.remove(), timing.restoration);
   }
   async function resolve(single) {
     const stamp = epoch;
@@ -509,6 +547,9 @@ async function duel() {
       events.push(...r.events);
       const victim = lost.findIndex((n) => n > 0);
       view(+speed.value ? victim : -1);
+      const effect = r.events.find((e) => e.type === "effect");
+      if (effect && (effect.healed || effect.shield || effect.cleansed))
+        showRestoration(effect);
       if (victim >= 0 && +speed.value) {
         const el = document.createElement("strong");
         el.className = "damage";
@@ -596,7 +637,18 @@ async function duel() {
       lines: $("#entries").childElementCount,
     });
     recordStart = { ...action, actor: s.actor };
-    await animate(s.board, r.events, spell ? timing.cast : timing.swap, stamp);
+    const supportive =
+      spell &&
+      spells[spell].effects.some(
+        (e) => e.heal || e.shield || e.drain || e.cleanse,
+      );
+    if (!supportive)
+      await animate(
+        s.board,
+        r.events,
+        spell ? timing.cast : timing.swap,
+        stamp,
+      );
     if (stamp !== epoch) return;
     s = r.state;
     events.push(...r.events);
@@ -803,6 +855,7 @@ async function duel() {
     });
   $("#undo").onclick = () => {
     if (!history.length) return;
+    clearFeedback();
     let h = history.pop();
     while (h.s.actor && history.length) h = history.pop();
     epoch++;

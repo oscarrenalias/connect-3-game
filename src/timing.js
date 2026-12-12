@@ -7,6 +7,7 @@ export const timing = Object.freeze({
   clear: 230,
   fall: 270,
   damage: 650,
+  restoration: 1500,
   bounce: 110,
   instantAI: 30,
 });

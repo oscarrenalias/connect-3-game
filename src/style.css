@@ -149,8 +149,8 @@ article.active:before {
 .face {
   flex: 1;
   min-height: 0;
-  background-size: cover;
-  background-position: center 21%;
+  position: relative;
+  min-width: 0;
   border-bottom: 1px solid var(--line);
 }
 .stats {
@@ -203,7 +203,9 @@ h3 {
   display: inline-block;
   width: 1.55em;
   height: 1.55em;
-  background-size: 800% 100%;
+  object-fit: cover;
+  flex-shrink: 0;
+  vertical-align: middle;
 }
 #board {
   position: relative;
@@ -316,7 +318,7 @@ a {
   width: 96vw;
   overflow: auto;
 }
-#gallery img {
+#samples > img {
   width: 22%;
   margin: 1%;
 }
@@ -344,7 +346,7 @@ a {
     grid-template-columns: 30% 70%;
   }
   .face {
-    background-position: center 22%;
+    min-height: 64px;
   }
   .stats {
     padding: 6px;
@@ -450,7 +452,7 @@ a {
 #arena article.active h3 {
   color: var(--accent);
 }
-#arena:not([data-side="over"]) article:not(.active) .face {
+#arena:not([data-side="over"]) article:not(.active) .portrait {
   filter: brightness(0.7) saturate(0.72);
 }
 #cells button.ai-source,
@@ -611,5 +613,57 @@ article:last-child .rune {
   }
   .condition:not(:empty) {
     font-size: 11px;
+  }
+}
+.portrait,
+.restoration {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.portrait {
+  object-fit: cover;
+  object-position: center 21%;
+}
+.restoration {
+  --glow: #67e7a5;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  color: white;
+  font-size: clamp(17px, 2vw, 32px);
+  line-height: 1.12;
+  text-align: center;
+  text-shadow:
+    0 2px 3px black,
+    0 0 6px black;
+  background: radial-gradient(ellipse, #06150fc9 0%, transparent 60%);
+  box-shadow:
+    inset 0 0 24px var(--glow),
+    inset 0 0 0 2px var(--glow);
+}
+.restoration.ward {
+  --glow: #83cdff;
+}
+@media (max-aspect-ratio: 6/5), (max-width: 760px) {
+  .restoration {
+    font-size: clamp(12px, 3.8vw, 19px);
+    box-shadow:
+      inset 0 0 13px var(--glow),
+      inset 0 0 0 1px var(--glow);
+  }
+  .portrait {
+    object-position: center 22%;
+  }
+}
+@media (max-aspect-ratio: 6/5), (max-width: 760px) {
+  #arena .stat .icon {
+    width: clamp(12px, 4vw, 18px);
+    height: clamp(12px, 4vw, 18px);
+  }
+  #arena .price .icon {
+    width: 1.45em;
+    height: 1.45em;
   }
 }

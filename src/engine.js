@@ -351,7 +351,16 @@ export function step(prev) {
   let row = null;
   if (s.pending) {
     row = applyEffects(s, s.pending);
-    events.push({ type: "effect", ...s.pending });
+    // Report the actual gain before any end-of-action curse consumes it.
+    const old = prev.fighters[s.actor];
+    events.push({
+      type: "effect",
+      ...s.pending,
+      actor: s.actor,
+      healed: caster.hp - old.hp,
+      shield: caster.shield - old.shield,
+      cleansed: old.cursed && !caster.cursed,
+    });
     s.pending = null;
     if (!s.fighters[1 - s.actor].hp) return finish(s, events, s.actor);
     if (!row) s.depth = 1;
