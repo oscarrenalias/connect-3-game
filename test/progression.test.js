@@ -137,3 +137,58 @@ test("versioned saves reject impossible investments, duplicate slots, locked spe
     xp: 0,
   });
 });
+test("shared guard lock counts only completed Revenant actions, even with ample mana", () => {
+  const s = encounter(newHero("Mara"), "revenant", 2);
+  s.actor = 1;
+  const foe = s.fighters[1];
+  Object.assign(foe, { B: 5, G: 30, personal: 1 });
+  const spikes = { spell: "iron_spikes", target: null },
+    wall = { spell: "bulwark", target: null };
+  expect(act(s, spikes)).toBeNull();
+  expect(act(s, wall)).toBeNull();
+  foe.B = 30;
+  const guarding = move(s, spikes);
+  expect(guarding.fighters[1].B).toBe(24);
+  expect(shield(guarding.fighters[1])).toBe(2);
+  let t = move(guarding, { a: 38, c: 46 });
+  expect(t.fighters[1].received).toBe(1);
+  for (let left = 2; left > 0; left--) {
+    expect(t.actor).toBe(1);
+    expect(t.fighters[1].guardWait).toBe(left);
+    expect(act(t, spikes)).toBeNull();
+    expect(act(t, wall)).toBeNull();
+    t = move(t, decide(t));
+    while (!t.actor) t = move(t, decide(t));
+  }
+  expect(t.fighters[1].guardWait).toBe(0);
+  const after = move(t, wall);
+  expect(shield(after.fighters[1])).toBe(4);
+  expect(after.fighters[1].guardWait).toBe(2);
+  expect(after.fighters[1].G).toBe(t.fighters[1].G - 6);
+  expect(after.fighters[1].B).toBe(t.fighters[1].B - 6);
+  Object.assign(t.fighters[1], { statuses: { aegis: 1 } });
+  expect(act(t, spikes)).toBeNull();
+  expect(act(t, wall)).toBeNull();
+});
+test("old Revenant history retains its board and mana, then uses the new rules on future turns", () => {
+  const hero = newHero("Mara");
+  const initial = encounter(hero, "revenant", 5);
+  delete initial.fighters[1].guardWait;
+  const first = { actor: 0, a: 43, c: 44 };
+  const previous = move(initial, first);
+  expect(decide(previous).spell).toBe("spikes");
+  const legacy = move(previous, decide(previous));
+  expect(shield(legacy.fighters[1])).toBe(4);
+  const save = {
+    version: 1,
+    hero,
+    battle: { seed: 5, id: "revenant", actions: [first, { actor: 1 }] },
+  };
+  const { state, data } = readSave(JSON.stringify(save));
+  expect(data.battle.guardFrom).toBe(2);
+  legacy.fighters[1].guardWait = 0;
+  expect(state).toEqual(legacy);
+  const action = { ...decide(state), actor: 0 };
+  data.battle.actions.push(action);
+  expect(readSave(JSON.stringify(data)).state).toEqual(move(state, action));
+});

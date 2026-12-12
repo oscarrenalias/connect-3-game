@@ -52,6 +52,23 @@ test("simulation CLI reports failures and replays a sample", () => {
     expect(report.wins[0] + report.wins[1]).toBe(3);
     expect(report.firstWins[0]).toBeLessThanOrEqual(2);
     expect(report.firstWins[1]).toBeLessThanOrEqual(1);
+    const results = JSON.parse(
+      readFileSync(join(dir, "reports/encounters.json")),
+    );
+    expect(results).toHaveLength(25);
+    for (const id of ["warden", "witch", "revenant", "demon", "frost"]) {
+      const rows = results.filter((row) => row.id === id);
+      expect(rows.map((r) => r.level)).toEqual([1, 1, 5, 10, 20]);
+      expect(rows.filter((r) => r.swapsOnly)).toHaveLength(1);
+      for (const r of rows) {
+        expect(r.count).toBe(1);
+        expect(r.p95).toEqual(r.max);
+        expect(r.meanTurns).toBeGreaterThan(0);
+        expect(r.blockedPerFight).toBeGreaterThanOrEqual(0);
+        expect(r.shieldUptimePct).toBeLessThanOrEqual(100);
+        if (id === "revenant") expect(r.consecutive).toBe(0);
+      }
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

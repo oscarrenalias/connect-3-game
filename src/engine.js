@@ -250,6 +250,10 @@ export function restore(raw) {
   for (const f of s.fighters)
     requireValid(
       integer(f.max, 100000) &&
+        (f.guardWait === undefined ||
+          (s.version === 5 &&
+            f.id === "revenant" &&
+            integer(f.guardWait, 2))) &&
         f.max > 0 &&
         integer(f.hp, f.max) &&
         [...resources].every((t) => integer(f[t])),
@@ -489,6 +493,7 @@ export function step(prev) {
   }
   if (s.depth && s.version >= 3) {
     if (s.extra) heal(caster, "ember", 3);
+    if (caster.guardWait) caster.guardWait--;
     tick(caster, "end", events);
     if (!caster.hp) return finish(s, events, 1 - s.actor);
   }

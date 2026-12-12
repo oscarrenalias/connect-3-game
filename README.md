@@ -41,7 +41,16 @@ Open **Tools** to pause, step one wave, inspect legal moves and scores, undo the
 
 To test Smite open `?seed=2&debug`, set Mara’s Y to 6 and apply. The editor accepts shield from 0 to 5 and Grave Toll turns from 0 to 99. Zero clears an effect. Normal casts still apply a single turn. Select Sentinel to test an opponent with two reused spells. Version 4 saves store active effect counters. Version 3 saves preserve their original shield value and curse flag. Versions 1 and 2 keep their original swap-only rules.
 
-The AI compares visible attacks, bonus turns, protection, curse risk and skull setups without sampling the refill stream. The simulation alternates starting sides and reports casts, wins and opening advantage. The interactive duel starts with Mara.
+The AI compares visible attacks, bonus turns, protection, curse risk and skull setups without sampling the refill stream. Standalone simulation alternates starting sides and reports casts, wins and opening advantage. Adventure simulations start with the paladin, like interactive play.
+
+### Encounter simulations
+
+Run `npm run simulate -- 10000` to reproduce the GitHub stress job. Alongside 10,000 standalone duels the job runs 12,500 adventure fights on seeds 0–499. For a smaller sample, replace 10000 with 100 for five seeds per scenario. The per-scenario count is the standalone count divided by 20, rounded up.
+
+- Each of the five opponents fights a paladin at levels 1, 5, 10 and 20, plus a level-one paladin restricted to swaps. This last case isolates dependence on spells. Both sides use the game's AI, so these results describe the bot's performance.
+- Higher levels use Seal and Hourglass, Sun Lance in place of Smite and Tempest from level ten in place of Judgment. Allocate one third of points each to Might and Sorcery rounded down to multiples of four, with the rest in Vitality.
+- In the simulation artifact, `encounters.json` reports paladin win percentage, mean and 95th percentile turns, longest fight and seed, opponent spell counts, shields cast per fight and consecutive shield casts. Shield uptime is the percentage of paladin actions starting against a shield. Blocked damage is absorbed points per fight. Fully blocked percentage counts damaging actions in which the shield absorbed all damage, combining waves within one action.
+- Recheck a replay every 100 seeds. Invalid states, failed replay, consecutive Revenant shields or exceeding the turn limit fail the run. Inspect `reports/failure.json` for the failing seed, state and action log.
 
 ## GitHub Pages
 
