@@ -14,7 +14,7 @@
     "format": "prettier --write .",
     "test": "vitest run test/",
     "test:e2e": "playwright test",
-    "test:ci": "npm run lint && npm test && npm run build && npm run test:e2e",
+    "test:ci": "npm run lint && vitest run test/ --reporter=default --reporter=junit --outputFile.junit=reports/unit.xml && npm run build && npm run test:e2e && node tools/required.js",
     "simulate": "node tools/simulate.js"
   },
   "dependencies": {

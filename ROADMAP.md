@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase — visual review.** Review [the concept](ART_DIRECTION.md) before writing game code. Decide whether to retain Mara and the Warden, confirm the seven silhouettes, and check the HUD without a tile strip. Then approve neutral portrait masters before producing variants.
+**Current phase — playable prototype validation.** The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
 
 | Target | Exit condition |
 | --- | --- |

@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
 const dir = await mkdtemp(join(tmpdir(), "duel-"));
-await cp("dist", join(dir, "preview"), { recursive: true });
+await cp(process.argv[2] ?? "dist", join(dir, "preview"), { recursive: true });
 const server = await preview({
   build: { outDir: dir },
   preview: { host: "127.0.0.1", port: 4191, strictPort: true },

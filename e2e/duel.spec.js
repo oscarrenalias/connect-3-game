@@ -200,3 +200,30 @@ test("fixture recovery and gallery", async ({ page: p }) => {
     .toBe(8);
   await p.screenshot({ path: test.info().outputPath("gallery.png") });
 });
+test("complete a multi-turn touch duel and play back every action", async ({
+  page: p,
+}) => {
+  test.setTimeout(90000);
+  await open(p, "hp=6&speed=0");
+  let s = start(1, 6);
+  for (let i = 0; i < 100 && s.phase === "ready"; i++) {
+    const m = choose(s);
+    if (s.actor === 0) {
+      await expect(p.locator("#turn")).toHaveText("Turn " + s.turn);
+      await cell(p, m.a).tap();
+      await cell(p, m.c).tap();
+    }
+    s = settle(submit(s, m.a, m.c).state).state;
+  }
+  expect(s.phase).toBe("over");
+  await check(p, s);
+  await p.click("#debug");
+  await p.click("#record");
+  const log = JSON.parse(await p.inputValue("#json"));
+  expect(log.actions.length).toBeGreaterThan(1);
+  await p.click("#replay");
+  await expect(p.locator("#notice")).toHaveText("Done");
+  await p.keyboard.press("Escape");
+  await p.click("#retry");
+  await check(p, start(1, 6));
+});

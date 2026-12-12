@@ -1,6 +1,6 @@
 # Connect 3 contributor guide
 
-Build an original single-player match-3 duel. The first milestone runs entirely in the browser. The repository starts with planning documents only.
+Build an original single-player match-3 duel. The first milestone runs entirely in the browser. See [README.md](README.md) for build and test commands.
 
 ## Before editing
 
