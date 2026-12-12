@@ -8,7 +8,7 @@ async function swap(p, m) {
 test("initial, quick and standard fights have a 20 HP opponent", async ({
   page: p,
 }) => {
-  await p.goto("/?seed=1");
+  await p.goto("/?classic&seed=1");
   for (const choice of [null, "quick", "full"]) {
     if (choice) {
       await p.click("#restart");
@@ -25,7 +25,7 @@ test("initial, quick and standard fights have a 20 HP opponent", async ({
 test("AI announces its turn, marks both cells before swapping and cancels on reset", async ({
   page: p,
 }) => {
-  await p.goto("/?seed=1");
+  await p.goto("/?classic&seed=1");
   const s = start(),
     m = choose(s),
     after = settle(submit(s, m.a, m.c).state).state;
@@ -48,7 +48,7 @@ test("AI announces its turn, marks both cells before swapping and cancels on res
 test("extra turn notification survives a cascade and clears on restart", async ({
   page: p,
 }) => {
-  await p.goto("/?seed=0&speed=0");
+  await p.goto("/?classic&seed=0&speed=0");
   await swap(p, choose(start(0)));
   await expect(p.locator("#status")).toContainText("Your turn · Extra turn");
   await p.click("#restart");
@@ -58,7 +58,7 @@ test("extra turn notification survives a cascade and clears on restart", async (
 test("Ember Skull is a distinct, playable tile with a +5 blast", async ({
   page: p,
 }) => {
-  await p.goto("/?scenario=ember&seed=1&speed=0&delay=60000");
+  await p.goto("/?classic&scenario=ember&seed=1&speed=0&delay=60000");
   await expect(at(p, 1)).toHaveAttribute("data-tile", "E");
   await swap(p, { a: 1, c: 9 });
   await expect(p.locator("article").last().locator(".life span")).toHaveText(
@@ -75,10 +75,10 @@ test("Ember Skull is a distinct, playable tile with a +5 blast", async ({
 test("a five-match and a Warden bonus are announced once each", async ({
   page: p,
 }) => {
-  await p.goto("/?seed=12&hp=5&speed=0");
+  await p.goto("/?classic&seed=12&hp=5&speed=0");
   await swap(p, choose(start(12, 5)));
   await expect(p.locator("#status")).toHaveText("Your turn · Extra turn");
-  await p.goto("/?seed=9&speed=0&delay=350");
+  await p.goto("/?classic&seed=9&speed=0&delay=350");
   await p.evaluate(() => {
     const status = document.querySelector("#status");
     window.turnLabels = [];

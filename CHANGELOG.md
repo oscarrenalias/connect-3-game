@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Oath and Ash · M2
+
+- Give Mara and the Warden four distinct mana abilities each, with shields, curses, row targeting and AI cast previews.
+- Start at 40 HP each or 30 in Quick. Keep the previous duel under `?classic`.
+- Save version 3 records the ability catalog, fighter IDs, paid casts, shields and curses. Keep version 1 and 2 replays compatible.
+- Extend combat tools, end-to-end coverage and simulation reports for spell duels.
+
 ### Combat feedback
 
 - Keep turn ownership visible through chains. Announce extra turns and preview both cells of the Warden’s move. Normal durations live in src/timing.js.

@@ -8,7 +8,7 @@ const board = (p) =>
     .locator("#cells button")
     .evaluateAll((bs) => bs.map((b) => b.dataset.tile).join(""));
 async function open(p, q = "") {
-  await p.goto("/?seed=1&" + q);
+  await p.goto("/?classic&seed=1&" + q);
   await expect(p.locator("#cells button")).toHaveCount(64);
 }
 async function match(p, m) {
@@ -230,7 +230,7 @@ test("complete a multi-turn touch duel and play back every action", async ({
 test("AI executes an extra turn and yields control exactly once", async ({
   page: p,
 }) => {
-  await p.goto("/?seed=9&speed=0");
+  await p.goto("/?classic&seed=9&speed=0");
   let s = start(9);
   await match(p, choose(s));
   do {
@@ -249,7 +249,7 @@ test("damage feedback, wound threshold and motion parity across a cascade", asyn
   page: p,
 }) => {
   for (const seed of [0, 5]) {
-    await p.goto("/?seed=" + seed + "&hp=5&delay=60000");
+    await p.goto("/?classic&seed=" + seed + "&hp=5&delay=60000");
     const s = start(seed, 5),
       m = choose(s);
     await p.evaluate(() => {
@@ -278,7 +278,7 @@ test("damage feedback, wound threshold and motion parity across a cascade", asyn
         expect.arrayContaining(["hit", "wounded", "damage"]),
       );
     else expect(effects).not.toContain("damage");
-    await p.goto("/?seed=" + seed + "&hp=5&speed=0&delay=60000");
+    await p.goto("/?classic&seed=" + seed + "&hp=5&speed=0&delay=60000");
     await match(p, m);
     await check(p, end);
     await expect(p.locator(".damage")).toHaveCount(0);

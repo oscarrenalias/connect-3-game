@@ -2,6 +2,7 @@
 export const timing = Object.freeze({
   think: 700,
   preview: 650,
+  cast: 540,
   swap: 220,
   clear: 230,
   fall: 270,

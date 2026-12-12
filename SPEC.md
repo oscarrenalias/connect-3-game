@@ -1,4 +1,8 @@
-# First milestone · One duel
+# Second milestone · Oath and Ash
+
+Default to [the eight abilities and turn contract](docs/design/m2-abilities.md) with 40 HP per fighter or 30 in Quick. All classic match, skull, refill and deadlock rules below remain in force. Spend mana for an equipped ability instead of swapping. Both fighters use the same action validation and shield rules. Preserve legacy saves and replays. Test every spell from selection to settlement, including cancelled targeting, payment, AI previews, replay and terminal effects. Keep the offline build and seeded stress checks mandatory.
+
+## First milestone · Classic duel
 
 Play one complete, untimed encounter against a computer opponent on a shared 8 × 8 board. Support mouse and touch, restart, and replay from a saved state. No backend, spells, equipment, campaign, multiplayer or account system.
 
