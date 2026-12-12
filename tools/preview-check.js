@@ -1,17 +1,50 @@
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 import { preview } from "vite";
 import { cp, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import assert from "node:assert/strict";
-const dir = await mkdtemp(join(tmpdir(), "duel-"));
-await cp(process.argv[2] ?? "dist", join(dir, "preview"), { recursive: true });
-const server = await preview({
-  build: { outDir: dir },
-  preview: { host: "127.0.0.1", port: 4191, strictPort: true },
-});
-let browser;
+
+const [source = "dist", revision] = process.argv.slice(2);
+const live = /^https?:\/\//.test(source);
+let dir, server, browser;
 try {
+  let base;
+  if (live) {
+    base = new URL(source);
+    if (!base.pathname.endsWith("/")) base.pathname += "/";
+    assert(revision, "Expected deployment revision required");
+  } else {
+    dir = await mkdtemp(join(tmpdir(), "duel-"));
+    await cp(source, join(dir, "preview"), { recursive: true });
+    server = await preview({
+      build: { outDir: dir },
+      preview: { host: "127.0.0.1", port: 4191, strictPort: true },
+    });
+    base = new URL("http://127.0.0.1:4191/preview/");
+  }
+  if (revision) {
+    const marker = new URL("revision.txt", base);
+    marker.searchParams.set("build", revision);
+    // Allow time for the Pages edge to serve the new deployment.
+    await expect
+      .poll(
+        async () => {
+          const response = await fetch(marker, {
+            signal: AbortSignal.timeout(10000),
+          });
+          return response.ok
+            ? (await response.text()).trim().slice(0, 80)
+            : String(response.status);
+        },
+        {
+          timeout: live ? 90000 : 3000,
+          intervals: [1000, 3000, 5000],
+          message: "Unexpected published revision",
+        },
+      )
+      .toBe(revision);
+  }
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH,
     args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
@@ -19,21 +52,46 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("response", (r) => {
-    if (r.status() >= 400) errors.push(r.url());
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
   });
-  await page.goto("http://127.0.0.1:4191/preview/?seed=1&speed=0");
-  await page.locator("#cells button").first().waitFor();
-  assert.equal(await page.locator("#cells button").count(), 64);
-  await page.locator("#cells button").nth(9).click();
-  await page.locator("#cells button").nth(10).click();
-  await page.waitForFunction(
-    () => document.querySelector("#turn").textContent !== "Turn 1",
-  );
+  page.on("requestfailed", (r) => errors.push(r.url()));
+  page.on("response", (r) => {
+    if (r.status() >= 400 || !r.url().startsWith(base.href))
+      errors.push(r.url());
+  });
+  const url = new URL("?seed=1&speed=0&delay=60000", base);
+  if (revision) url.searchParams.set("build", revision);
+  await page.goto(url.href);
+  const cells = page.locator("#cells button");
+  await expect(cells).toHaveCount(64, { timeout: 15000 });
+  for (const side of [0, 1])
+    await expect(
+      page.locator("article").nth(side).locator(".book button"),
+    ).toHaveCount(4);
+  await expect(page.locator("#turn")).toHaveText("Turn 1");
+  await cells.nth(9).click();
+  await cells.nth(10).click();
+  await expect(page.locator("#turn")).toHaveText("Turn 2");
+  await expect(page.locator("#board")).toHaveAttribute("data-phase", "ready");
+  await page.locator(".face,.icon").evaluateAll(async (elements) => {
+    await Promise.all(
+      elements.map((el) => {
+        const img = new Image();
+        img.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+        return img.decode();
+      }),
+    );
+  });
   assert.deepEqual(errors, []);
-  console.log("Packaged preview passed");
+  console.log(
+    "Preview passed",
+    base.href,
+    revision ?? "local",
+    "64 cells, 8 spells, seed 1 reached turn 2",
+  );
 } finally {
   await browser?.close();
-  await server.close();
-  await rm(dir, { recursive: true, force: true });
+  await server?.close();
+  if (dir) await rm(dir, { recursive: true, force: true });
 }
