@@ -111,8 +111,19 @@ test("poison, defeat retains matches, rematch starts fresh, reload cannot pay tw
     [19, 24, 25],
   ]) {
     await expect(p.locator("#turn")).toHaveText("Turn " + turn);
-    if (turn === 3)
-      await expect(p.locator("[data-status=poison]")).toBeVisible();
+    if (turn === 3) {
+      const drop = p.locator("[data-status=poison]");
+      await expect(drop).toHaveAccessibleName("Poison, 3 turns remaining");
+      await expect(drop.locator("svg path").first()).toHaveAttribute(
+        "fill",
+        "#669e17",
+      );
+      await drop.click();
+      await expect(drop.getByRole("tooltip")).toContainText("2 damage");
+      await drop.click();
+    }
+    if (turn === 5)
+      await expect(p.locator("[data-status=poison] b")).toHaveText("2");
     if (a === undefined) {
       await p.locator("article").first().locator("[data-spell=aegis]").click();
       await p.locator("#cast").click();

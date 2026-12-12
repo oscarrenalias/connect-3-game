@@ -242,3 +242,33 @@ test("mobile adventure art, roster and relic slots fit the portrait viewport", a
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
 });
+test("Venom paints a pointed green drop with a round base and tappable duration", async ({
+  page: p,
+}, info) => {
+  await p.goto("/?adventure&seed=2&speed=0&delay=0");
+  await p.getByText("New character", { exact: true }).tap();
+  await p.getByText("Begin adventure").tap();
+  await p.locator(".witch").tap();
+  for (const i of [38, 46]) await p.locator("#cells button").nth(i).tap();
+  const mark = p.locator("[data-status=poison]");
+  await expect(mark).toHaveAccessibleName("Poison, 3 turns remaining");
+  const shape = mark.locator("svg path").first();
+  await expect(shape).toHaveAttribute("fill", "#669e17");
+  expect(
+    await shape.evaluate((path) =>
+      [
+        [16, 4],
+        [12, 4],
+        [7, 20],
+        [25, 20],
+        [16, 29],
+        [7, 28],
+      ].map(([x, y]) => path.isPointInFill(new DOMPoint(x, y))),
+    ),
+  ).toEqual([true, false, true, true, true, false]);
+  await mark.screenshot({ path: info.outputPath("poison.png") });
+  await mark.tap();
+  await expect(mark.getByRole("tooltip")).toContainText(
+    "2 damage after each action",
+  );
+});
