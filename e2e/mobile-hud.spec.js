@@ -58,8 +58,8 @@ test("mobile portraits, all counters and spell costs paint without background im
 for (const [id, stats, label] of [
   ["lay_hands", { hp: 38 }, "+2 HP"],
   ["aegis", {}, "+5 shield"],
-  ["aegis", { shield: 3 }, "+2 shield"],
-  ["lay_hands", { cursed: true }, "Cleansed"],
+  ["aegis", { statuses: { aegis: 3 } }, "+2 shield"],
+  ["lay_hands", { statuses: { grave_toll: 1 } }, "Cleansed"],
 ]) {
   test(
     id + " shows " + label + " over Mara without board particles",
@@ -100,7 +100,7 @@ test("reduced motion shows only the HP actually siphoned over the Warden", async
   const s = equip(start(2, 40));
   s.actor = 1;
   Object.assign(s.fighters[1], spells.siphon.cost, { hp: 30 });
-  s.fighters[0].shield = 1;
+  s.fighters[0].statuses.aegis = 1;
   await p.emulateMedia({ reducedMotion: "reduce" });
   await open(p, s, "delay=100");
   const notice = p.locator("article").last().locator(".face .restoration");
@@ -108,4 +108,77 @@ test("reduced motion shows only the HP actually siphoned over the Warden", async
   expect(await notice.evaluate((el) => el.getAnimations().length)).toBe(0);
   await expect(p.locator(".life span")).toHaveText(["38 / 40", "32 / 40"]);
   await expect(notice).toHaveCount(0);
+});
+test("tap the Warden's actual curse, inspect the escape and cleanse it", async ({
+  page: p,
+}) => {
+  const s = equip(start(2, 40));
+  s.actor = 1;
+  Object.assign(s.fighters[1], spells.grave_toll.cost);
+  Object.assign(s.fighters[0], spells.lay_hands.cost);
+  await open(p, s, "delay=100&speed=0");
+  const mark = p.locator("article").first().locator("[data-status=grave_toll]");
+  await expect(mark).toHaveAccessibleName("Grave Toll, 1 turn remaining");
+  await expect(mark.locator("b")).toHaveText("1");
+  expect(await mark.evaluate((el) => el.getAnimations().length)).toBe(0);
+  const b = await mark.boundingBox();
+  const stats = await p.locator(".stats").first().boundingBox();
+  const book = await p.locator(".book").first().boundingBox();
+  expect(b.y).toBeGreaterThanOrEqual(stats.y + stats.height - 1);
+  expect(b.y + b.height).toBeLessThanOrEqual(book.y + 1);
+  await mark.tap();
+  const tip = mark.getByRole("tooltip");
+  await expect(tip).toContainText("8 damage");
+  await expect(tip).toContainText("Match yellow");
+  await mark.tap();
+  await expect(tip).toBeHidden();
+  await p.locator('[data-spell="lay_hands"]').tap();
+  await p.locator("#cast").tap();
+  await expect(mark).toHaveCount(0);
+  await expect(p.locator("#warning")).toBeEmpty();
+  // Verify the exact post-cleanse decision boundary, even if the AI has
+  // already played its next skull match by the time the tap completes.
+  await p.click("#debug");
+  await p.click("#record");
+  const { actions } = JSON.parse(await p.inputValue("#json"));
+  expect(actions[1].spell).toBe("lay_hands");
+  expect(JSON.parse(actions[1].after).fighters[0]).toMatchObject({
+    hp: 40,
+    statuses: {},
+  });
+});
+test("multiple badges update, survive replay and restore on undo", async ({
+  page: p,
+}) => {
+  const s = equip(start(2, 40));
+  Object.assign(s.fighters[0], { statuses: { aegis: 3, grave_toll: 2 }, Y: 6 });
+  s.fighters[1].statuses = { aegis: 5 };
+  await open(p, s, "delay=60000&speed=0");
+  const mara = p.locator("article").first(),
+    enemy = p.locator("article").last();
+  await expect(mara.locator(".badge")).toHaveCount(2);
+  const mark = mara.locator(".debuff");
+  await expect(mark.locator("b")).toHaveText("2");
+  await enemy.locator(".buff").tap();
+  await expect(enemy.getByRole("tooltip")).toContainText("5 shield remaining");
+  await enemy.locator(".buff").tap();
+  await p.locator('[data-spell="smite"]').tap();
+  await p.locator("#cast").tap();
+  await expect(enemy.locator(".badge")).toHaveCount(0);
+  await expect(mark.locator("b")).toHaveText("1");
+  await expect(mara.locator(".buff b")).toHaveText("3");
+  await p.click("#debug");
+  await p.click("#record");
+  const log = JSON.parse(await p.inputValue("#json"));
+  await p.click("#undo");
+  await expect(mark.locator("b")).toHaveText("2");
+  await open(p, log, "delay=60000&speed=0");
+  await expect(mark.locator("b")).toHaveText("1");
+  await p.click("#debug");
+  await p.fill("#f0cursed", "100");
+  await p.click("#apply");
+  await expect(p.locator("#notice")).toContainText("Invalid");
+  await p.fill("#f0cursed", "3");
+  await p.click("#apply");
+  await expect(mark.locator("b")).toHaveText("3");
 });

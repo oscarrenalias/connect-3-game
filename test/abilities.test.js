@@ -10,7 +10,14 @@ import {
   step,
 } from "../src/engine.js";
 function setup(spell, seed = 2) {
+  // Retain the original version 3 fixtures to exercise legacy saves and replays.
   const s = equip(start(seed, 40));
+  s.version = 3;
+  for (const f of s.fighters) {
+    delete f.statuses;
+    f.shield = 0;
+    f.cursed = false;
+  }
   s.actor = +["ruin", "kindle", "siphon", "grave_toll"].includes(spell);
   Object.assign(s.fighters[s.actor], spells[spell].cost);
   return s;

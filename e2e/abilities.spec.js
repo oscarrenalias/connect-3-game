@@ -40,7 +40,7 @@ for (const spell of ["smite", "aegis", "lay_hands", "judgment"]) {
     const row = spell === "judgment",
       s = equip(start(row ? 0 : 2, 40));
     Object.assign(s.fighters[0], spells[spell].cost);
-    if (row || spell === "lay_hands") s.fighters[0].cursed = true;
+    if (row || spell === "lay_hands") s.fighters[0].statuses.grave_toll = 1;
     if (spell === "lay_hands") s.fighters[0].hp = 38;
     if (spell === "smite") s.fighters[1].hp = 5;
     if (row) await p.setViewportSize({ width: 390, height: 844 });
@@ -68,7 +68,9 @@ for (const spell of ["smite", "aegis", "lay_hands", "judgment"]) {
     await check(p, end);
     if (row) await expect(p.locator("#status")).toContainText("Extra turn");
     if (spell === "aegis")
-      await expect(p.locator(".condition").first()).toHaveText("Shield 5");
+      await expect(p.locator("[data-status=aegis]")).toHaveAccessibleName(
+        "Aegis, 5 shield remaining",
+      );
     if (spell === "smite")
       await expect(p.locator("#status")).toHaveText("Victory");
     await expect(p.locator("#warning")).toBeEmpty();
@@ -91,7 +93,7 @@ for (const spell of ["ruin", "siphon", "kindle", "grave_toll"]) {
     const s = equip(start(2, 40));
     s.actor = 1;
     Object.assign(s.fighters[1], spells[spell].cost, { hp: 30 });
-    if (spell === "siphon") s.fighters[0].shield = 1;
+    if (spell === "siphon") s.fighters[0].statuses.aegis = 1;
     if (spell === "ruin") s.fighters[0].hp = 20;
     const action = decide(s);
     expect(action.spell).toBe(spell);
@@ -183,7 +185,7 @@ test("keyboard Judgment triggers Ember and pays Grave Toll despite removing yell
   page: p,
 }) => {
   const s = equip(start(1, 40));
-  Object.assign(s.fighters[0], { cursed: true, R: 6, Y: 3 });
+  Object.assign(s.fighters[0], { statuses: { grave_toll: 1 }, R: 6, Y: 3 });
   await load(p, s);
   await button(p, "judgment").press("Enter");
   for (let i = 0; i < 3; i++) await p.keyboard.press("ArrowDown");
@@ -199,4 +201,31 @@ test("keyboard Judgment triggers Ember and pays Grave Toll despite removing yell
   await p.click("#debug");
   await p.click("#undo");
   expect(await exported(p)).toEqual(s);
+});
+test("portrait badge pulses on application and supports mouse and keyboard inspection", async ({
+  page: p,
+}) => {
+  const s = equip(start(2, 40));
+  Object.assign(s.fighters[0], spells.aegis.cost);
+  await load(p, s, "delay=60000");
+  await button(p, "aegis").click();
+  await p.click("#cast");
+  const badge = p.locator(".badge.buff"),
+    tip = badge.getByRole("tooltip");
+  await expect(badge).toBeVisible();
+  expect(await badge.evaluate((el) => el.getAnimations().length)).toBe(1);
+  const portrait = await p.locator(".face").first().boundingBox(),
+    rect = await badge.boundingBox();
+  expect(rect.y).toBeGreaterThan(portrait.y);
+  expect(rect.y + rect.height).toBeLessThanOrEqual(
+    portrait.y + portrait.height + 1,
+  );
+  await badge.hover();
+  await expect(tip).toContainText("Absorbs damage");
+  await p.mouse.move(1, 1);
+  await badge.press("Enter");
+  await expect(tip).toBeVisible();
+  await p.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+  await expect(p.locator("#turn")).toHaveText("Turn 2");
 });

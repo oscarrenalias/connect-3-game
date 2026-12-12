@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### M2.1 · Status effects
+
+- Aegis and Grave Toll now appear on both portraits, with a separate strip on small screens. Inspect an icon to read its effect and remaining points or turns. Motion Off suppresses the pulse.
+- Track status counters in version 4 snapshots, with multi-turn test scenarios in Tools. Prior snapshots and replays keep their original formats. No new spells or balance changes.
+
 ### Mobile HUD and spell feedback
 
 - Use native images for portraits, resources and spell costs, with larger mobile icons. Test rendered pixels on narrow Chromium and WebKit screens.
