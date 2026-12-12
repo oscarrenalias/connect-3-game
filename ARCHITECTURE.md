@@ -13,6 +13,12 @@ Use plain JavaScript ES modules and Vite. Bundle Three.js, assets and fonts loca
 
 The versioned roster in src/abilities.js assigns portraits, AI preferences, health and spells. The controller sends a swap or a cast through act. Casts include an explicit null target, zero-based row or cell index. A successful cast produces a paid pending command. Step consumes that command once, resolves ordered effects and passes commanded clears into the shared blast and refill logic. Only natural groups earn bonuses and break curses. Check for lethal damage before the next wave or turn transfer. The AI compares the first visible wave and legal spell targets without drawing any tiles.
 
+## Status effects
+
+Version 4 fighters store only active positive counters in a statuses object keyed by stable IDs. src/status.js owns counter limits, unique application, refresh and capped stacking policies, and start and end hooks. Advance effects at the owner's action boundaries. Separate cleansing of debuffs from dispelling buffs. Write a new map for each change so previous states stay replayable. Version 3 uses its original fields through the same accessors.
+
+The AI checks remaining absorption and imminent curse damage. The UI renders original inline vector marks in src/status-view.js and keeps each button mounted across redraws. Both the HUD and Tools consume the same counters. No animation clock enters a snapshot.
+
 ## Persistence and diagnostics
 
 Store a versioned JSON snapshot with rules version, seed, PRNG algorithm and current state, board rows, side to act, turn index, phase, both fighters' current and maximum HP, four mana totals, gold, XP, chain depth, pending extra turn, pending phase data and outcome. Index rows top to bottom and columns left to right from zero. Refill left to right, lowest vacant cell first. Isolate visual randomness.

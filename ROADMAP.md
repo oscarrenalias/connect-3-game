@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase — M2 spell duel playtesting.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
+**Current phase — M2.1 status effect playtesting.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
 
 | Target | Exit condition |
 | --- | --- |
@@ -15,6 +15,7 @@
 | 0.9 | Playwright and simulation suites verify the [acceptance criteria](SPEC.md) |
 | 1.0 | One playable browser duel ships with local assets and tested restart and replay |
 | 2.0 | Both fighters cast four distinct abilities in the browser with AI previews, targeting, replay and automated coverage |
+| 2.1 | Buffs and debuffs are visible, inspectable and replayable on desktop and mobile |
 
 ## Next combat review
 

@@ -2,6 +2,12 @@
 
 Default to [the eight abilities and turn contract](docs/design/m2-abilities.md) with 40 HP per fighter or 30 in Quick. All classic match, skull, refill and deadlock rules below remain in force. Spend mana for an equipped ability instead of swapping. Both fighters use the same action validation and shield rules. Preserve legacy saves and replays. Test every spell from selection to settlement, including cancelled targeting, payment, AI previews, replay and terminal effects. Keep the offline build and seeded stress checks mandatory.
 
+## M2.1 · Visible status effects
+
+Each fighter can have multiple effects. Show the remaining absorption of Aegis and the remaining owner turns for Grave Toll. Expose explanations through pointer, touch and keyboard. Suppress animation with motion off. Counters update on application, refresh, absorption, cleanse, expiration, undo and replay.
+
+Aegis refreshes to five shield points and has no turn limit. Grave Toll cannot stack. Its usual one-turn countdown advances once per accepted action of the marked fighter, including retained turns. Never decrement on inspection, rejection, the other fighter’s action or each wave. A natural yellow match in any wave or Lay on Hands clears the curse before expiry. Damage first consumes shield. Tools can set longer durations for testing.
+
 ## First milestone · Classic duel
 
 Play one complete, untimed encounter against a computer opponent on a shared 8 × 8 board. Support mouse and touch, restart, and replay from a saved state. No backend, spells, equipment, campaign, multiplayer or account system.

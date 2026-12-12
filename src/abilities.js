@@ -1,3 +1,4 @@
+import { shield, curse, grant, removeKind, hurt } from "./status.js";
 export const catalog = 1;
 export const roster = {
   mara: {
@@ -88,18 +89,17 @@ export const spells = {
     [{ curse: true }],
   ),
 };
-export const toll = 8;
+
 export function equip(state, ids = ["mara", "warden"]) {
   return {
     ...state,
-    version: 3,
+    version: 4,
     rules: { ...state.rules, catalog },
     pending: null,
     fighters: state.fighters.map((f, i) => ({
       ...f,
       id: ids[i],
-      shield: 0,
-      cursed: false,
+      statuses: {},
     })),
   };
 }
@@ -116,24 +116,16 @@ export function targets(board, id) {
 export function blocked(s, id, side = s.actor) {
   const f = s.fighters[side],
     foe = s.fighters[1 - side];
-  if (s.version !== 3 || !roster[f.id].spells.includes(id))
-    return "Not equipped";
+  if (s.version < 3 || !roster[f.id].spells.includes(id)) return "Not equipped";
   const { cost, effects } = spells[id];
   if (s.phase !== "ready") return "Duel not ready";
   if (Object.entries(cost).some(([t, n]) => f[t] < n)) return "Need more mana";
-  if (effects.some((e) => e.shield === f.shield)) return "Shield full";
-  if (effects.some((e) => e.heal) && f.hp === f.max && !f.cursed)
+  if (effects.some((e) => e.shield === shield(f))) return "Shield full";
+  if (effects.some((e) => e.heal) && f.hp === f.max && !curse(f))
     return "Health full";
-  if (effects.some((e) => e.curse) && foe.cursed) return "Already cursed";
+  if (effects.some((e) => e.curse) && curse(foe)) return "Already cursed";
   if (!targets(s.board, id).length) return "No ordinary skull";
   return side !== s.actor ? "Waiting for turn" : "";
-}
-export function hurt(f, n) {
-  const blocked = Math.min(f.shield ?? 0, n),
-    lost = Math.min(n - blocked, f.hp);
-  if (blocked) f.shield -= blocked;
-  f.hp -= lost;
-  return lost;
 }
 export function power(effect, foe) {
   return effect.execute && foe.hp * 2 <= foe.max ? effect.execute : effect.hit;
@@ -149,9 +141,9 @@ export function applyEffects(s, { spell, target }) {
       if (!foe.hp) break;
     }
     if (e.heal) caster.hp = Math.min(caster.max, caster.hp + e.heal);
-    if (e.cleanse) caster.cursed = false;
-    if (e.shield) caster.shield = e.shield;
-    if (e.curse) foe.cursed = true;
+    if (e.cleanse) removeKind(caster, "debuff");
+    if (e.shield) grant(caster, "aegis", e.shield);
+    if (e.curse) grant(foe, "grave_toll");
     if (e.ignite) s.board[target] = "E";
     if (e.row) return Array.from({ length: 8 }, (_, i) => target * 8 + i);
   }

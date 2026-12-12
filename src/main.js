@@ -1,3 +1,5 @@
+import { shield, curse } from "./status.js";
+import { renderStatuses } from "./status-view.js";
 import { spells, roster, equip, blocked } from "./abilities.js";
 import { timing } from "./timing.js";
 import "./style.css";
@@ -133,7 +135,7 @@ async function duel() {
   });
   for (const el of panels)
     el.innerHTML =
-      '<div class="face"><img class="portrait" alt="" draggable="false"></div><div class="stats"><h3></h3><div class="life"><div class="bar"><i></i></div><span></span></div><div class="resources"></div><div class="counters"></div><div class="condition"></div></div><div class="book"></div>';
+      '<div class="face"><img class="portrait" alt="" draggable="false"></div><div class="stats"><h3></h3><div class="life"><div class="bar"><i></i></div><span></span></div><div class="resources"></div><div class="counters"></div></div><div class="conditions"></div><div class="book"></div>';
   let s,
     initial,
     actions,
@@ -195,16 +197,20 @@ async function duel() {
     view();
   }
   function drawMagic() {
-    $("#magic").hidden = s.version !== 3;
-    if (s.version !== 3) return;
+    $("#magic").hidden = s.version < 3;
+    if (s.version < 3) return;
     const info = casting ?? focus;
     const ready = info && !busy && !info.side && !blocked(s, info.spell);
     const spell = info && spells[info.spell];
     $("#cast").hidden = !ready || spell.target !== "none";
     $("#cancel").hidden = !focus;
     $("#warning").textContent =
-      s.fighters[0].cursed && s.phase !== "over"
-        ? "Grave Toll · Match yellow or cleanse this action to avoid 8 damage. "
+      curse(s.fighters[0]) && s.phase !== "over"
+        ? curse(s.fighters[0]) === 1
+          ? "Grave Toll · Match yellow or cleanse this action to avoid 8 damage. "
+          : "Grave Toll · Match yellow or cleanse within " +
+            curse(s.fighters[0]) +
+            " turns to avoid 8 damage. "
         : "";
     $("#detail").textContent = casting
       ? names[casting.side] +
@@ -234,13 +240,8 @@ async function duel() {
   }
   function book(p, f, i) {
     const tray = p.querySelector(".book");
-    tray.hidden = s.version !== 3;
-    p.querySelector(".condition").textContent = [
-      f.shield ? "Shield " + f.shield : "",
-      f.cursed ? "Grave Toll" : "",
-    ]
-      .filter(Boolean)
-      .join(" · ");
+    tray.hidden = s.version < 3;
+    renderStatuses(p, f, i, +speed.value > 0, s.phase === "over");
     if (tray.hidden) {
       tray.replaceChildren();
       delete tray.dataset.id;
@@ -349,12 +350,11 @@ async function duel() {
               ? "wounded"
               : "idle";
       p.classList.toggle("active", s.phase !== "over" && s.actor === i);
-      portrait(p, s.version === 3 ? roster[f.id].portrait : i, state);
+      portrait(p, s.version >= 3 ? roster[f.id].portrait : i, state);
       p.dataset.state = state;
-      names[i] =
-        s.version === 3 ? roster[f.id].name : ["Mara", "The Warden"][i];
+      names[i] = s.version >= 3 ? roster[f.id].name : ["Mara", "The Warden"][i];
       book(p, f, i);
-      p.querySelector("h3").title = s.version === 3 ? roster[f.id].role : "";
+      p.querySelector("h3").title = s.version >= 3 ? roster[f.id].role : "";
       p.querySelector("h3").textContent = names[i];
       p.querySelector(".bar i").style.width = (f.hp / f.max) * 100 + "%";
       p.querySelector(".life span").textContent = f.hp + " / " + f.max;
@@ -510,11 +510,11 @@ async function duel() {
       const lost = before.fighters.map((f, i) => f.hp - r.state.fighters[i].hp);
       if (
         before.pending ||
-        r.events.some((e) => e.type === "toll") ||
+        r.events.some((e) => e.type === "expired" && e.id === "grave_toll") ||
         before.fighters.some(
           (f, i) =>
-            f.shield !== r.state.fighters[i].shield ||
-            f.cursed !== r.state.fighters[i].cursed,
+            shield(f) !== shield(r.state.fighters[i]) ||
+            curse(f) !== curse(r.state.fighters[i]),
         )
       ) {
         const line = document.createElement("li");
@@ -522,15 +522,19 @@ async function duel() {
           before.pending
             ? names[before.actor] + " · " + spells[before.pending.spell].name
             : "",
-          r.events.some((e) => e.type === "toll") ? "Grave Toll" : "",
+          r.events.some((e) => e.type === "expired" && e.id === "grave_toll")
+            ? "Grave Toll"
+            : "",
           ...lost.map((n, i) => {
             const f = r.state.fighters[i],
               old = before.fighters[i];
             return [
               n ? names[i] + " " + (n < 0 ? "+" : "") + -n + " HP" : "",
-              old.shield !== f.shield ? names[i] + " shield " + f.shield : "",
-              old.cursed !== f.cursed
-                ? names[i] + (f.cursed ? " cursed" : " curse ended")
+              shield(old) !== shield(f)
+                ? names[i] + " shield " + shield(f)
+                : "",
+              Boolean(curse(old)) !== Boolean(curse(f))
+                ? names[i] + (curse(f) ? " cursed" : " curse ended")
                 : "",
             ]
               .filter(Boolean)
@@ -762,24 +766,28 @@ async function duel() {
             "hp",
             "max",
             ...resources,
-            ...(s.version === 3 ? ["shield", "cursed"] : []),
+            ...(s.version >= 3 ? ["shield", "cursed"] : []),
           ]
             .map(
               (k) =>
                 "<label>" +
-                k +
+                (k === "cursed" && s.version === 4 ? "Grave Toll turns" : k) +
                 '<input id="f' +
                 i +
                 k +
                 '" type="number" value="' +
-                Number(f[k]) +
+                (k === "shield"
+                  ? shield(f)
+                  : k === "cursed"
+                    ? curse(f)
+                    : Number(f[k])) +
                 '"></label>',
             )
             .join("") +
           "</div>",
       )
       .join("");
-    $("#opponent").hidden = s.version !== 3;
+    $("#opponent").hidden = s.version < 3;
     $("#enemy").value = s.fighters[1].id ?? "warden";
     $("#actor").options[1].text = names[1];
     $("#actor").selectedIndex = s.actor;
@@ -803,7 +811,7 @@ async function duel() {
   $("#apply").onclick = () =>
     attempt(() => {
       const next = structuredClone(s);
-      if (next.version === 3) {
+      if (next.version >= 3) {
         next.pending = null;
         next.fighters[1].id = $("#enemy").value;
       } else next.version = 2;
@@ -815,6 +823,15 @@ async function duel() {
       next.winner = null;
       next.fighters.forEach((f, i) => {
         for (const k of Object.keys(f)) {
+          if (k === "statuses") {
+            const a = Number($("#f" + i + "shield").value),
+              c = Number($("#f" + i + "cursed").value);
+            f.statuses = {
+              ...(a !== 0 ? { aegis: a } : {}),
+              ...(c !== 0 ? { grave_toll: c } : {}),
+            };
+            continue;
+          }
           if (k === "id") continue;
           const n = Number($("#f" + i + k).value);
           f[k] = k === "cursed" && [0, 1].includes(n) ? Boolean(n) : n;

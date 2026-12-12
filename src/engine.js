@@ -1,12 +1,19 @@
 import {
+  shield,
+  curse,
+  validStatuses,
+  hurt,
+  tick,
+  onMatch,
+  statuses,
+} from "./status.js";
+import {
   catalog,
   roster,
   spells,
   blocked,
   targets,
   applyEffects,
-  hurt,
-  toll,
   power,
 } from "./abilities.js";
 export const tiles = "RBGYSPCE",
@@ -208,7 +215,7 @@ export function start(seed = 1, hp, rows, enemyHP = hp ?? ENEMY_HP) {
 export function restore(raw) {
   const s = typeof raw === "string" ? JSON.parse(raw) : structuredClone(raw);
   requireValid(
-    [1, 2, 3].includes(s?.version) &&
+    [1, 2, 3, 4].includes(s?.version) &&
       s.algorithm === "lcg32" &&
       integer(s.seed, 4294967295) &&
       integer(s.rng, 4294967295) &&
@@ -232,15 +239,20 @@ export function restore(raw) {
         integer(f.hp, f.max) &&
         [...resources].every((t) => integer(f[t])),
     );
-  if (s.version === 3) {
+  if (s.version >= 3) {
     requireValid(
       s.rules.catalog === catalog &&
         s.fighters.every(
           (f) =>
             typeof f.id === "string" &&
             Object.hasOwn(roster, f.id) &&
-            integer(f.shield, 5) &&
-            typeof f.cursed === "boolean",
+            (s.version === 3
+              ? f.statuses === undefined &&
+                integer(f.shield, 5) &&
+                typeof f.cursed === "boolean"
+              : f.shield === undefined &&
+                f.cursed === undefined &&
+                validStatuses(f.statuses)),
         ),
     );
     if (s.pending !== null) {
@@ -264,7 +276,10 @@ export function restore(raw) {
     requireValid(
       !s.pending &&
         s.fighters.every(
-          (f) => f.shield === undefined && f.cursed === undefined,
+          (f) =>
+            f.statuses === undefined &&
+            f.shield === undefined &&
+            f.cursed === undefined,
         ),
     );
   if (s.phase === "over")
@@ -358,16 +373,16 @@ export function step(prev) {
       ...s.pending,
       actor: s.actor,
       healed: caster.hp - old.hp,
-      shield: caster.shield - old.shield,
-      cleansed: old.cursed && !caster.cursed,
+      shield: shield(caster) - shield(old),
+      cleansed: Boolean(curse(old) && !curse(caster)),
     });
     s.pending = null;
     if (!s.fighters[1 - s.actor].hp) return finish(s, events, s.actor);
     if (!row) s.depth = 1;
   }
   const groups = row ? [] : runs(s.board);
-  if (caster.cursed && groups.some((g) => s.board[g[0]] === "Y"))
-    caster.cursed = false;
+  if (s.version >= 3)
+    for (const group of groups) onMatch(caster, s.board[group[0]]);
   if (row || groups.length) {
     if (++s.depth > 128) throw Error("Cascade limit");
     const { removed, embers, damage } = blast(s.board, row ? [row] : groups),
@@ -388,7 +403,7 @@ export function step(prev) {
     }
     if (damage) {
       const lost = hurt(target, damage);
-      gain.S = s.version === 3 ? lost : damage;
+      gain.S = s.version >= 3 ? lost : damage;
     }
     events.push(
       { type: "match", groups, depth: s.depth },
@@ -406,9 +421,8 @@ export function step(prev) {
     refill(s, removed, events);
     if (runs(s.board).length) return { state: s, events };
   }
-  if (s.depth && caster.cursed) {
-    caster.cursed = false;
-    events.push({ type: "toll", damage: hurt(caster, toll) });
+  if (s.depth && s.version >= 3) {
+    tick(caster, "end", events);
     if (!caster.hp) return finish(s, events, 1 - s.actor);
   }
   if (!moves(s).length) {
@@ -418,7 +432,14 @@ export function step(prev) {
   if (!s.extra && s.depth) {
     s.actor = 1 - s.actor;
   }
-  if (s.depth) s.turn++;
+  if (s.depth) {
+    s.turn++;
+    if (s.version >= 3) {
+      const next = s.fighters[s.actor];
+      tick(next, "start", events);
+      if (!next.hp) return finish(s, events, 1 - s.actor);
+    }
+  }
   events.push({ type: "turn", actor: s.actor, extra: s.extra });
   s.extra = false;
   s.phase = "ready";
@@ -467,15 +488,17 @@ export function decide(s) {
     clean = false,
     protection = 0,
   ) {
-    const retaliation = (me.cursed && !clean ? toll : 0) + (extra ? 0 : threat);
+    const retaliation =
+      (curse(me) === 1 && !clean ? statuses.grave_toll.damage : 0) +
+      (extra ? 0 : threat);
     const score =
-      damage >= foe.hp + foe.shield
+      damage >= foe.hp + shield(foe)
         ? 10000 + damage
         : damage * 10 +
           value +
           (extra ? 100 : 0) -
-          (retaliation >= me.hp + me.shield + protection ? 1000 : 0) -
-          (me.cursed && !clean ? 80 : 0);
+          (retaliation >= me.hp + shield(me) + protection ? 1000 : 0) -
+          (curse(me) === 1 && !clean ? 80 : 0);
     if (score > high) {
       best = action;
       high = score;
@@ -510,9 +533,9 @@ export function decide(s) {
         if (e.drain)
           protection = Math.min(
             me.max - me.hp,
-            Math.max(0, damage - foe.shield),
+            Math.max(0, damage - shield(foe)),
           );
-        if (e.shield) protection = e.shield - me.shield;
+        if (e.shield) protection = e.shield - shield(me);
         if (e.heal) protection = Math.min(me.max - me.hp, e.heal);
         if (e.cleanse) clean = true;
         if (e.curse) value = 45;
