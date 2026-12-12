@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Board feedback
+
+- Mark selected tiles and both moving tiles with a gold ring. Retain the Warden’s direction cue.
+- Float a separate amount per mana colour and wave, including Ember yields and five-match bonuses. Show one shorter announcement for the longest qualifying line when another turn is awarded. Keep the existing turn banner.
+- Motion Off retains static selection and counters and skips the floating effects. These changes do not affect combat or saves.
+
 ### M2.1 · Status effects
 
 - Aegis and Grave Toll now appear on both portraits, with a separate strip on small screens. Inspect an icon to read its effect and remaining points or turns. Motion Off suppresses the pulse.

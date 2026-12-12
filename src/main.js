@@ -1,3 +1,4 @@
+import { boardFeedback } from "./board-feedback.js";
 import { shield, curse } from "./status.js";
 import { renderStatuses } from "./status-view.js";
 import { spells, roster, equip, blocked } from "./abilities.js";
@@ -163,10 +164,11 @@ async function duel() {
     Number(speed.value)
       ? Number(params.get("delay") ?? timing.think) / Number(speed.value)
       : Number(params.get("delay") ?? timing.instantAI);
+  const feedback = boardFeedback($("#board"), cells, speed);
   let bonusTurn = false;
   function clearCue() {
     for (const b of cells) {
-      b.classList.remove("ai-source", "ai-target");
+      b.classList.remove("ai-source", "ai-target", "pressed");
       delete b.dataset.arrow;
     }
   }
@@ -334,6 +336,7 @@ async function duel() {
     };
   });
   function view(hit = -1) {
+    $("#board").classList.toggle("still", !+speed.value);
     frame(s.board);
     cells.forEach((b, i) => {
       b.dataset.tile = s.board[i];
@@ -432,6 +435,7 @@ async function duel() {
   }
   function animate(board, list, duration, stamp, reverse = false) {
     if (!+speed.value) return Promise.resolve();
+    const swap = list.find((e) => e.type === "swap");
     const begin = performance.now();
     return new Promise((done) => {
       function tick(now) {
@@ -440,14 +444,20 @@ async function duel() {
           1,
           Math.max(0, ((now - begin) * Number(speed.value || 1)) / duration),
         );
-        frame(board, list, reverse ? 1 - t : t);
+        const progress = reverse ? 1 - t : t;
+        if (swap) feedback.exchange(swap, progress);
+        frame(board, list, progress);
         if (t < 1 && +speed.value) requestAnimationFrame(tick);
-        else done();
+        else {
+          if (swap) feedback.release(swap);
+          done();
+        }
       }
       requestAnimationFrame(tick);
     });
   }
   function clearFeedback() {
+    feedback.clear();
     document
       .querySelectorAll(".damage,.restoration")
       .forEach((el) => el.remove());
@@ -485,6 +495,7 @@ async function duel() {
         r = step(s),
         reward = r.events.find((e) => e.type === "reward"),
         gain = reward?.gain;
+      feedback.wave(r.events, before.actor);
       bonusTurn = r.events.some((e) => e.type === "turn" && e.extra);
       if (gain) {
         await animate(
@@ -684,12 +695,19 @@ async function duel() {
         -1,
     );
   $("#cells").onpointerdown = (e) => {
-    if (!busy && !s.actor && s.phase === "ready") drag = idx(e);
+    if (!busy && !s.actor && s.phase === "ready") {
+      drag = idx(e);
+      if (!aiming()) cells[drag]?.classList.add("pressed");
+    }
   };
-  $("#cells").onpointercancel = () => (drag = -1);
+  $("#cells").onpointercancel = () => {
+    cells[drag]?.classList.remove("pressed");
+    drag = -1;
+  };
   window.onpointerup = (e) => {
     const i = idx(e),
       a = drag;
+    cells[a]?.classList.remove("pressed");
     drag = -1;
     if (i < 0 || a < 0 || busy || s.actor) return;
     if (i === a || aiming()) select(i);
