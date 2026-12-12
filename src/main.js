@@ -117,7 +117,7 @@ async function duel() {
   const delay = () =>
     Number(speed.value)
       ? Number(params.get("delay") ?? 550) / Number(speed.value)
-      : 30;
+      : Number(params.get("delay") ?? 30);
   function view(hit = -1) {
     frame(s.board);
     cells.forEach((b, i) => {

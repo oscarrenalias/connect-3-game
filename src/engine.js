@@ -297,7 +297,7 @@ export function settle(s) {
   return { state: s, events };
 }
 export function replay(log) {
-  let s = restore(log.initial);
+  let s = settle(restore(log.initial)).state;
   requireValid(Array.isArray(log.actions));
   for (const [i, action] of log.actions.entries()) {
     const { a, c, actor, after } = action;

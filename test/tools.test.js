@@ -1,0 +1,50 @@
+import { test, expect } from "vitest";
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import sharp from "sharp";
+test("asset CLI builds deterministic padded textures and rejects invalid definitions", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "art-")),
+    file = join(dir, "spec.json");
+  try {
+    const spec = JSON.parse(readFileSync("tools/art.json"));
+    const run = (data) => {
+      writeFileSync(file, JSON.stringify(data));
+      return spawnSync(process.execPath, ["tools/assets.js"], {
+        env: { ...process.env, ART_OUT: dir, ART_SPEC: file },
+      }).status;
+    };
+    expect(run(spec)).toBe(0);
+    const first = readFileSync(join(dir, "manifest.json"), "utf8");
+    expect(run(spec)).toBe(0);
+    expect(readFileSync(join(dir, "manifest.json"), "utf8")).toBe(first);
+    const atlas = await sharp(join(dir, "tiles.png")).raw().toBuffer();
+    for (let i = 0; i < 7; i++)
+      expect(atlas[(88 * 1232 + i * 176) * 4 + 3]).toBe(0);
+    expect(run({ ...spec, states: ["idle"] })).not.toBe(0);
+    expect(
+      run({ ...spec, tiles: spec.tiles.map(() => spec.tiles[0]) }),
+    ).not.toBe(0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}, 30000);
+test("simulation CLI reports failures and replays a sample", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sim-"));
+  try {
+    const run = (n) =>
+      spawnSync(
+        process.execPath,
+        [process.cwd() + "/tools/simulate.js", "3", String(n)],
+        { cwd: dir },
+      ).status;
+    expect(run(1)).not.toBe(0);
+    expect(
+      JSON.parse(readFileSync(join(dir, "reports/failure.json"))).seed,
+    ).toBe(0);
+    expect(run(2000)).toBe(0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
