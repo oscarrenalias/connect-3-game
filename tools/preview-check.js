@@ -74,15 +74,12 @@ try {
   await cells.nth(10).click();
   await expect(page.locator("#turn")).toHaveText("Turn 2");
   await expect(page.locator("#board")).toHaveAttribute("data-phase", "ready");
-  await page.locator(".face,.icon").evaluateAll(async (elements) => {
-    await Promise.all(
-      elements.map((el) => {
-        const img = new Image();
-        img.src = getComputedStyle(el).backgroundImage.slice(5, -2);
-        return img.decode();
-      }),
-    );
-  });
+  await expect(page.locator("#arena img.portrait")).toHaveCount(2);
+  await expect(page.locator("#arena .stat img.icon")).toHaveCount(12);
+  await expect(page.locator("#arena .price img.icon")).toHaveCount(14);
+  await page
+    .locator("#arena img")
+    .evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
   assert.deepEqual(errors, []);
   console.log(
     "Preview passed",

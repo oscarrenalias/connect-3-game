@@ -194,7 +194,7 @@ test("fixture recovery and gallery", async ({ page: p }) => {
   await expect
     .poll(() =>
       p
-        .locator("#samples img")
+        .locator("#samples > img")
         .evaluateAll((els) => els.filter((e) => e.naturalWidth).length),
     )
     .toBe(8);

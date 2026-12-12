@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Mobile HUD and spell feedback
+
+- Use native images for portraits, resources and spell costs, with larger mobile icons. Test rendered pixels on narrow Chromium and WebKit screens.
+- Show actual healing and shield gains on the recipient’s portrait, including capped heals and partial refreshes. Keep the amount visible with motion off. Lay on Hands, Aegis and Soul Siphon no longer fire a projectile across the board.
+
 ### Oath and Ash · M2
 
 - Give Mara and the Warden four distinct mana abilities each, with shields, curses, row targeting and AI cast previews.

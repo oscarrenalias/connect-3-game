@@ -40,13 +40,9 @@ test("compare board, portrait and HUD visual baselines", async ({
         "data-state",
         "wounded",
       );
-    await page.evaluate(async () => {
-      for (const el of document.querySelectorAll(".face,.icon")) {
-        const img = new Image();
-        img.src = getComputedStyle(el).backgroundImage.slice(5, -2);
-        await img.decode();
-      }
-    });
+    await page
+      .locator("#arena img")
+      .evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
     const shot = await page.screenshot({ animations: "disabled" });
     await info.attach(name, { body: shot, contentType: "image/png" });
     const actual = await sharp(shot)
@@ -80,8 +76,8 @@ test("portrait framing remains fixed across all eight expressions", async ({
     for (const state of ["idle", "hit", "wounded", "defeated"]) {
       await page.selectOption("#expression", state);
       for (let i = 0; i < 2; i++) {
-        await expect(faces.nth(i)).toHaveCSS(
-          "background-image",
+        await expect(faces.nth(i).locator("img")).toHaveAttribute(
+          "src",
           new RegExp(state + ".webp"),
         );
         expect((await faces.nth(i).boundingBox()).height).toBe(rect.height);
