@@ -16,3 +16,7 @@
 | 1.0 | One playable browser duel ships with local assets and tested restart and replay |
 
 Add tests with each feature. Review game length and skull damage before freezing balance. Defer spells, equipment and campaign progression until after the first milestone.
+
+## Next combat review
+
+Prioritize a small set of mana-powered spells and special attacks in the next playtest discussion. Compare pacing with the 20 HP Warden and Ember Skull before setting permanent HP or damage values.

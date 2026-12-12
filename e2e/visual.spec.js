@@ -21,7 +21,7 @@ test("compare board, portrait and HUD visual baselines", async ({
     await expect(cells).toHaveCount(64);
     if (name === "selected") await cells.first().click();
     if (name === "win" || name === "chain") {
-      const m = choose(scenario(name, 1, 100));
+      const m = choose(scenario(name, 1));
       await cells.nth(m.a).click();
       await cells.nth(m.c).click();
     }

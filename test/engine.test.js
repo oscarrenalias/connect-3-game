@@ -169,6 +169,45 @@ test("lethal cascade suppresses bonus and draws, lethal skulls outrank a nonleth
     "victory",
   ]);
   expect(choose(start(4, 100)).damage).toBe(0);
-  expect(choose(start(4, 3)).damage).toBe(3);
+  expect(choose(start(4, 3)).damage).toBe(9);
   expect(() => start(1, 30, Array(8).fill("ZZZZZZZZ"))).toThrow();
+});
+test("corner blasts stay on the board, propagate and pay once even on intersections", () => {
+  const s = scenario("deadlock", 0, 30);
+  for (const i of [0, 1, 2, 8, 16]) s.board[i] = "S";
+  s.board[0] = "E";
+  s.board[9] = "E";
+  const wave = step(s);
+  const clear = wave.events.find((e) => e.type === "clear");
+  expect([...clear.cells].sort((a, b) => a - b)).toEqual([
+    0, 1, 2, 8, 9, 10, 16, 17, 18,
+  ]);
+  expect(wave.state.fighters[1].hp).toBe(14);
+  expect(wave.events.find((e) => e.type === "reward").embers).toEqual([0, 9]);
+  expect(wave.state.extra).toBe(false);
+});
+test("ember damage is visible to the AI, lethal and deterministic", () => {
+  const s = scenario("ember", 1, 8);
+  expect(choose(s)).toMatchObject({ a: 1, c: 9, damage: 8 });
+  const after = settle(submit(s, 1, 9).state).state;
+  expect(after.winner).toBe(0);
+  expect(after.rng).toBe(s.rng);
+  expect(
+    replay({
+      initial: s,
+      actions: [{ a: 1, c: 9, actor: 0, after: JSON.stringify(after) }],
+    }),
+  ).toEqual(after);
+});
+test("legacy saved games keep the seven-tile refill stream", () => {
+  let s = start(1, 100);
+  s.version = 1;
+  s.board = s.board.map((x) => (x === "E" ? "S" : x));
+  s = restore(s);
+  for (let i = 0; i < 80 && s.phase === "ready"; i++) {
+    const m = choose(s);
+    s = settle(submit(s, m.a, m.c).state).state;
+    expect(s.board).not.toContain("E");
+  }
+  expect(() => restore({ ...scenario("ember", 1), version: 1 })).toThrow();
 });

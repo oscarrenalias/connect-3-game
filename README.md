@@ -6,9 +6,9 @@ A single-player, browser-only match-3 duel. Mara faces the Warden on one shared 
 
 Use a current WebGL 2 browser. In GitHub Actions open a successful **Duel checks** run, download **playable-preview**, extract it and serve that folder as static files. For example, run `python3 -m http.server 8080 --bind 127.0.0.1` inside the extracted folder and open http://127.0.0.1:8080. Direct file URLs cannot load the manifest. No application server or Node runtime is needed to play.
 
-- Tap two neighbouring pieces, drag one square, or use Tab and Enter. Match three or more horizontally or vertically. Each skull deals one damage. Four or more in line grants a single extra turn. Mana, experience and gold are collected for later milestones.
-- Choose **New duel → Quick** for 30 HP or **Standard** for 100. At the end, repeat the seed or start fresh. Open Battle log for rewards.
-- For a reproducible start append `?seed=1&hp=30`. Try `?scenario=chain&seed=1&paused&debug`. Other scenarios include win, loss, extra, low-hp, five-skulls and deadlock. A scenario uses the seed as its search start. An invalid setup falls back to seed 1. Set speed=0 to skip motion. The delay parameter controls AI milliseconds.
+- Tap two neighbouring pieces, drag one square, or use Tab and Enter. Match three or more horizontally or vertically. Each ivory skull deals one damage. The flaming Ember Skull matches ivory skulls, adds five damage and clears its 3×3 neighbourhood. Four or more in line grants a single extra turn. Mana, experience and gold are collected for later milestones.
+- Choose **New duel → Quick** for 30 HP or **Standard** for 100. The Warden has 20 HP in both. The highlighted portrait and banner identify the mover. An extra-turn message stays up until the next accepted move. The Warden previews the moving tile with an arrow and outlines its destination. At the end, repeat the seed or start fresh. Open Battle log for rewards.
+- For a reproducible start append `?seed=1&hp=30`. Try `?scenario=chain&seed=1&paused&debug`. The hp override sets both sides equally. Try `?scenario=ember&seed=1` and move the flaming skull down one square for eight damage. Other scenarios include win, loss, extra, low-hp, five-skulls and deadlock. A scenario uses the seed as its search start. An invalid setup falls back to seed 1. Set speed=0 to skip motion. The delay parameter controls AI thinking time in milliseconds. Edit [src/timing.js](src/timing.js) for the normal preview and animation durations. Motion Off skips the preview.
 
 ## Build and test
 

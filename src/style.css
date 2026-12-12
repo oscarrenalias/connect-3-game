@@ -203,7 +203,7 @@ h3 {
   display: inline-block;
   width: 1.55em;
   height: 1.55em;
-  background-size: 700% 100%;
+  background-size: 800% 100%;
 }
 #board {
   position: relative;
@@ -411,4 +411,82 @@ a {
 }
 #samples .row .icon {
   flex-shrink: 0;
+}
+#arena {
+  --accent: #ffda8b;
+  --aura: #d99329;
+}
+#arena[data-side="enemy"] {
+  --accent: #ffb4a1;
+  --aura: #e34c2d;
+}
+#status {
+  color: var(--accent);
+  font-weight: bold;
+  font-size: clamp(13px, 1.48vw, 23px);
+  letter-spacing: 0.085em;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--aura) 21%, transparent),
+    transparent
+  );
+  border-block: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  margin-bottom: 8px;
+}
+#status.bonus {
+  background: linear-gradient(90deg, #4a270e, #854b13, #4a270e);
+  border-color: #ffda8b;
+  color: #fff4d9;
+}
+#arena article.active {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 17px color-mix(in srgb, var(--aura) 50%, transparent);
+}
+#arena article.active:before {
+  color: var(--accent);
+}
+#arena article.active h3 {
+  color: var(--accent);
+}
+#arena:not([data-side="over"]) article:not(.active) .face {
+  filter: brightness(0.7) saturate(0.72);
+}
+#cells button.ai-source,
+#cells button.ai-target {
+  position: relative;
+  box-shadow:
+    inset 0 0 0 3px #ffd0a5,
+    inset 0 0 18px #ff8e3455;
+  background: #a1412230;
+}
+#cells button.ai-target {
+  box-shadow: inset 0 0 0 2px #ef8060;
+  outline: 1px dashed #ffe1ad;
+  outline-offset: -5px;
+}
+#cells button.ai-source:after {
+  content: attr(data-arrow);
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: #651f0d;
+  border: 1px solid #ffc797;
+  color: white;
+  line-height: 1;
+  font-size: clamp(15px, 2vw, 27px);
+  width: 1.15em;
+  border-radius: 4px;
+}
+#board[data-actor="1"] button,
+#board:not([data-phase="ready"]) button {
+  cursor: default;
+}
+@media (max-width: 500px) {
+  #status {
+    gap: 4px;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+  }
 }

@@ -20,8 +20,8 @@ test("asset CLI builds deterministic padded textures and rejects invalid definit
     expect(run(spec)).toBe(0);
     expect(readFileSync(join(dir, "manifest.json"), "utf8")).toBe(first);
     const atlas = await sharp(join(dir, "tiles.png")).raw().toBuffer();
-    for (let i = 0; i < 7; i++)
-      expect(atlas[(88 * 1232 + i * 176) * 4 + 3]).toBe(0);
+    for (let i = 0; i < 8; i++)
+      expect(atlas[(88 * 1408 + i * 176) * 4 + 3]).toBe(0);
     expect(run({ ...spec, states: ["idle"] })).not.toBe(0);
     expect(
       run({ ...spec, tiles: spec.tiles.map(() => spec.tiles[0]) }),

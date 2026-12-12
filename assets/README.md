@@ -5,3 +5,5 @@ Original game artwork created with OpenAI image generation for this project, Dec
 - portraits.png uses the revised concept as the identity reference. Four equal columns show neutral, flinch, wounded and defeated. Mara occupies the top row, the Warden the bottom. Preserve costumes, crop, warm ochre against cold steel and inward gaze.
 - tiles.png uses the concept review sheet as reference. Four columns on transparent ground. Top row ruby triangle, sapphire drop, emerald hexagon and golden star. Bottom row ivory skull, amethyst shard, oak coin and spare flare.
 - Use tools/art.json for stable mapping. Keep frames, counters and typography separate. Run npm run assets:preview to review revisions. Check alpha, grayscale, identity and scale before replacing a master. Keep the optional bottom action region collapsed until there are actions to display.
+
+Ember Skull (assets/ember.png) is an original OpenAI-generated transparent sprite based on this project’s skull and tile atlas. Vermilion fire distinguishes the six-damage variant. The packer appends it to the atlas as E.

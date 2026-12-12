@@ -1,6 +1,16 @@
 import { start, choose, submit, settle } from "./engine.js";
 export function scenario(name, seed, hp) {
   if (!name) return start(seed, hp);
+  if (name === "ember") {
+    const s = start(seed, hp);
+    s.board = Array.from(
+      { length: 64 },
+      (_, i) => "RBGY"[((i % 8) + Math.floor(i / 8)) % 4],
+    );
+    s.board[1] = "E";
+    s.board[8] = s.board[10] = "S";
+    return s;
+  }
   if (name === "deadlock")
     return start(
       seed,

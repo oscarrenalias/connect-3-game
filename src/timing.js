@@ -1,0 +1,11 @@
+// Milliseconds at normal speed. The Tools speed setting scales these at runtime.
+export const timing = Object.freeze({
+  think: 700,
+  preview: 650,
+  swap: 220,
+  clear: 230,
+  fall: 270,
+  damage: 650,
+  bounce: 110,
+  instantAI: 30,
+});

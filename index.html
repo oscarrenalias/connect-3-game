@@ -16,7 +16,7 @@
       <section id="arena">
         <article></article>
         <section id="play">
-          <div id="status" role="status"></div>
+          <div id="status" role="status" aria-atomic="true"></div>
           <div id="board">
             <canvas></canvas>
             <div id="cells"></div>
@@ -39,10 +39,10 @@
       <h2>New duel</h2>
       <p>
         Match skulls to drain your rival’s health. Four or more in a line earns
-        another turn.
+        another turn. Flaming skulls add 5 damage and clear surrounding tiles.
       </p>
-      <button id="quick">Quick · 30 HP</button>
-      <button id="full">Standard · 100 HP</button>
+      <button id="quick">Quick · 30 vs 20</button>
+      <button id="full">Standard · 100 vs 20</button>
     </dialog>
     <dialog id="history">
       <form method="dialog"><button class="close">×</button></form>

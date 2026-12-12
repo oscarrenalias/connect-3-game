@@ -117,7 +117,7 @@ test("terminal states, input lock, portraits and rematch", async ({
 }) => {
   for (const name of ["win", "loss"]) {
     await open(p, "scenario=" + name + "&speed=0");
-    const s = scenario(name, 1, 100),
+    const s = scenario(name, 1),
       m = choose(s);
     if (name === "win") await match(p, m);
     await expect(p.locator("#status")).toHaveText(
@@ -135,7 +135,7 @@ test("terminal states, input lock, portraits and rematch", async ({
     }
     await p.click("#restart");
     await p.click("#quick");
-    await expect(p.locator(".life span")).toHaveText(["30 / 30", "30 / 30"]);
+    await expect(p.locator(".life span")).toHaveText(["30 / 30", "20 / 20"]);
   }
 });
 test("wave stepping, restore in fresh context, bad import, paint and edit", async ({
@@ -143,7 +143,7 @@ test("wave stepping, restore in fresh context, bad import, paint and edit", asyn
   browser,
 }) => {
   await open(p, "scenario=chain&paused&speed=0");
-  const s = scenario("chain", 1, 100),
+  const s = scenario("chain", 1),
     m = choose(s);
   await match(p, m);
   await p.click("#debug");
@@ -161,7 +161,7 @@ test("wave stepping, restore in fresh context, bad import, paint and edit", asyn
   await p.fill("#json", "bad");
   await p.click("#load");
   await expect(p.locator("#notice")).not.toHaveText("Done");
-  await p.locator("#palette button").last().click();
+  await p.locator("#palette button").nth(6).click();
   await p.locator("#edit button").first().click();
   await p.fill("#f0hp", "7");
   await p.fill("#f1hp", "11");
@@ -187,10 +187,10 @@ test("fixture recovery and gallery", async ({ page: p }) => {
   await open(p, "scenario=bad");
   await expect(p.locator("#hint")).toContainText("Invalid");
   await open(p, "scenario=deadlock&speed=0");
-  await check(p, settle(scenario("deadlock", 1, 100)).state);
+  await check(p, settle(scenario("deadlock", 1)).state);
   await p.goto("/?gallery");
   await p.click("#gray");
-  await expect(p.locator(".row .icon")).toHaveCount(21);
+  await expect(p.locator(".row .icon")).toHaveCount(24);
   await expect
     .poll(() =>
       p
@@ -204,8 +204,8 @@ test("complete a multi-turn touch duel and play back every action", async ({
   page: p,
 }) => {
   test.setTimeout(90000);
-  await open(p, "hp=6&speed=0");
-  let s = start(1, 6);
+  await open(p, "hp=12&speed=0");
+  let s = start(1, 12);
   for (let i = 0; i < 100 && s.phase === "ready"; i++) {
     const m = choose(s);
     if (s.actor === 0) {
@@ -225,7 +225,7 @@ test("complete a multi-turn touch duel and play back every action", async ({
   await expect(p.locator("#notice")).toHaveText("Done");
   await p.keyboard.press("Escape");
   await p.click("#retry");
-  await check(p, start(1, 6));
+  await check(p, start(1, 12));
 });
 test("AI executes an extra turn and yields control exactly once", async ({
   page: p,
@@ -248,7 +248,7 @@ test("AI executes an extra turn and yields control exactly once", async ({
 test("damage feedback, wound threshold and motion parity across a cascade", async ({
   page: p,
 }) => {
-  for (const seed of [0, 4]) {
+  for (const seed of [0, 5]) {
     await p.goto("/?seed=" + seed + "&hp=5&delay=60000");
     const s = start(seed, 5),
       m = choose(s);
@@ -302,7 +302,7 @@ test("reset interrupts falling pieces without restoring the previous board", asy
     });
   });
   await match(p, choose(start()));
-  await expect(p.locator(".life span")).toHaveText(["30 / 30", "30 / 30"]);
+  await expect(p.locator(".life span")).toHaveText(["30 / 30", "20 / 20"]);
   const result = await board(p);
   await expect(p.locator(".damage")).toHaveCount(0);
   await expect(p.locator("#board")).toHaveAttribute("data-phase", "ready");

@@ -20,9 +20,11 @@ const manifest = {
 };
 const files = {};
 const entries = [];
+const ember = await readFile("assets/ember.png");
+manifest.emberHash = hash(ember);
 if (data.tiles.length !== 7 || new Set(data.tiles.map((x) => x[0])).size !== 7)
   throw Error("Missing or duplicate tile ID");
-for (const [i, [id, x, y]] of data.tiles.entries()) {
+for (const [i, [id, x, y]] of [...data.tiles, ["E", 0, 0]].entries()) {
   if (
     !tiles.includes(id) ||
     id.length !== 1 ||
@@ -34,8 +36,11 @@ for (const [i, [id, x, y]] of data.tiles.entries()) {
     throw Error("Invalid tile");
   const w = Math.floor(width / 4),
     h = Math.floor(height / 2);
-  const input = await sharp(bytes)
-    .extract({ left: x * w, top: y * h, width: w, height: h })
+  const input = await (
+    id === "E"
+      ? sharp(ember)
+      : sharp(bytes).extract({ left: x * w, top: y * h, width: w, height: h })
+  )
     .resize(160, 160, { fit: "contain", background: "#00000000" })
     .png()
     .toBuffer();
@@ -47,7 +52,12 @@ for (const [i, [id, x, y]] of data.tiles.entries()) {
   manifest.tiles[id] = { x: left, y: 8, w: 160, h: 160, anchor: [0.5, 0.5] };
 }
 files["tiles.png"] = await sharp({
-  create: { width: 1232, height: 176, channels: 4, background: "#00000000" },
+  create: {
+    width: tiles.length * 176,
+    height: 176,
+    channels: 4,
+    background: "#00000000",
+  },
 })
   .composite(entries)
   .png()
