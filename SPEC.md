@@ -4,11 +4,11 @@ Play one complete, untimed encounter against a computer opponent on a shared 8 Ã
 
 ## Proposed rules for playtesting
 
-Both sides start at 100 HP with empty counters. Allow shorter 30â€“50 HP test games. The human starts. Generate a settled board with at least one move. Tile codes follow [the art guide](ART_DIRECTION.md).
+Mara starts at 100 HP (30 in Quick). The Warden starts at 20 HP in both modes. An explicit hp test parameter sets both sides equally. The human starts. Generate a settled board with at least one move. Tile codes follow [the art guide](ART_DIRECTION.md).
 
 1. Tap two orthogonal neighbours or drag one cell. Accept a swap only if it creates a horizontal or vertical run of at least three through a swapped cell. Revert illegal moves without advancing the turn or random stream.
-2. Find all maximal runs simultaneously. Count each matched cell once, including intersections. A straight run of four or more earns another turn. A straight run of five or more adds 50% to that run's resource yield, rounded down. Count overlapping qualifying cells once for the bonus. Skull damage stays one per skull.
-3. Credit the active side for all waves. R, B, G and Y each give one corresponding mana per tile. P gives one XP and C gives one gold. S damages the other side. Counters accumulate without spending.
+2. Find all maximal runs simultaneously. Count each matched cell once, including intersections. A straight run of four or more earns another turn. A straight run of five or more adds 50% to that run's resource yield, rounded down. Count overlapping qualifying cells once for the bonus. A skull deals one damage, or six for an Ember Skull. The length bonus only affects resources.
+3. Credit the active side for all waves. R, B, G and Y each give one corresponding mana per tile. P gives one XP and C gives one gold. S and E match as one skull family. E replaces 10% of skull draws and clears the adjacent eight cells, clipped at edges. Blasts trigger other Ember Skulls. Each removed tile pays once per wave. Only actual runs can grant additional turns or length bonuses. Counters accumulate without spending.
 4. Remove the matched cells. At zero HP, clamp to zero and end immediately before refill. Otherwise compact each column downwards, refill and repeat until settled. Cascades can earn an extra turn. Cap the award at one per action.
 5. Reshuffle deadlocks deterministically without charging a turn. Retain the active side if an extra turn was earned, otherwise switch sides. Apply identical rules to both sides.
 

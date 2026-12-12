@@ -25,10 +25,11 @@ Paint with one upper-left key light. Preserve a clear outline, a broad midtone a
 | G | Emerald hexagon with a broad face | Earth |
 | Y | Golden four-point sun with extended vertical tips | Air |
 | S | Frontal ivory skull, deep sockets and narrow jaw | Damage |
+| E | Ivory skull crowned in vermilion fire | Skull damage +5 and blast |
 | P | Leaning violet amethyst shard | XP |
 | C | Round bronze coin with oak sprig and beaded rim | Gold |
 
-Check at 32, 48 and 80 px on the actual slate background and in greyscale. Keep the coin darker than the sun. Test all seven together in a shuffled grid. End the battle view directly beneath the board and side panels. Omit the oversized tile strip. Reserve an optional collapsible lower region for future spells or contextual actions, with zero height when empty.
+Check at 32, 48 and 80 px on the actual slate background and in greyscale. Keep the coin darker than the sun. Test all eight together in a shuffled grid. End the battle view directly beneath the board and side panels. Omit the oversized tile strip. Reserve an optional collapsible lower region for future spells or contextual actions, with zero height when empty.
 
 ## Portrait anchors
 

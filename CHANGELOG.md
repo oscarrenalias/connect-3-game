@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Combat feedback
+
+- Keep turn ownership visible through chains. Announce extra turns and preview both cells of the Warden’s move. Normal durations live in src/timing.js.
+- Set enemy HP to 20 for both standard and quick duels. Explicit HP test overrides remain symmetric.
+- Add an Ember Skull with bonus damage, chained 3×3 blasts, matching AI estimates and editor support. New games use snapshot version 2. Version 1 imports keep their original refill sequence. Applying board edits starts a new version 2 timeline.
+
 ### Prototype · 2026-12-12
 
 - Implemented deterministic browser duels, seeded fixtures, editable snapshots, action recording, replay and fixed AI scoring.

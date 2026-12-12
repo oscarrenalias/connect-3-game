@@ -1,4 +1,4 @@
-export const tiles = "RBGYSPC",
+export const tiles = "RBGYSPCE",
   resources = "RBGYPC";
 const cells = Array.from({ length: 64 }, (_, i) => i);
 const pairs = cells.flatMap((i) => [
@@ -9,7 +9,34 @@ export function draw(s) {
   s.rng = (Math.imul(s.rng, 1664525) + 1013904223) >>> 0;
   return s.rng / 4294967296;
 }
-const pick = (s) => tiles[Math.floor(draw(s) * 7)];
+export const ENEMY_HP = 20;
+const emberRate = 0.1;
+const family = (t) => (t === "E" ? "S" : t);
+// Split the skull interval without consuming another draw or changing resource odds.
+function pick(s) {
+  const roll = draw(s) * 7;
+  return s.version >= 2 && roll >= 4 && roll < 4 + emberRate
+    ? "E"
+    : tiles[Math.floor(roll)];
+}
+// Iterating a Set also visits newly added cells. An overlapping blast pays once.
+function blast(board, groups) {
+  const removed = new Set(groups.flat()),
+    embers = [];
+  let damage = 0;
+  for (const i of removed) {
+    if (board[i] === "S") damage++;
+    if (board[i] !== "E") continue;
+    embers.push(i);
+    damage += 6;
+    const x = i % 8,
+      y = Math.floor(i / 8);
+    for (let row = Math.max(0, y - 1); row <= Math.min(7, y + 1); row++)
+      for (let col = Math.max(0, x - 1); col <= Math.min(7, x + 1); col++)
+        removed.add(row * 8 + col);
+  }
+  return { removed, embers, damage };
+}
 function requireValid(v) {
   if (!v) throw Error("Invalid duel data");
 }
@@ -31,7 +58,8 @@ export function runs(b) {
       for (let x = 0, end; x < 8; x = end) {
         const index = start + x * step;
         end = x + 1;
-        while (end < 8 && b[start + end * step] === b[index]) end++;
+        while (end < 8 && family(b[start + end * step]) === family(b[index]))
+          end++;
         if (end - x >= 3)
           found.push(
             Array.from({ length: end - x }, (_, k) => index + k * step),
@@ -56,7 +84,7 @@ function lengthAt(b, i, d) {
 }
 // Assess only the two changed cells on a settled board. No refill draws.
 export function moves(s) {
-  const b = s.board.slice(),
+  const b = s.board.map(family),
     out = [];
   for (const [a, c] of pairs) {
     if (b[a] === b[c]) continue;
@@ -71,14 +99,22 @@ export function moves(s) {
         (h > 2 ? h : 0) + (v > 2 ? v : 0) - (h > 2 && v > 2 ? 1 : 0);
       const n = total(ah, av),
         m = total(ch, cv);
-      const damage = (b[a] === "S" ? n : 0) + (b[c] === "S" ? m : 0);
+      let damage = (b[a] === "S" ? n : 0) + (b[c] === "S" ? m : 0);
+      let yieldCount = n + m - damage;
+      if (damage && s.board.includes("E")) {
+        const visible = s.board.slice();
+        swap(visible, a, c);
+        const wave = blast(visible, runs(visible));
+        damage = wave.damage;
+        yieldCount = [...wave.removed].filter(
+          (i) => family(visible[i]) !== "S",
+        ).length;
+      }
       const score =
         (damage >= s.fighters[1 - s.actor].hp ? 10000 : 0) +
         (longest >= 4 ? 100 : 0) +
         damage * 10 +
-        n +
-        m -
-        damage;
+        yieldCount;
       out.push({ a, c, score, damage });
     }
     swap(b, a, c);
@@ -102,8 +138,12 @@ function generate(s) {
       do {
         t = pick(s);
       } while (
-        (i % 8 >= 2 && b[i - 1] === t && b[i - 2] === t) ||
-        (i >= 16 && b[i - 8] === t && b[i - 16] === t)
+        (i % 8 >= 2 &&
+          family(b[i - 1]) === family(t) &&
+          family(b[i - 2]) === family(t)) ||
+        (i >= 16 &&
+          family(b[i - 8]) === family(t) &&
+          family(b[i - 16]) === family(t))
       );
       b.push(t);
     }
@@ -120,15 +160,17 @@ export function shuffle(s, limit = 32) {
   }
   generate(s);
 }
-export function start(seed = 1, hp = 100, rows) {
+export function start(seed = 1, hp, rows, enemyHP = hp ?? ENEMY_HP) {
+  hp ??= 100;
+  requireValid(integer(enemyHP, 100000) && enemyHP > 0);
   requireValid(integer(seed, 4294967295) && integer(hp, 100000) && hp > 0);
   const s = {
-    version: 1,
+    version: 2,
     seed,
     rng: seed,
     algorithm: "lcg32",
     rules: { bonus: 0.5 },
-    fighters: [0, 1].map(() => ({
+    fighters: [hp, enemyHP].map((hp) => ({
       hp,
       max: hp,
       ...Object.fromEntries([...resources].map((t) => [t, 0])),
@@ -155,13 +197,14 @@ export function start(seed = 1, hp = 100, rows) {
 export function restore(raw) {
   const s = typeof raw === "string" ? JSON.parse(raw) : structuredClone(raw);
   requireValid(
-    s?.version === 1 &&
+    [1, 2].includes(s?.version) &&
       s.algorithm === "lcg32" &&
       integer(s.seed, 4294967295) &&
       integer(s.rng, 4294967295) &&
       s.rules?.bonus === 0.5,
   );
   checkBoard(s.board);
+  requireValid(s.version === 2 || !s.board.includes("E"));
   requireValid(
     integer(s.actor, 1) &&
       integer(s.turn) &&
@@ -233,30 +276,29 @@ export function step(prev) {
   const groups = runs(s.board);
   if (groups.length) {
     if (++s.depth > 128) throw Error("Cascade limit");
-    const removed = new Set(groups.flat()),
+    const { removed, embers, damage } = blast(s.board, groups),
       bonus = new Set(groups.filter((g) => g.length >= 5).flat());
     s.extra ||= groups.some((g) => g.length >= 4);
     const gain = {},
       actor = s.fighters[s.actor],
       target = s.fighters[1 - s.actor];
-    for (const t of tiles) {
+    for (const t of resources) {
       const count = [...removed].filter((i) => s.board[i] === t).length;
       if (!count) continue;
-      if (t === "S") {
-        gain.S = count;
-        target.hp = Math.max(0, target.hp - count);
-      } else {
-        gain[t] =
-          count +
-          Math.floor(
-            [...bonus].filter((i) => s.board[i] === t).length * s.rules.bonus,
-          );
-        actor[t] += gain[t];
-      }
+      gain[t] =
+        count +
+        Math.floor(
+          [...bonus].filter((i) => s.board[i] === t).length * s.rules.bonus,
+        );
+      actor[t] += gain[t];
+    }
+    if (damage) {
+      gain.S = damage;
+      target.hp = Math.max(0, target.hp - damage);
     }
     events.push(
       { type: "match", groups, depth: s.depth },
-      { type: "reward", gain },
+      { type: "reward", gain, embers },
       {
         type: "clear",
         cells: [...removed],
