@@ -32,6 +32,13 @@ test("AI announces its turn, marks both cells before swapping and cancels on res
   await swap(p, m);
   await expect(p.locator("#status")).toContainText("Warden’s turn");
   await expect(p.locator("#cells .ai-source")).toHaveCount(1);
+  expect(
+    await p
+      .locator(".ai-source,.ai-target")
+      .evaluateAll((els) =>
+        els.map((el) => getComputedStyle(el, "::before").borderRadius),
+      ),
+  ).toEqual(["50%", "50%"]);
   const preview = await p.evaluate(() => [
     document.querySelectorAll(".ai-target").length,
     [...document.querySelectorAll("#cells button")]

@@ -182,3 +182,37 @@ test("multiple badges update, survive replay and restore on undo", async ({
   await p.click("#apply");
   await expect(mark.locator("b")).toHaveText("3");
 });
+test("touch selection and a five-match show a ring, the bonus payout and one short award", async ({
+  page: p,
+}) => {
+  await p.goto("/?seed=4&delay=60000");
+  const cells = p.locator("#cells button");
+  await cells.nth(40).tap();
+  await expect(cells.nth(40)).toHaveClass(/selected/);
+  expect(
+    await cells
+      .nth(40)
+      .evaluate((el) => getComputedStyle(el, "::before").borderRadius),
+  ).toBe("50%");
+  await p.evaluate(() => {
+    window.messages = [];
+    new MutationObserver((rs) => {
+      for (const r of rs)
+        for (const el of r.addedNodes) {
+          const box = el.getBoundingClientRect();
+          window.messages.push({
+            text: el.textContent,
+            visible: box.width > 0 && box.left >= 0 && box.right <= innerWidth,
+          });
+        }
+    }).observe(document.querySelector(".rewards"), { childList: true });
+  });
+  await cells.nth(41).tap();
+  await expect(p.locator("#status")).toContainText("Extra turn");
+  expect(await p.evaluate(() => window.messages)).toEqual([
+    { text: "+7", visible: true },
+    { text: "5 of a kindTake another turn", visible: true },
+  ]);
+  await expect(p.locator(".rewards > *")).toHaveCount(0);
+  await expect(p.locator(".selected,.pressed,.exchanging")).toHaveCount(0);
+});
