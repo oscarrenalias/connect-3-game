@@ -3,7 +3,7 @@ import { statuses, count } from "./status.js";
 // Small heraldic marks use the same silhouette on mouse and touch screens.
 const marks = {
   poison:
-    '<path fill="#8adc52" d="M11 3H21V6H19V13L29 28H3L13 13V6H11ZM12 17H20L16 12Z" fill-rule="evenodd"/>',
+    '<path fill="#669e17" stroke="#d4ff79" stroke-width="1.5" stroke-linejoin="round" d="M16 1.5C14 8 5.5 14 5.5 20A10.5 10.5 0 0 0 26.5 20C26.5 14 18 8 16 1.5Z"/><path fill="#a8e52c" d="M16 6Q14 12 9 17C4 27 21 33 24 21C20 24 15 19 16 6Z"/><path fill="none" stroke="#f6ffc5" stroke-width="2.4" stroke-linecap="round" d="M13 14Q9 19 10.5 22"/><circle cx="17.5" cy="24" r="2" fill="#dcff68"/>',
   burn: '<path fill="#ff8540" d="M16 30C-5 24 11 8 10 8L13 16Q20 9 15 1C34 15 27 28 16 30Z"/>',
   thorns: '<path fill="#c1d9fa" d="M4 26L2 7L10 17L16 2L22 17L30 7L28 26Z"/>',
 
