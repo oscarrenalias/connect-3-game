@@ -1,3 +1,4 @@
+import { newHero } from "../src/progression.js";
 import { test, expect } from "@playwright/test";
 import sharp from "sharp";
 import { equip, spells } from "../src/abilities.js";
@@ -252,23 +253,94 @@ test("Venom paints a pointed green drop with a round base and tappable duration"
   for (const i of [38, 46]) await p.locator("#cells button").nth(i).tap();
   const mark = p.locator("[data-status=poison]");
   await expect(mark).toHaveAccessibleName("Poison, 3 turns remaining");
-  const shape = mark.locator("svg path").first();
-  await expect(shape).toHaveAttribute("fill", "#669e17");
+  const shape = mark.locator("img");
+  await expect(shape).toHaveAttribute("src", "./art/mark-poison.webp");
   expect(
-    await shape.evaluate((path) =>
-      [
-        [16, 4],
-        [12, 4],
-        [7, 20],
-        [25, 20],
-        [16, 29],
-        [7, 28],
-      ].map(([x, y]) => path.isPointInFill(new DOMPoint(x, y))),
-    ),
+    await shape.evaluate(async (img) => {
+      await img.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 32;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, 32, 32);
+      return [
+        [16, 5],
+        [11, 4],
+        [10, 21],
+        [21, 21],
+        [16, 27],
+        [8, 28],
+      ].map(([x, y]) => {
+        const [, g, b, a] = ctx.getImageData(x, y, 1, 1).data;
+        return a > 128 && g > b;
+      });
+    }),
   ).toEqual([true, false, true, true, true, false]);
   await mark.screenshot({ path: info.outputPath("poison.png") });
   await mark.tap();
   await expect(mark.getByRole("tooltip")).toContainText(
     "2 damage after each action",
   );
+});
+test("cathedral frames align with empty and full sockets and show the build", async ({
+  page: p,
+}) => {
+  const sha = process.env.GITHUB_SHA ?? "local";
+  const label = "Build " + sha.slice(0, 8);
+  for (const full of [false, true]) {
+    if (full) p.once("dialog", (dialog) => dialog.accept());
+    await p.goto("/?adventure&seed=48");
+    await expect(p.locator("meta[name=build-revision]")).toHaveAttribute(
+      "content",
+      sha,
+    );
+    await p.getByText("Manage save", { exact: true }).click();
+    await expect(p.locator("#hall .build-id")).toHaveText(label);
+    const hero = newHero(full ? "Willemina Aurora" : "Mara");
+    if (full) {
+      hero.wins = 2;
+      hero.collection = hero.relics = ["ash", "time"];
+    }
+    await p
+      .getByLabel("Save JSON")
+      .fill(JSON.stringify({ version: 1, hero, battle: null }));
+    await p.getByText("Import", { exact: true }).click();
+    await p.getByText("Continue", { exact: true }).click();
+    await p.locator(".warden").click();
+    await expect(p.locator(".trinkets .medal")).toHaveCount(2);
+    await expect(p.locator(".trinkets img")).toHaveCount(full ? 2 : 0);
+    await expect(p.locator(".book").first().locator("button")).toHaveCount(
+      full ? 5 : 4,
+    );
+    await p
+      .locator("#arena img")
+      .evaluateAll((images) => Promise.all(images.map((i) => i.decode())));
+    expect(
+      await p
+        .locator("#board")
+        .evaluate((el) => getComputedStyle(el, "::after").borderImageSource),
+    ).toContain("frame.webp");
+    await expect(p.locator(".trinkets .medal").first()).toHaveCSS(
+      "background-image",
+      /mark-socket.webp/,
+    );
+    for (const [width, height] of [
+      [390, 844],
+      [1280, 800],
+    ]) {
+      await p.setViewportSize({ width, height });
+      for (const selector of [".face", ".stats h3", ".life", ".book"]) {
+        const [a, b] = await p
+          .locator("#arena " + selector)
+          .evaluateAll((nodes) =>
+            nodes.map((el) => el.getBoundingClientRect().toJSON()),
+          );
+        expect(Math.abs(a.top - b.top), selector).toBeLessThan(1);
+        expect(Math.abs(a.bottom - b.bottom), selector).toBeLessThan(1);
+      }
+    }
+    await p.locator("#journal").click();
+    await expect(p.locator("#history .build-id")).toHaveText(label);
+    await expect(p.locator("#history .build-id")).toBeVisible();
+    await p.setViewportSize({ width: 390, height: 844 });
+  }
 });

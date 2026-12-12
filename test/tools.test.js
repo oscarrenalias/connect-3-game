@@ -19,6 +19,25 @@ test("asset CLI builds deterministic padded textures and rejects invalid definit
     const first = readFileSync(join(dir, "manifest.json"), "utf8");
     expect(run(spec)).toBe(0);
     expect(readFileSync(join(dir, "manifest.json"), "utf8")).toBe(first);
+    const { insignia, hashes } = JSON.parse(first);
+    expect(Object.keys(insignia)).toEqual(spec.insignia);
+    for (const file of Object.values(insignia)) {
+      expect(await sharp(join(dir, file)).metadata()).toMatchObject({
+        width: 144,
+        height: 144,
+        hasAlpha: true,
+      });
+      expect(hashes[file]).toBeTruthy();
+    }
+    expect(await sharp(join(dir, "frame.webp")).metadata()).toMatchObject({
+      width: 720,
+      height: 720,
+      hasAlpha: true,
+    });
+    expect(hashes["cathedral.webp"]).toBeTruthy();
+    expect(
+      run({ ...spec, insignia: spec.insignia.map(() => "seal") }),
+    ).not.toBe(0);
     const atlas = await sharp(join(dir, "tiles.png")).raw().toBuffer();
     for (let i = 0; i < 8; i++)
       expect(atlas[(88 * 1408 + i * 176) * 4 + 3]).toBe(0);

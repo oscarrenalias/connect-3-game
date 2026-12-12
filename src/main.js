@@ -5,6 +5,7 @@ import { hall, showRelics } from "./hall.js";
 import { potency, spells, known, roster, equip, blocked } from "./abilities.js";
 import { timing } from "./timing.js";
 import "./style.css";
+import "./cathedral.css";
 import {
   tiles,
   runs,
@@ -23,6 +24,18 @@ import { scene } from "./scene.js";
 const $ = (q) => document.querySelector(q),
   params = new URLSearchParams(location.search);
 const manifest = await fetch("./art/manifest.json").then((r) => r.json());
+const revision = $('meta[name="build-revision"]').content;
+const build = document.createElement("small");
+build.className = "build-id";
+build.textContent = "Build " + revision.slice(0, 8);
+build.title = revision;
+$("#history").append(build);
+for (const name of ["cathedral", "frame", "sun", "mark-socket"]) {
+  document.body.style.setProperty(
+    "--" + name,
+    'url("' + new URL("./art/" + name + ".webp", location.href).href + '")',
+  );
+}
 const names = ["Mara", "The Warden"],
   labels = {
     R: "Fire",
@@ -127,6 +140,7 @@ else if (params.has("adventure") || !params.size) {
   if (campaign) await duel(campaign);
 } else await duel();
 async function duel(campaign) {
+  document.body.classList.add("combat");
   const classic = params.has("classic");
   if (classic) {
     $("#quick").textContent = "Quick · 30 vs 20";

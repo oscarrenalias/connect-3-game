@@ -1,3 +1,5 @@
+import { statuses } from "../src/status.js";
+import { relics } from "../src/relics.js";
 import sharp from "sharp";
 import { readFile, mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -101,6 +103,51 @@ for (const [i, id] of ["witch", "revenant", "demon", "frost"].entries()) {
     .toBuffer();
   manifest.enemies[id] = filename;
 }
+const required = [...Object.keys(relics), ...Object.keys(statuses), "socket"];
+if (
+  data.insignia?.length !== required.length ||
+  !required.every((id) => data.insignia.includes(id))
+)
+  throw Error("Missing or duplicate insignia");
+const sheet = "assets/insignia.png";
+const info = await sharp(sheet).metadata();
+if (info.width !== 1254 || info.height !== 1254 || !info.hasAlpha)
+  throw Error("Invalid insignia master");
+manifest.insignia = {};
+for (const [i, id] of data.insignia.entries()) {
+  const x = i % 4,
+    y = Math.floor(i / 4);
+  const left = Math.round((x * info.width) / 4),
+    top = Math.round((y * info.height) / 4);
+  const filename = "mark-" + id + ".webp";
+  const sprite = sharp(sheet).extract({
+    left,
+    top,
+    width: Math.floor(info.width / 4),
+    height: Math.floor(info.height / 4),
+  });
+  files[filename] = await sprite
+    .resize(144)
+    .webp({ quality: 94, alphaQuality: 100 })
+    .toBuffer();
+  const alpha = (await sharp(files[filename]).stats()).channels[3];
+  if (!alpha || alpha.min !== 0 || alpha.max < 250)
+    throw Error("Invalid sprite " + id);
+  manifest.insignia[id] = filename;
+}
+files["cathedral.webp"] = await sharp("assets/cathedral.png")
+  .webp({ quality: 88 })
+  .toBuffer();
+files["frame.webp"] = await sharp("assets/frame.png")
+  .extract({ left: 75, top: 10, width: 1104, height: 1234 })
+  .resize(720, 720, { fit: "fill" })
+  .webp({ quality: 95 })
+  .toBuffer();
+files["sun.webp"] = await sharp(sheet)
+  .extract({ left: 50, top: 29, width: 226, height: 221 })
+  .resize(144, 144, { fit: "fill" })
+  .webp({ quality: 94 })
+  .toBuffer();
 for (const [name, b] of Object.entries(files)) manifest.hashes[name] = hash(b);
 if (!process.argv.includes("--validate")) {
   await mkdir(out, { recursive: true });

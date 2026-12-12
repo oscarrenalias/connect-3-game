@@ -13,5 +13,23 @@
     ["mara", 0],
     ["warden", 1]
   ],
-  "states": ["idle", "hit", "wounded", "defeated"]
+  "states": ["idle", "hit", "wounded", "defeated"],
+  "insignia": [
+    "seal",
+    "dawn",
+    "inferno",
+    "deep",
+    "blood",
+    "crown",
+    "ember",
+    "time",
+    "saint",
+    "ash",
+    "poison",
+    "burn",
+    "aegis",
+    "grave_toll",
+    "thorns",
+    "socket"
+  ]
 }

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Cathedral HUD
+
+- Matched both portrait heights and placed two relic sockets over the paladin portrait. Added illustrated frames, a cathedral backdrop and dedicated sprites for all ten relics and five conditions.
+- Victory now distinguishes collected and equipped relics. Equip a drop immediately or choose which occupied slot to replace.
+- Battle log and Manage save show the short revision. The published page check verifies the full commit embedded in the HTML. Save and replay formats are unchanged.
+
 ### Encounter balance
 
 - Iron Spikes now takes 6 blue mana and gives 2 shield. Bulwark replaces the Revenant’s Aegis. Both guards require two intervening actions and an empty shield.
