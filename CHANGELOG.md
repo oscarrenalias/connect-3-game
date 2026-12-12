@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Encounter balance
+
+- Iron Spikes now takes 6 blue mana and gives 2 shield. Bulwark replaces the Revenant’s Aegis. Both guards require two intervening actions and an empty shield.
+- Existing saves replay past moves at their original costs and adopt the new guards on resume. Earlier duel snapshots retain the original rules.
+- The stress job now measures all five opponents with and without paladin spells, including shield uptime and blocked attacks.
+
 ### Character progression
 
 - Show a bright green droplet for poison while retaining the duration counter and inspection tooltip.

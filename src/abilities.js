@@ -1,6 +1,9 @@
 import { count, shield, curse, grant, removeKind, hurt } from "./status.js";
 export const catalog = 1;
 export function known(f) {
+  // Older version 5 snapshots paid three blue for Spikes and used ordinary Aegis.
+  if (f.id === "revenant" && f.guardWait === undefined)
+    return ["spikes", "crush", "aegis", "ruin"];
   return f.loadout ?? roster[f.id].spells;
 }
 function enemy(name, role, portrait, hp, guard, spells) {
@@ -19,7 +22,7 @@ export const roster = {
     "revenant",
     44,
     1.1,
-    ["spikes", "crush", "aegis", "ruin"],
+    ["iron_spikes", "crush", "bulwark", "ruin"],
   ),
   demon: enemy("Ember Demon", "Burns and explosive skulls", "demon", 46, 0.5, [
     "fire",
@@ -109,6 +112,20 @@ export const spells = {
     [{ status: "poison", duration: 3 }],
   ),
   blight: ability("Blight", "♠", { Y: 6 }, "Deal 5 damage.", [{ hit: 5 }]),
+  iron_spikes: ability(
+    "Iron Spikes",
+    "♜",
+    { B: 6 },
+    "Gain 2 shield and reflect 2 damage per skull attack until your next turn. Both guards lock for two actions.",
+    [{ shield: 2 }, { thorns: true }],
+  ),
+  bulwark: ability(
+    "Bulwark",
+    "◇",
+    { B: 6, G: 6 },
+    "Gain 4 shield. Both guards lock for two actions.",
+    [{ shield: 4 }],
+  ),
   spikes: ability(
     "Iron Spikes",
     "♜",
@@ -223,6 +240,17 @@ export function blocked(s, id, side = s.actor) {
   if (s.version < 3 || !known(f).includes(id)) return "Not equipped";
   const { cost, effects } = spells[id];
   if (s.phase !== "ready") return "Duel not ready";
+  if (f.guardWait !== undefined && effects.some((e) => e.shield)) {
+    if (f.guardWait)
+      return (
+        "Guard cooldown · " +
+        f.guardWait +
+        " action" +
+        (f.guardWait === 1 ? "" : "s") +
+        " left"
+      );
+    if (shield(f)) return "Armour still active";
+  }
   if (Object.entries(cost).some(([t, n]) => f[t] < n)) return "Need more mana";
   if (effects.some((e) => e.status && count(foe, e.status)))
     return "Already afflicted";
@@ -256,7 +284,11 @@ export function applyEffects(s, { spell, target }) {
     if (e.heal)
       caster.hp = Math.min(caster.max, caster.hp + e.heal + potency(caster));
     if (e.cleanse) removeKind(caster, "debuff");
-    if (e.shield) grant(caster, "aegis", e.shield);
+    if (e.shield) {
+      grant(caster, "aegis", e.shield);
+      // The casting action itself also reaches the end-of-action boundary.
+      if (caster.guardWait !== undefined) caster.guardWait = 3;
+    }
     if (e.thorns) grant(caster, "thorns", 1);
     if (e.status) grant(foe, e.status, e.duration);
     if (e.freeze) for (const t of "RBGY") foe[t] = Math.max(0, foe[t] - 2);

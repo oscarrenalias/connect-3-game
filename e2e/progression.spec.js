@@ -256,3 +256,37 @@ test("sandbox snapshots exercise advanced spell casts, relics, counters and enem
   await expect(p.locator(".trinkets b").first()).toHaveText("✓");
   await expect(p.locator(".life span").first()).toHaveText("1 / 62");
 });
+test("Revenant spends six blue, an ordinary skull line pierces Spikes and both guards stay on cooldown", async ({
+  page: p,
+}) => {
+  await create(p, 17);
+  await p.locator(".revenant").click();
+  const spikes = p.locator("[data-spell=iron_spikes]"),
+    guard = p.locator("[data-spell=bulwark]");
+  await expect(spikes).toHaveAccessibleName(
+    /6 Water.*Gain 2 shield.*Need more mana/,
+  );
+  await expect(guard).toHaveAccessibleName(/6 Water \+ 6 Earth/);
+  await swap(p, 1, 2);
+  await expect(p.locator("#turn")).toHaveText("Turn 3");
+  await expect(spikes).toHaveClass(/charged/);
+  await swap(p, 5, 6);
+  await expect(p.locator("#turn")).toHaveText("Turn 5");
+  await expect(p.locator("[data-status=aegis] b")).toHaveText("2");
+  await expect(
+    p.locator("article").last().locator(".resources .stat").nth(1),
+  ).toHaveText("0");
+  await expect(p.locator(".life span").last()).toHaveText("43 / 46");
+  await p.reload();
+  await guard.click();
+  await expect(p.locator("#detail")).toContainText(
+    "Guard cooldown · 2 actions left",
+  );
+  await swap(p, 19, 27);
+  // Seed 17 grants the Revenant a retained turn. Both actions count.
+  await expect(p.locator("#turn")).toHaveText("Turn 8");
+  await expect(p.locator(".life span")).toHaveText(["38 / 40", "42 / 46"]);
+  await expect(p.locator("[data-status=aegis]")).toHaveCount(0);
+  for (const b of [spikes, guard])
+    await expect(b).toHaveAccessibleName(/Need more mana/);
+});

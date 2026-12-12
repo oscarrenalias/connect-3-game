@@ -1,3 +1,4 @@
+import { simulateEncounters } from "./encounters.js";
 import { equip, roster } from "../src/abilities.js";
 import { start, decide, act, settle, replay, runs } from "../src/engine.js";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -59,3 +60,4 @@ const result = {
 };
 console.log(result);
 writeFileSync("reports/simulation.json", JSON.stringify(result));
+simulateEncounters(Math.ceil(count / 20), limit);

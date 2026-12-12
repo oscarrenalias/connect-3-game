@@ -99,6 +99,7 @@ export function encounter(h, id, seed) {
   e.stats.might = 4 * Math.floor((enemy.level - 1) / 7);
   const color = { witch: "G", revenant: "B", demon: "R", frost: "B" }[id];
   if (color) e[color] = 3;
+  if (id === "revenant") e.guardWait = 0;
   return s;
 }
 export function rewards(hero, s) {
@@ -143,12 +144,27 @@ export function readSave(raw) {
     state = encounter(hero, battle.id, battle.seed);
     if (!Array.isArray(battle.actions) || battle.actions.length > 4096)
       throw Error("Invalid history");
-    for (const action of battle.actions) {
+    // Reconstruct moves from older saves under their original guard rules.
+    // Persist the transition index on the next save, so later loads replay identically.
+    if (battle.id === "revenant") {
+      if (battle.guardFrom === undefined)
+        battle.guardFrom = battle.actions.length;
+      if (
+        !Number.isInteger(battle.guardFrom) ||
+        battle.guardFrom < 0 ||
+        battle.guardFrom > battle.actions.length
+      )
+        throw Error("Invalid guard rules");
+      if (battle.guardFrom) delete state.fighters[1].guardWait;
+    }
+    for (const [i, action] of battle.actions.entries()) {
       if (state.phase !== "ready" || state.actor !== action.actor)
         throw Error("Invalid turn");
       const move = act(state, state.actor ? decide(state) : action);
       if (!move) throw Error("Invalid action");
       state = settle(move.state).state;
+      if (battle.id === "revenant" && i + 1 === battle.guardFrom)
+        state.fighters[1].guardWait = 0;
     }
     if (state.phase !== "ready") throw Error("Completed encounter");
   }
