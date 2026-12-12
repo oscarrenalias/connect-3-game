@@ -1,6 +1,41 @@
-import { shield, curse, grant, removeKind, hurt } from "./status.js";
+import { count, shield, curse, grant, removeKind, hurt } from "./status.js";
 export const catalog = 1;
+export function known(f) {
+  return f.loadout ?? roster[f.id].spells;
+}
+function enemy(name, role, portrait, hp, guard, spells) {
+  return { name, role, portrait, hp, guard, spells };
+}
 export const roster = {
+  witch: enemy("Plague Witch", "Poison and life drain", "witch", 38, 0.85, [
+    "venom",
+    "siphon",
+    "ruin",
+    "blight",
+  ]),
+  revenant: enemy(
+    "Iron Revenant",
+    "Armour and retaliation",
+    "revenant",
+    44,
+    1.1,
+    ["spikes", "crush", "aegis", "ruin"],
+  ),
+  demon: enemy("Ember Demon", "Burns and explosive skulls", "demon", 46, 0.5, [
+    "fire",
+    "kindle",
+    "eruption",
+    "ruin",
+  ]),
+  frost: enemy(
+    "Frost Sorcerer",
+    "Mana denial and row clears",
+    "frost",
+    48,
+    0.75,
+    ["freeze", "blizzard", "siphon", "ruin"],
+  ),
+
   mara: {
     name: "Mara",
     role: "Paladin of the Dawn",
@@ -39,6 +74,75 @@ function ability(
   return { name, icon, cost, description, effects, target, retain };
 }
 export const spells = {
+  lance: ability("Sun Lance", "☼", { Y: 6, R: 3 }, "Deal 9 damage.", [
+    { hit: 9 },
+  ]),
+  benediction: ability(
+    "Benediction",
+    "✧",
+    { G: 6, B: 3 },
+    "Heal 5 HP and restore 5 shield.",
+    [{ heal: 5 }, { shield: 5 }],
+  ),
+  radiance: ability(
+    "Radiance",
+    "✴",
+    { Y: 6, G: 3 },
+    "Cleanse all debuffs and deal 7 damage.",
+    [{ cleanse: true }, { hit: 7 }],
+  ),
+  tempest: ability(
+    "Tempest",
+    "ϟ",
+    { B: 9, R: 6 },
+    "Deal 12 damage and keep your turn.",
+    [{ hit: 12 }],
+    "none",
+    true,
+  ),
+  ash: ability("Ashfall", "♨", { R: 6 }, "Deal 6 damage.", [{ hit: 6 }]),
+  venom: ability(
+    "Venom",
+    "♧",
+    { G: 3 },
+    "Poison for 2 damage per turn for 3 turns.",
+    [{ status: "poison", duration: 3 }],
+  ),
+  blight: ability("Blight", "♠", { Y: 6 }, "Deal 5 damage.", [{ hit: 5 }]),
+  spikes: ability(
+    "Iron Spikes",
+    "♜",
+    { B: 3 },
+    "Restore 4 shield and reflect 2 damage per skull attack until your next turn.",
+    [{ shield: 4 }, { thorns: true }],
+  ),
+  crush: ability("Crush", "✥", { Y: 6 }, "Deal 6 damage.", [{ hit: 6 }]),
+  fire: ability(
+    "Hellfire",
+    "♨",
+    { R: 3 },
+    "Burn for 3 damage per turn for 2 turns.",
+    [{ status: "burn", duration: 2 }],
+  ),
+  eruption: ability("Eruption", "☄", { Y: 6, B: 3 }, "Deal 9 damage.", [
+    { hit: 9 },
+  ]),
+  freeze: ability(
+    "Frostbite",
+    "❄",
+    { B: 3 },
+    "Deal 3 damage and drain up to 2 mana of each colour.",
+    [{ hit: 3 }, { freeze: true }],
+  ),
+  blizzard: ability(
+    "Blizzard",
+    "❆",
+    { Y: 6 },
+    "Clear a row for resources and skull damage.",
+    [{ row: true }],
+    "row",
+  ),
+
   smite: ability("Smite", "☀", { Y: 6 }, "Deal 5 damage.", [{ hit: 5 }]),
   aegis: ability("Aegis", "◇", { B: 3, G: 3 }, "Refresh your shield to 5.", [
     { shield: 5 },
@@ -47,7 +151,7 @@ export const spells = {
     "Lay on Hands",
     "✚",
     { G: 6, Y: 3 },
-    "Heal 6 HP and cleanse Grave Toll.",
+    "Heal 6 HP and cleanse Grave Toll, poison and burns.",
     [{ heal: 6 }, { cleanse: true }],
   ),
   judgment: ability(
@@ -116,13 +220,21 @@ export function targets(board, id) {
 export function blocked(s, id, side = s.actor) {
   const f = s.fighters[side],
     foe = s.fighters[1 - side];
-  if (s.version < 3 || !roster[f.id].spells.includes(id)) return "Not equipped";
+  if (s.version < 3 || !known(f).includes(id)) return "Not equipped";
   const { cost, effects } = spells[id];
   if (s.phase !== "ready") return "Duel not ready";
   if (Object.entries(cost).some(([t, n]) => f[t] < n)) return "Need more mana";
-  if (effects.some((e) => e.shield === shield(f))) return "Shield full";
-  if (effects.some((e) => e.heal) && f.hp === f.max && !curse(f))
-    return "Health full";
+  if (effects.some((e) => e.status && count(foe, e.status)))
+    return "Already afflicted";
+  const healing = effects.some((e) => e.heal),
+    full =
+      f.hp === f.max && !curse(f) && !count(f, "poison") && !count(f, "burn");
+  if (
+    effects.some((e) => e.shield <= shield(f)) &&
+    (!healing || f.hp === f.max)
+  )
+    return "Shield full";
+  if (healing && full && !effects.some((e) => e.shield)) return "Health full";
   if (effects.some((e) => e.curse) && curse(foe)) return "Already cursed";
   if (!targets(s.board, id).length) return "No ordinary skull";
   return side !== s.actor ? "Waiting for turn" : "";
@@ -130,19 +242,24 @@ export function blocked(s, id, side = s.actor) {
 export function power(effect, foe) {
   return effect.execute && foe.hp * 2 <= foe.max ? effect.execute : effect.hit;
 }
+export const potency = (f) => Math.floor((f.stats?.sorcery ?? 0) / 4);
 export function applyEffects(s, { spell, target }) {
   const caster = s.fighters[s.actor],
     foe = s.fighters[1 - s.actor];
   s.extra = spells[spell].retain;
   for (const e of spells[spell].effects) {
     if (e.hit) {
-      const lost = hurt(foe, power(e, foe));
+      const lost = hurt(foe, power(e, foe) + potency(caster));
       if (e.drain) caster.hp = Math.min(caster.max, caster.hp + lost);
       if (!foe.hp) break;
     }
-    if (e.heal) caster.hp = Math.min(caster.max, caster.hp + e.heal);
+    if (e.heal)
+      caster.hp = Math.min(caster.max, caster.hp + e.heal + potency(caster));
     if (e.cleanse) removeKind(caster, "debuff");
     if (e.shield) grant(caster, "aegis", e.shield);
+    if (e.thorns) grant(caster, "thorns", 1);
+    if (e.status) grant(foe, e.status, e.duration);
+    if (e.freeze) for (const t of "RBGY") foe[t] = Math.max(0, foe[t] - 2);
     if (e.curse) grant(foe, "grave_toll");
     if (e.ignite) s.board[target] = "E";
     if (e.row) return Array.from({ length: 8 }, (_, i) => target * 8 + i);

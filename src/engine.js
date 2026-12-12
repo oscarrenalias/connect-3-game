@@ -2,6 +2,8 @@ import {
   shield,
   curse,
   validStatuses,
+  grant,
+  count,
   hurt,
   tick,
   onMatch,
@@ -9,6 +11,8 @@ import {
 } from "./status.js";
 import {
   catalog,
+  known,
+  potency,
   roster,
   spells,
   blocked,
@@ -16,6 +20,17 @@ import {
   applyEffects,
   power,
 } from "./abilities.js";
+import {
+  relics,
+  unlocks,
+  validStats,
+  unique,
+  trigger,
+  has,
+  heal,
+  mana,
+  strike,
+} from "./relics.js";
 export const tiles = "RBGYSPCE",
   resources = "RBGYPC";
 const cells = Array.from({ length: 64 }, (_, i) => i);
@@ -215,7 +230,7 @@ export function start(seed = 1, hp, rows, enemyHP = hp ?? ENEMY_HP) {
 export function restore(raw) {
   const s = typeof raw === "string" ? JSON.parse(raw) : structuredClone(raw);
   requireValid(
-    [1, 2, 3, 4].includes(s?.version) &&
+    [1, 2, 3, 4, 5].includes(s?.version) &&
       s.algorithm === "lcg32" &&
       integer(s.seed, 4294967295) &&
       integer(s.rng, 4294967295) &&
@@ -238,6 +253,43 @@ export function restore(raw) {
         f.max > 0 &&
         integer(f.hp, f.max) &&
         [...resources].every((t) => integer(f[t])),
+    );
+  if (s.version === 5) {
+    const [hero, foe] = s.fighters;
+    requireValid(
+      hero.id === "mara" &&
+        ["warden", "witch", "revenant", "demon", "frost"].includes(foe.id) &&
+        integer(s.longest, 128) &&
+        s.fighters.every(
+          (f) =>
+            integer(f.received) &&
+            validStats(f.stats) &&
+            integer(f.personal) &&
+            unique(f.relics, Object.keys(relics), 2) &&
+            f.procs &&
+            Object.entries(f.procs).every(
+              ([k, n]) => f.relics.includes(k) && integer(n),
+            ),
+        ) &&
+        !foe.relics.length &&
+        foe.loadout === undefined &&
+        unique(hero.loadout, [...Object.keys(unlocks), "ash"], 5) &&
+        hero.loadout.length === (has(hero, "ash") ? 5 : 4) &&
+        hero.loadout.includes("ash") === has(hero, "ash"),
+    );
+  } else
+    requireValid(
+      s.fighters.every(
+        (f) =>
+          f.loadout === undefined &&
+          f.stats === undefined &&
+          f.relics === undefined &&
+          f.received === undefined &&
+          (s.version < 3 || ["mara", "warden", "sentinel"].includes(f.id)) &&
+          Object.keys(f.statuses ?? {}).every((k) =>
+            ["aegis", "grave_toll"].includes(k),
+          ),
+      ),
     );
   if (s.version >= 3) {
     requireValid(
@@ -262,7 +314,7 @@ export function restore(raw) {
           s.depth === 0 &&
           !s.extra &&
           playable(s) &&
-          roster[s.fighters[s.actor].id].spells.includes(spell),
+          known(s.fighters[s.actor]).includes(spell),
       );
       const fresh = structuredClone(s);
       fresh.phase = "ready";
@@ -399,10 +451,23 @@ export function step(prev) {
         Math.floor(
           [...bonus].filter((i) => s.board[i] === t).length * s.rules.bonus,
         );
+      if (s.version === 5)
+        gain[t] = mana(
+          actor,
+          t,
+          gain[t],
+          groups.filter((g) => s.board[g[0]] === t).length,
+        );
       actor[t] += gain[t];
     }
+    if (s.version === 5 && s.actor === 0 && groups.length)
+      s.longest = Math.max(s.longest, s.depth);
     if (damage) {
-      const lost = hurt(target, damage);
+      const lost = hurt(
+        target,
+        damage + (s.version === 5 ? strike(actor, groups, s.board) : 0),
+      );
+      if (target.hp && count(target, "thorns")) hurt(actor, 2);
       gain.S = s.version >= 3 ? lost : damage;
     }
     events.push(
@@ -414,6 +479,7 @@ export function step(prev) {
         tiles: [...removed].map((i) => s.board[i]),
       },
     );
+    if (!actor.hp) return finish(s, events, 1 - s.actor);
     if (!target.hp) {
       // Preserve the final faces for the frozen result board. No random draws after lethal damage.
       return finish(s, events, s.actor);
@@ -422,6 +488,7 @@ export function step(prev) {
     if (runs(s.board).length) return { state: s, events };
   }
   if (s.depth && s.version >= 3) {
+    if (s.extra) heal(caster, "ember", 3);
     tick(caster, "end", events);
     if (!caster.hp) return finish(s, events, 1 - s.actor);
   }
@@ -436,6 +503,15 @@ export function step(prev) {
     s.turn++;
     if (s.version >= 3) {
       const next = s.fighters[s.actor];
+      if (
+        s.version === 5 &&
+        ++next.personal % 2 === 0 &&
+        has(next, "dawn") &&
+        shield(next) < 5
+      ) {
+        grant(next, "aegis", shield(next) + 1);
+        trigger(next, "dawn");
+      }
       tick(next, "start", events);
       if (!next.hp) return finish(s, events, 1 - s.actor);
     }
@@ -521,7 +597,7 @@ export function decide(s) {
       groups.some((g) => b[g[0]] === "Y"),
     );
   }
-  for (const spell of profile.spells) {
+  for (const spell of known(me)) {
     if (blocked(s, spell)) continue;
     for (const target of targets(s.board, spell)) {
       let damage = 0,
@@ -529,7 +605,10 @@ export function decide(s) {
         protection = 0,
         clean = false;
       for (const e of spells[spell].effects) {
-        if (e.hit) damage = power(e, foe);
+        if (e.hit) damage = power(e, foe) + potency(me);
+        if (e.status) value = 55;
+        if (e.thorns) value = 18;
+        if (e.freeze) value = 20;
         if (e.drain)
           protection = Math.min(
             me.max - me.hp,

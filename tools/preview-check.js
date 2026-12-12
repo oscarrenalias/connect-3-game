@@ -60,6 +60,17 @@ try {
     if (r.status() >= 400 || !r.url().startsWith(base.href))
       errors.push(r.url());
   });
+  const castle = page.waitForResponse(
+    (r) => r.url() === new URL("art/hall.webp", base).href,
+  );
+  await page.goto(base.href);
+  assert((await castle).ok());
+  await page.getByText("New character", { exact: true }).click();
+  await page.getByText("Begin adventure").click();
+  await expect(page.locator(".foe img")).toHaveCount(5);
+  await page
+    .locator(".foe img")
+    .evaluateAll((imgs) => Promise.all(imgs.map((i) => i.decode())));
   const url = new URL("?seed=1&speed=0&delay=60000", base);
   if (revision) url.searchParams.set("build", revision);
   await page.goto(url.href);

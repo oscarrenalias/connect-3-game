@@ -1,0 +1,449 @@
+#app[hidden],
+#hall[hidden] {
+  display: none;
+}
+#hall {
+  width: 100%;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 24px;
+  color: #ffe8bc;
+  background:
+    linear-gradient(#100e0cd9, #0d0b09aa),
+    var(--landscape) center / cover;
+}
+#hall.title-screen {
+  background:
+    linear-gradient(90deg, #09080696, transparent 70%),
+    var(--landscape) center / cover;
+  justify-items: start;
+  padding-left: 7vw;
+}
+.title-panel {
+  width: clamp(320px, 34vw, 540px);
+  text-shadow: 0 2px 6px black;
+}
+.title-panel h1 {
+  font-size: clamp(44px, 5vw, 86px);
+  letter-spacing: 0.052em;
+  line-height: 1.04;
+  color: #ffdfa7;
+}
+#hall small,
+.eyebrow {
+  display: block;
+  color: #d4bd9b;
+  font-size: 15px;
+  line-height: 1.5;
+}
+#hall h1 small,
+.eyebrow {
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+}
+#hall h1 small {
+  font-size: 21px;
+  padding-left: 0.28em;
+}
+.sun {
+  font-size: 50px;
+  color: #f9d38c;
+  text-shadow: 0 0 32px #ffa72b;
+}
+.filigree {
+  margin: 18px auto 28px;
+  color: #f9cd7e;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.filigree:before,
+.filigree:after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e1b06c);
+}
+.filigree:after {
+  transform: rotate(180deg);
+}
+#hall button {
+  min-height: 44px;
+  background: linear-gradient(#29221def, #15120efc);
+  border-radius: 1px;
+  color: #f6deb1;
+  transition: background 0.16s;
+}
+#hall .title-panel button {
+  display: block;
+  width: 85%;
+  max-width: 330px;
+  margin: 10px auto;
+  font-size: 18px;
+  letter-spacing: 0.05em;
+  padding: 13px;
+}
+#hall button.primary,
+#hall button.picked,
+#hall button:hover:enabled {
+  color: #ffebbb;
+  background: linear-gradient(#664119, #35200c);
+  border-color: #e2af62;
+  box-shadow:
+    inset 0 0 0 3px #241304,
+    inset 0 0 0 4px #aa743f;
+}
+#hall button:hover:enabled {
+  filter: brightness(1.3);
+}
+#hall button.quiet {
+  background: none;
+  border-color: transparent;
+  color: #d2b88b;
+}
+#hall p {
+  margin: 12px auto;
+  color: #d8c29e;
+  line-height: 1.35;
+}
+.parchment {
+  background: radial-gradient(ellipse at top, #2b231cef, #100f0ffc 80%);
+  padding: clamp(16px, 2.4vw, 36px);
+  width: min(1140px, 95vw);
+  outline: 1px solid #aa7742;
+  outline-offset: 4px;
+  border: 1px solid #cb9557;
+  box-shadow:
+    0 16px 70px #000b,
+    inset 0 0 48px #0009;
+}
+#hall h2 {
+  color: #ffe0a2;
+  font-size: clamp(24px, 3vw, 40px);
+  margin: 10px auto;
+}
+#hall h3 {
+  padding: 0;
+}
+#hall h4 {
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: #d9af72;
+  margin: 18px auto 8px;
+}
+#hall .narrow {
+  width: min(500px, 92vw);
+}
+.mini,
+.fallen {
+  width: 135px;
+  height: 158px;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 48% 48% 4px 4px;
+  border: 2px solid #b78a54;
+  outline: 1px solid #80613d;
+  outline-offset: 3px;
+  margin: 8px;
+}
+#hall textarea,
+#hall input {
+  width: 100%;
+  margin: 12px auto;
+  cursor: text;
+  text-align: center;
+}
+#hall textarea {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.track {
+  height: 12px;
+  border: 1px solid #a87d45;
+  background: #090710;
+  margin: 10px auto 5px;
+  width: min(95%, 360px);
+  padding: 2px;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(#e0b0ff, #713495);
+  box-shadow: 0 0 8px #b165f4;
+}
+.lineup {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px;
+  margin: 24px auto;
+}
+#hall .foe {
+  padding: 0 0 15px;
+  display: grid;
+  grid-template-rows: auto 60px auto 55px auto;
+  align-items: center;
+  overflow: hidden;
+}
+.foe img {
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  object-position: center top;
+  border-bottom: 1px solid var(--line);
+}
+.foe strong {
+  font-size: clamp(17px, 1.5vw, 23px);
+  font-weight: normal;
+  color: #ffdfa2;
+}
+.foe span {
+  padding: 0 6px;
+}
+#hall .foe small:last-child {
+  color: #f7ce7f;
+}
+.character {
+  max-width: 910px;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 22px;
+  align-items: start;
+}
+.bottom {
+  grid-column: 1/-1;
+}
+.pair,
+.character nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.character nav {
+  grid-template-columns: repeat(3, 1fr);
+}
+#hall .character button {
+  padding: 7px;
+}
+.medal {
+  width: 42px;
+  height: 42px;
+  display: block;
+  margin: auto;
+  flex-shrink: 0;
+}
+.empty {
+  font-size: 28px;
+  line-height: 40px;
+  border-radius: 50%;
+  border: 1px dashed #8e6e44;
+  color: #997341;
+}
+.trait,
+.entry,
+.loot {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+}
+.trait {
+  padding: 9px 0;
+  border-top: 1px solid #564431;
+}
+.trait div {
+  flex: 1;
+}
+#hall .increase {
+  width: 44px;
+  font-size: 20px;
+}
+.entry {
+  width: 100%;
+  margin: 6px auto;
+}
+.entry .medal {
+  margin: 0;
+}
+.entry em {
+  color: #ba9967;
+  font-size: 14px;
+}
+.entry b {
+  font-size: 28px;
+  min-width: 40px;
+  text-align: center;
+}
+.entry img {
+  vertical-align: middle;
+}
+#hall .owned:disabled {
+  opacity: 0.9;
+  border-color: #978455;
+}
+#hall.outcome {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  overflow: auto;
+  background: #080503b8;
+  backdrop-filter: blur(3px);
+  min-height: 0;
+}
+#hall.outcome h2 {
+  font-size: 40px;
+  margin: 0;
+  text-shadow: 0 0 28px #ffbd46aa;
+}
+#hall.outcome .defeat {
+  color: #ff8070;
+  text-shadow: 0 0 24px #a20d0d;
+}
+#hall .level {
+  color: #ffcd68;
+  font-size: 19px;
+}
+.fallen {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+}
+.victory + .fallen {
+  filter: saturate(0.38);
+}
+.tally {
+  margin: 14px auto;
+  border-top: 1px solid #75542d;
+  padding-top: 6px;
+}
+.tally div {
+  display: flex;
+  justify-content: space-between;
+  margin: 5px 0;
+}
+.tally b {
+  font-weight: normal;
+  color: #ffd483;
+}
+.loot {
+  border: 1px solid var(--line);
+  padding: 10px;
+  background: #341e0e;
+  margin: 12px auto;
+}
+.loot .medal {
+  margin: 0;
+}
+#hall.outcome button {
+  margin: 6px 0;
+}
+.trinkets {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.trinkets button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  position: relative;
+}
+.trinkets b:not(:empty) {
+  position: absolute;
+  bottom: 0;
+  right: -3px;
+  background: #000;
+  color: gold;
+  border-radius: 50%;
+  padding: 0 4px;
+}
+#arena .new-face[data-state="hit"] img.portrait {
+  filter: sepia(1) saturate(4) hue-rotate(320deg);
+}
+#arena .new-face[data-state="wounded"] img.portrait {
+  filter: saturate(0.55) brightness(0.77);
+}
+#arena .new-face[data-state="defeated"] img.portrait {
+  filter: grayscale(1) brightness(0.5);
+}
+@media (max-aspect-ratio: 6/5), (max-width: 760px) {
+  .trinkets {
+    order: 1;
+    margin: 2px auto;
+  }
+  .trinkets .medal {
+    width: 28px;
+    height: 28px;
+    line-height: 26px;
+    font-size: 20px;
+  }
+  .stats:has(.trinkets) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #arena article:has(.trinkets) h3 {
+    overflow-wrap: anywhere;
+  }
+  #arena .book button:nth-child(5) {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 930px) {
+  #hall {
+    padding: 16px 4vw;
+  }
+  #hall.title-screen {
+    justify-items: center;
+    align-items: end;
+    padding: 14vh 4vw 6vh;
+    background:
+      linear-gradient(transparent, #090705bf 40%, #0d0908 98%),
+      var(--landscape) 83% top / auto 70svh no-repeat,
+      #100b08;
+  }
+  .title-panel {
+    width: min(100%, 390px);
+  }
+  .lineup {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  #hall .foe {
+    padding: 0;
+    grid-template-columns: 27% 1fr;
+    grid-template-rows: repeat(4, auto);
+    column-gap: 5px;
+  }
+  .foe img {
+    grid-row: 1/5;
+    aspect-ratio: 1;
+    height: 100%;
+    max-height: 120px;
+    border: 0;
+  }
+  .foe span,
+  #hall .foe small {
+    font-size: 13px;
+  }
+  .character {
+    grid-template-columns: 1fr;
+  }
+  .character .mini {
+    width: 80px;
+    height: 90px;
+  }
+  #hall .parchment {
+    width: min(91vw, 570px);
+    padding: 13px;
+  }
+  #hall .character button {
+    font-size: 14px;
+  }
+  #hall .tally {
+    font-size: 14px;
+  }
+}

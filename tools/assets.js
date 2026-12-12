@@ -82,6 +82,25 @@ for (const [id, rect] of data.people) {
   }
   manifest.portraits.push(map);
 }
+files["hall.webp"] = await sharp("assets/hall.png")
+  .resize(1600)
+  .webp({ quality: 88 })
+  .toBuffer();
+manifest.enemies = {};
+for (const [i, id] of ["witch", "revenant", "demon", "frost"].entries()) {
+  const filename = id + ".webp";
+  files[filename] = await sharp("assets/foes.png")
+    .extract({
+      left: (i % 2) * 627 + 5,
+      top: Math.floor(i / 2) * 627 + 5,
+      width: 617,
+      height: 617,
+    })
+    .resize(500)
+    .webp({ quality: 92 })
+    .toBuffer();
+  manifest.enemies[id] = filename;
+}
 for (const [name, b] of Object.entries(files)) manifest.hashes[name] = hash(b);
 if (!process.argv.includes("--validate")) {
   await mkdir(out, { recursive: true });
