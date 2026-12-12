@@ -36,3 +36,9 @@ Planned npm tasks include assets:validate, assets:build and assets:preview. A pr
 - Vitest covers legal moves, crosses, overlapping runs, gravity, chain rewards, lethal hits, deadlocks, AI choices and snapshot round trips.
 - Run 10,000 seeded bot duels as a separate stress suite. Bound turns and resolution steps. Record failing seed, snapshot and command history.
 - Playwright loads fixed scenarios, exercises click, drag and touch, checks input locking, counters, side changes, replay and restart. Use stable screenshots with motion disabled plus a real-animation smoke test. Check desktop and narrow layouts and block external requests.
+
+## Local adventures
+
+The root opens src/hall.js. Standalone duel links keep the old initialisation. src/progression.js validates a version 1 envelope in localStorage under wardens-hall.v1. It reconstructs a version 5 duel from the hero, opponent ID, seed, accepted player inputs and AI turn markers, including the case where a reload must schedule an enemy move. Keep AI decisions and draws stable for this format, or migrate before changing the rules. A results write replaces the active log with the rewarded hero. Changed browser data is checked before writes. The save is user-owned and editable. Validation detects inconsistent data and makes no anti-cheat guarantees.
+
+src/relics.js owns the passive rules and spell unlock table. Normal matches and spell resolution share the damage path in src/status.js. The browser only renders the resulting state. Duel snapshot export remains separate from the character save.

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Character progression
+
+- Added local adventures, a named paladin, seven attributes, levels 1–20, victory and defeat rewards, ten relics, four spell unlocks and four new challengers.
+- Resume after each settled action. Import and export a version 1 character file. Version 5 duel snapshots include stats, loadout, damage totals and relic counters. Standalone games retain their existing formats and replay checks.
+- Added a menu painting, four portraits, ten SVG medallions and a mobile layout. The published build check creates a character and verifies the encounter lineup before playing a standalone turn.
+
 ### Board feedback
 
 - Mark selected tiles and both moving tiles with a gold ring. Retain the Warden’s direction cue.

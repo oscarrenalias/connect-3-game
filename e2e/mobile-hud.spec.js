@@ -216,3 +216,29 @@ test("touch selection and a five-match show a ring, the bonus payout and one sho
   await expect(p.locator(".rewards > *")).toHaveCount(0);
   await expect(p.locator(".selected,.pressed,.exchanging")).toHaveCount(0);
 });
+
+test("mobile adventure art, roster and relic slots fit the portrait viewport", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const landscape = page.waitForResponse((r) =>
+    r.url().endsWith("/art/hall.webp"),
+  );
+  await page.goto("/");
+  expect((await landscape).ok()).toBe(true);
+  await page.getByText("New character", { exact: true }).click();
+  await page.getByText("Begin adventure").click();
+  await expect(page.locator(".foe img")).toHaveCount(5);
+  await page
+    .locator(".foe img")
+    .evaluateAll((imgs) => Promise.all(imgs.map((i) => i.decode())));
+  await page.locator(".frost").click();
+  await expect(page.locator(".trinkets button")).toHaveCount(2);
+  await expect(
+    page.locator("article").last().locator(".portrait"),
+  ).toHaveAttribute("src", /frost.webp/);
+  await expect(page.locator("#board")).toBeInViewport({ ratio: 0.99 });
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});

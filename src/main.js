@@ -1,7 +1,8 @@
 import { boardFeedback } from "./board-feedback.js";
 import { shield, curse } from "./status.js";
 import { renderStatuses } from "./status-view.js";
-import { spells, roster, equip, blocked } from "./abilities.js";
+import { hall, showRelics } from "./hall.js";
+import { potency, spells, known, roster, equip, blocked } from "./abilities.js";
 import { timing } from "./timing.js";
 import "./style.css";
 import {
@@ -50,7 +51,8 @@ function icon(t, size) {
 }
 function portrait(el, side, state) {
   const img = el.querySelector(".portrait");
-  const path = "./art/" + manifest.portraits[side][state];
+  const path =
+    "./art/" + (manifest.enemies[side] ?? manifest.portraits[side][state]);
   if (img.getAttribute("src") !== path) img.setAttribute("src", path);
 }
 function gallery() {
@@ -116,14 +118,22 @@ function gallery() {
   );
 }
 if (params.has("gallery")) gallery();
-else await duel();
-async function duel() {
+else if (params.has("adventure") || !params.size) {
+  document.body.style.setProperty(
+    "--landscape",
+    'url("' + new URL("./art/hall.webp", location.href).href + '")',
+  );
+  const campaign = hall(manifest, params, icon);
+  if (campaign) await duel(campaign);
+} else await duel();
+async function duel(campaign) {
   const classic = params.has("classic");
   if (classic) {
     $("#quick").textContent = "Quick · 30 vs 20";
     $("#full").textContent = "Standard · 100 vs 20";
   }
   $("#enemy").innerHTML = Object.entries(roster)
+    .filter(([, r]) => typeof r.portrait === "number")
     .map(([id, f]) => '<option value="' + id + '">' + f.name + "</option>")
     .join("");
   const frame = await scene($("canvas"), manifest);
@@ -158,7 +168,7 @@ async function duel() {
     params.get("speed") === "0"
       ? "0"
       : "1";
-  pause.checked = params.has("paused");
+  pause.checked = !campaign && params.has("paused");
   const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
   const delay = () =>
     Number(speed.value)
@@ -227,6 +237,10 @@ async function duel() {
         ? spell.name +
           " · " +
           spell.description +
+          (potency(s.fighters[focus.side]) &&
+          spell.effects.some((e) => e.hit || e.heal)
+            ? " +" + potency(s.fighters[focus.side]) + " from Sorcery."
+            : "") +
           " " +
           (blocked(s, focus.spell, focus.side) ||
             (focus.side
@@ -249,11 +263,11 @@ async function duel() {
       delete tray.dataset.id;
       return;
     }
-    const profile = roster[f.id];
-    if (tray.dataset.id !== f.id) {
-      tray.dataset.id = f.id;
+    const list = known(f);
+    if (tray.dataset.id !== list.join()) {
+      tray.dataset.id = list.join();
       tray.replaceChildren(
-        ...profile.spells.map((id) => {
+        ...list.map((id) => {
           const b = document.createElement("button"),
             d = spells[id];
           b.dataset.spell = id;
@@ -356,6 +370,11 @@ async function duel() {
       portrait(p, s.version >= 3 ? roster[f.id].portrait : i, state);
       p.dataset.state = state;
       names[i] = s.version >= 3 ? roster[f.id].name : ["Mara", "The Warden"][i];
+      if (s.version === 5 && !i) {
+        if (campaign) names[i] = campaign.hero.name;
+        showRelics(p, f, +speed.value > 0);
+      } else p.querySelector(".trinkets")?.remove();
+      p.classList.toggle("new-face", !!manifest.enemies[f.id]);
       book(p, f, i);
       p.querySelector("h3").title = s.version >= 3 ? roster[f.id].role : "";
       p.querySelector("h3").textContent = names[i];
@@ -394,7 +413,7 @@ async function duel() {
     status.classList.toggle("bonus", bonusTurn && !over);
     $("#arena").dataset.side = over ? "over" : s.actor ? "enemy" : "player";
     $("#turn").textContent = "Turn " + s.turn;
-    $("#result").hidden = s.phase !== "over";
+    $("#result").hidden = !!campaign || s.phase !== "over";
     $("#board").dataset.phase = busy ? "busy" : s.phase;
     $("#board").dataset.actor = s.actor;
   }
@@ -520,6 +539,7 @@ async function duel() {
       }
       const lost = before.fighters.map((f, i) => f.hp - r.state.fighters[i].hp);
       if (
+        (campaign && lost.some(Boolean)) ||
         before.pending ||
         r.events.some((e) => e.type === "expired" && e.id === "grave_toll") ||
         before.fighters.some(
@@ -587,6 +607,11 @@ async function duel() {
     }
     if (s.phase !== "resolve" && recordStart) {
       actions.push({ ...recordStart, after: JSON.stringify(s) });
+      if (campaign) {
+        if (s.phase === "over")
+          document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+        campaign.checkpoint(s, recordStart);
+      }
       recordStart = null;
     }
     busy = false;
@@ -789,7 +814,7 @@ async function duel() {
             .map(
               (k) =>
                 "<label>" +
-                (k === "cursed" && s.version === 4 ? "Grave Toll turns" : k) +
+                (k === "cursed" && s.version >= 4 ? "Grave Toll turns" : k) +
                 '<input id="f' +
                 i +
                 k +
@@ -805,7 +830,7 @@ async function duel() {
           "</div>",
       )
       .join("");
-    $("#opponent").hidden = s.version < 3;
+    $("#opponent").hidden = s.version < 3 || s.version === 5;
     $("#enemy").value = s.fighters[1].id ?? "warden";
     $("#actor").options[1].text = names[1];
     $("#actor").selectedIndex = s.actor;
@@ -831,7 +856,7 @@ async function duel() {
       const next = structuredClone(s);
       if (next.version >= 3) {
         next.pending = null;
-        next.fighters[1].id = $("#enemy").value;
+        if (next.version !== 5) next.fighters[1].id = $("#enemy").value;
       } else next.version = 2;
       next.board = draft;
       next.actor = $("#actor").selectedIndex;
@@ -845,12 +870,18 @@ async function duel() {
             const a = Number($("#f" + i + "shield").value),
               c = Number($("#f" + i + "cursed").value);
             f.statuses = {
+              ...Object.fromEntries(
+                Object.entries(f.statuses).filter(
+                  ([id]) => !["aegis", "grave_toll"].includes(id),
+                ),
+              ),
               ...(a !== 0 ? { aegis: a } : {}),
               ...(c !== 0 ? { grave_toll: c } : {}),
             };
             continue;
           }
-          if (k === "id") continue;
+          if (!["hp", "max", ...resources, "shield", "cursed"].includes(k))
+            continue;
           const n = Number($("#f" + i + k).value);
           f[k] = k === "cursed" && [0, 1].includes(n) ? Boolean(n) : n;
         }
@@ -917,6 +948,25 @@ async function duel() {
       play(decide(s), true);
     }
   };
+  if (campaign) {
+    $("#debug").hidden = true;
+    $("#restart").textContent = "Menu";
+    $("#settings").innerHTML =
+      '<form method="dialog"><button class="close">×</button></form><h2>Encounter</h2><p>Progress saves after each action.</p><button id="leave">Save and exit</button> <button id="abandon">Abandon</button><p></p>';
+    $("#settings p:last-child").append(speed.parentElement);
+    const snapshot = document.createElement("details");
+    snapshot.innerHTML =
+      '<summary>Duel snapshot</summary><textarea readonly aria-label="Duel snapshot"></textarea>';
+    snapshot.ontoggle = () => {
+      snapshot.querySelector("textarea").value = JSON.stringify(s);
+    };
+    $("#settings").append(snapshot);
+    $("#leave").onclick = campaign.leave;
+    $("#abandon").onclick = campaign.abandon;
+    reset(campaign.state);
+    return;
+  }
+  $("#settings").insertAdjacentHTML("beforeend", ' <a href="./">Main menu</a>');
   try {
     const game = scenario(
       params.get("scenario"),

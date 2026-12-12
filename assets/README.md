@@ -7,3 +7,5 @@ Original game artwork created with OpenAI image generation for this project, Dec
 - Use tools/art.json for stable mapping. Keep frames, counters and typography separate. Run npm run assets:preview to review revisions. Check alpha, grayscale, identity and scale before replacing a master. Keep the optional bottom action region collapsed until there are actions to display.
 
 Ember Skull (assets/ember.png) is an original OpenAI-generated transparent sprite based on this project’s skull and tile atlas. Vermilion fire distinguishes the six-damage variant. The packer appends it to the atlas as E.
+
+M3 adds original OpenAI-generated masters hall.png (sunset above the castle) and foes.png (a 1254 px square sheet). Read the quadrants in row order as Plague Witch, Iron Revenant, Ember Demon and Frost Sorcerer. The packer crops five pixels inside each cell and writes WebP portraits. Combat uses CSS colour and brightness changes for their reactions. Relic medallions use individual SVG paths in src/relics.js.

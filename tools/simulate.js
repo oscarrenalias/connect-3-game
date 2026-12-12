@@ -1,4 +1,4 @@
-import { equip, spells, roster } from "../src/abilities.js";
+import { equip, roster } from "../src/abilities.js";
 import { start, decide, act, settle, replay, runs } from "../src/engine.js";
 import { mkdirSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -6,7 +6,9 @@ mkdirSync("reports", { recursive: true });
 const count = Number(process.argv[2] ?? 10000),
   limit = Number(process.argv[3] ?? 2000);
 assert(Number.isSafeInteger(count) && count > 0);
-const casts = Object.fromEntries(Object.keys(spells).map((id) => [id, 0]));
+const casts = Object.fromEntries(
+  [...roster.mara.spells, ...roster.warden.spells].map((id) => [id, 0]),
+);
 const firstWins = [0, 0];
 const begin = Date.now(),
   wins = [0, 0];

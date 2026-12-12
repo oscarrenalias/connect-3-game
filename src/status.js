@@ -1,6 +1,36 @@
 // A counter is either remaining absorption or owner turns. Only active
 // entries are serialized. Replace the map on write to preserve undo states.
+import { has, trigger } from "./relics.js";
 export const statuses = {
+  poison: {
+    name: "Poison",
+    kind: "debuff",
+    unit: "turn",
+    max: 3,
+    policy: "refresh",
+    phase: "end",
+    damage: 2,
+    recurring: true,
+  },
+  burn: {
+    name: "Burn",
+    kind: "debuff",
+    unit: "turn",
+    max: 2,
+    policy: "refresh",
+    phase: "end",
+    damage: 3,
+    recurring: true,
+  },
+  thorns: {
+    name: "Iron spikes",
+    kind: "buff",
+    unit: "turn",
+    max: 2,
+    policy: "refresh",
+    phase: "start",
+  },
+
   aegis: {
     name: "Aegis",
     kind: "buff",
@@ -36,7 +66,9 @@ export function validStatuses(map) {
 export function count(f, id) {
   if (f.statuses) return f.statuses[id] ?? 0;
   // Version 3 logs must retain their exact field layout and boolean curse.
-  return id === "aegis" ? (f.shield ?? 0) : Number(f.cursed === true);
+  return id === "aegis"
+    ? (f.shield ?? 0)
+    : Number(id === "grave_toll" && f.cursed === true);
 }
 export const shield = (f) => count(f, "aegis");
 export const curse = (f) => count(f, "grave_toll");
@@ -73,7 +105,12 @@ export function onMatch(f, tile) {
 export function hurt(f, n) {
   const absorbed = Math.min(shield(f), n);
   if (absorbed) write(f, "aegis", shield(f) - absorbed);
-  const lost = Math.min(n - absorbed, f.hp);
+  let lost = Math.min(n - absorbed, f.hp);
+  if (f.hp && lost === f.hp && has(f, "saint") && !f.procs.saint) {
+    lost--;
+    trigger(f, "saint");
+  }
+  if (f.received !== undefined) f.received += lost;
   f.hp -= lost;
   return lost;
 }
@@ -84,9 +121,9 @@ export function tick(f, phase, events, definitions = statuses) {
     if (d.phase !== phase || !count(f, id)) continue;
     const left = count(f, id) - 1;
     write(f, id, left);
-    if (left) continue;
+    if (left && !d.recurring) continue;
     const damage = d.damage ? hurt(f, d.damage) : 0;
-    events.push({ type: "expired", id, damage });
+    events.push({ type: left ? "tick" : "expired", id, damage });
     if (!f.hp) break;
   }
 }

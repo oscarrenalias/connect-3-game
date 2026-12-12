@@ -1,4 +1,14 @@
-# Second milestone · Oath and Ash
+# Third milestone · The Warden’s Hall
+
+Play repeated independent encounters with a named paladin. Start at level 1 with 40 HP. Each level gives +2 maximum HP and 3 points. Spend one for +2 HP via Vitality. Each complete group of four in Might adds one damage per natural skull line, Sorcery adds one direct spell damage or healing, and each elemental mastery adds one mana per matching natural line of its colour. Blast collateral and row clears do not count as lines. Unlock Sun Lance at 2, Benediction at 4, Radiance at 7 and Tempest at 10. Equip four distinct unlocked spells between encounters.
+
+To advance, earn 30 XP plus 10 per level above one. Carry surplus through level 20, then stop accumulating XP. Keep matched XP and gold even on defeat. Each enemy lists victory bonuses. In roster order, each step adds 5 XP and 5 gold to the base of 30 XP and 10 gold, with 2 extra XP per player level above one. Enemies scale HP by 2 per enemy level above one, Sorcery damage every five levels and Might damage every seven. The last three start one, one and two levels ahead. Poison and burn tick after each affected action. Iron spikes reflect two damage per nonlethal skull wave until the Revenant's next turn. Frostbite removes up to two mana of each colour.
+
+Award one uniformly selected eligible unowned relic per win until that pool is empty. The Warden, Witch, Revenant, Demon and Sorcerer respectively guard the Crown, Grimoire, Bastion, Heart and Tear. The remaining five can drop anywhere. Two unique relics may be worn. See [the catalog](src/relics.js) for exact triggers. Bastion adds one shield at the start of every even personal turn, capped at five. Extra turns count and cascade waves do not. Mana multipliers apply after mastery and match bonuses. No other equipment or purchases in M3.
+
+Results show both sides' HP losses after absorption, player chain record, turns, rewards, unlocks and points. Clearing an encounter and saving the new character is one storage write. Only a settled, unfinished encounter can be resumed. Standalone duels and Tools never award progress.
+
+## Second milestone · Oath and Ash
 
 Default to [the eight abilities and turn contract](docs/design/m2-abilities.md) with 40 HP per fighter or 30 in Quick. All classic match, skull, refill and deadlock rules below remain in force. Spend mana for an equipped ability instead of swapping. Both fighters use the same action validation and shield rules. Preserve legacy saves and replays. Test every spell from selection to settlement, including cancelled targeting, payment, AI previews, replay and terminal effects. Keep the offline build and seeded stress checks mandatory.
 
