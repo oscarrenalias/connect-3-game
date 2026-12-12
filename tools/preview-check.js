@@ -78,7 +78,14 @@ try {
   const castle = page.waitForResponse(
     (r) => r.url() === new URL("art/hall.webp", base).href,
   );
-  await page.goto(base.href);
+  await page.goto(
+    revision ? new URL("?adventure&build=" + revision, base).href : base.href,
+  );
+  if (revision)
+    await expect(page.locator('meta[name="build-revision"]')).toHaveAttribute(
+      "content",
+      revision,
+    );
   const landscape = await castle;
   assert(landscape.ok());
   await landscape.finished();

@@ -16,10 +16,7 @@ import "./hall.css";
 const key = "wardens-hall.v1";
 const $ = (q) => document.querySelector(q);
 function seal(id) {
-  const r = relics[id];
-  return r
-    ? `<svg class="medal" viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="#171218" stroke="#deb270"/><circle cx="21" cy="21" r="17" fill="none" stroke="#a57648" stroke-dasharray="2 2"/><path transform="translate(7 7) scale(.875)" fill-rule="evenodd" fill="${r.color}" stroke="#fff4cc" stroke-width=".65" d="${r.path}"/></svg>`
-    : '<span class="medal empty">◇</span>';
+  return `<span class="medal">${id ? `<img alt="" draggable="false" src="./art/mark-${id}.webp">` : ""}</span>`;
 }
 function describe(id) {
   const r = relics[id];
@@ -172,6 +169,7 @@ export function hall(manifest, params, icon) {
         "primary",
       )} ${button("Back", home, "quiet")}</div>`,
     );
+    $("#hall .parchment").append($(".build-id").cloneNode(true));
     $("#hall textarea").value = raw ?? "";
     $("#hall input").onchange = async (e) => {
       const file = e.target.files[0];
@@ -304,6 +302,17 @@ export function hall(manifest, params, icon) {
     const [f, e] = s.fighters,
       { won, xp: earned, gold, learned, drop } = summary;
     const id = e.id;
+    function equipReward() {
+      if (hero.relics.length === 2) {
+        route("relics");
+        return;
+      }
+      if (persist({ ...hero, relics: [...hero.relics, drop] })) {
+        $("#hall .equip-reward").previousElementSibling.textContent =
+          "Equipped for your next battle";
+        $("#hall .equip-reward").remove();
+      }
+    }
     screen(
       `<div class="parchment narrow"><h2 class="${won ? "victory" : "defeat"}">${won ? "Victory" : "Defeat"}</h2><img class="fallen" alt="" src="${art(id, won ? "defeated" : "idle")}"><h3>${roster[id].name}</h3>
  <div class="tally">${[
@@ -319,7 +328,7 @@ export function hall(manifest, params, icon) {
  ${xp(hero)}
  ${before.level < hero.level ? `<p class="level">Level up · ${points(hero)} points available</p>` : ""}
  ${learned.map((k) => "<p>Spell unlocked · " + spells[k].name + "</p>").join("")}
- ${drop ? `<div class="loot">${seal(drop)}<div>Relic found · ${relics[drop].name}<small>${relics[drop].effect}</small></div></div>` : ""}
+ ${drop ? `<div class="loot">${seal(drop)}<div>Relic found · ${relics[drop].name}<small>${relics[drop].effect}</small><small>Collected · Not equipped</small>${button(hero.relics.length === 2 ? "Choose a slot" : "Equip now", equipReward, "equip-reward")}</div></div>` : ""}
  ${button("Continue", () => route("encounters"), "primary")} ${button("Character", () => route("character"))} ${button("Rematch", () => start(id))}</div>`,
       "outcome",
     );
@@ -357,6 +366,7 @@ export function hall(manifest, params, icon) {
   }
   if (!hero || battle) home();
   else if (page === "character") sheet();
+  else if (page === "relics") sheet("Relics");
   else if (page === "encounters") choose();
   else home();
 }
@@ -365,7 +375,7 @@ export function showRelics(panel, f, motion) {
   if (!row) {
     row = document.createElement("div");
     row.className = "trinkets";
-    panel.querySelector(".stats").prepend(row);
+    panel.querySelector(".face").append(row);
   }
   for (let i = 0; i < 2; i++) {
     const id = f.relics[i];

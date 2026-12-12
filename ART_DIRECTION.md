@@ -47,3 +47,7 @@ Use a thin brass border and corner engraving. Show selection with ivory brackets
 ## Production handoff
 
 Keep transparent tile masters at 512 px square and unframed portrait masters at 1024 × 1536 or larger. Save source references, prompts, rights, crop anchors and revisions alongside each asset family. Export the same character across states at identical bounds. See [packaging](ARCHITECTURE.md). The concept sheet illustrates mood and proportions. Its numbers and board arrangement are illustrative.
+
+## Approved cathedral HUD
+
+Use the [cathedral composition](docs/concept/cathedral-hud.png) for combat. Warm brass frames the paladin and aged silver frames the opponent. Keep both portrait windows level. Inset permanent relics along the lower edge of the player portrait. Temporary conditions sit at the top on desktop and in a separate touch row on phones. The board and labels remain live. See [source artwork](assets/README.md) for packing details.

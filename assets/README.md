@@ -8,4 +8,12 @@ Original game artwork created with OpenAI image generation for this project, Dec
 
 Ember Skull (assets/ember.png) is an original OpenAI-generated transparent sprite based on this project’s skull and tile atlas. Vermilion fire distinguishes the six-damage variant. The packer appends it to the atlas as E.
 
-M3 adds original OpenAI-generated masters hall.png (sunset above the castle) and foes.png (a 1254 px square sheet). Read the quadrants in row order as Plague Witch, Iron Revenant, Ember Demon and Frost Sorcerer. The packer crops five pixels inside each cell and writes WebP portraits. Combat uses CSS colour and brightness changes for their reactions. Relic medallions use individual SVG paths in src/relics.js.
+M3 adds original OpenAI-generated masters hall.png (sunset above the castle) and foes.png (a 1254 px square sheet). Read the quadrants in row order as Plague Witch, Iron Revenant, Ember Demon and Frost Sorcerer. The packer crops five pixels inside each cell and writes WebP portraits. Combat uses CSS colour and brightness changes for their reactions.
+
+## Cathedral artwork
+
+The owner approved the [HUD concept](../docs/concept/cathedral-hud.png) and insignia sheet. The original masters were created with OpenAI image generation for this game. The concept is a visual reference only.
+
+- cathedral.png supplies the scene behind combat. frame.png provides transparent trim, cropped and scaled to a 720 px square for nine-slice borders. CSS desaturates enemy trim.
+- insignia.png contains four rows of four transparent cells. The row-major mapping in tools/art.json lists ten relics, five conditions and the empty socket. Keep IDs aligned with the sheet. The title sun uses the first medallion.
+- Run `npm run assets:build` to validate coverage, extract individual 144 px WebP marks and generate manifest hashes. Keep text, turn counts, spell costs and interaction targets live.

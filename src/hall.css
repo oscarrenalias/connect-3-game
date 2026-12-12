@@ -234,13 +234,7 @@
   margin: auto;
   flex-shrink: 0;
 }
-.empty {
-  font-size: 28px;
-  line-height: 40px;
-  border-radius: 50%;
-  border: 1px dashed #8e6e44;
-  color: #997341;
-}
+
 .trait,
 .entry,
 .loot {
@@ -379,11 +373,6 @@
     height: 28px;
     line-height: 26px;
     font-size: 20px;
-  }
-  .stats:has(.trinkets) {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
   }
   #arena article:has(.trinkets) h3 {
     overflow-wrap: anywhere;

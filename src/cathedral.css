@@ -1,0 +1,464 @@
+/* Framing lives above the paint, below controls. Only the corners retain their
+   intrinsic aspect ratio so the centre of each rail can stretch independently. */
+body.combat {
+  background:
+    linear-gradient(#130f0a52, #09080666),
+    var(--cathedral) center / 100% 100% fixed,
+    #0d0a08;
+}
+.build-id {
+  display: block;
+  color: #cebb99;
+  text-align: center;
+  margin: 14px auto 0;
+  font: 12px monospace;
+}
+.combat header {
+  position: relative;
+  justify-content: center;
+  isolation: isolate;
+}
+.combat header button {
+  position: absolute;
+  background: #110d0bde;
+  padding: 9px 16px;
+  border: 1px solid #977042;
+  box-shadow: 0 2px 6px black;
+  color: #f9d99d;
+}
+.combat #restart {
+  left: 0;
+}
+.combat #journal {
+  right: 0;
+}
+.combat h1,
+#arena .stats h3,
+#arena .book button,
+#arena .bar,
+#arena .badge,
+#arena .face,
+#arena .book,
+#board {
+  position: relative;
+}
+.combat h1 {
+  width: 53%;
+  padding: 11px 6px;
+  background: linear-gradient(#201b16, #100e0b);
+  box-shadow: 0 2px 10px #000b;
+}
+.combat h1:before,
+#arena article:after,
+#arena .face:after,
+#arena .stats h3:before,
+#arena .book button:before,
+#arena .bar:before,
+#arena .badge:before,
+#board:after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--out, 2px));
+  z-index: 2;
+  pointer-events: none;
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--trim, 14px);
+  border-image: var(--frame) 27% fill / var(--trim, 14px) / 0 stretch;
+}
+.combat h1:before {
+  --trim: 30px;
+  --out: 6px;
+}
+.combat h1:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -19px;
+  transform: translateX(-50%);
+  background: var(--sun) center/contain no-repeat;
+  width: 32px;
+  height: 32px;
+  filter: drop-shadow(0 1px 3px black);
+  z-index: 3;
+}
+#arena article {
+  background: #12100e;
+  outline: none;
+  border: 0;
+  box-shadow: 0 5px 25px #000c;
+  isolation: isolate;
+}
+#arena article:after {
+  --trim: clamp(24px, 3vw, 54px);
+  --out: 6px;
+}
+#arena article:last-child:after,
+#arena article:last-child .face:after,
+#arena article:last-child .stats h3:before,
+#arena article:last-child .book button:before {
+  filter: grayscale(0.85) sepia(0.18);
+}
+#arena article.active {
+  box-shadow:
+    0 0 18px var(--aura),
+    0 0 4px var(--accent);
+}
+#arena article.active:before {
+  font-size: 27px;
+  top: -0.58em;
+  z-index: 4;
+  filter: drop-shadow(0 2px 3px #000);
+}
+#arena article.active:after {
+  filter: drop-shadow(0 0 3px var(--aura)) brightness(1.25);
+}
+#arena .face:after {
+  --trim: clamp(32px, 4.2vw, 72px);
+  --out: 5px;
+}
+#arena .stats {
+  background: radial-gradient(ellipse at top, #2b2520, #110f0d 80%);
+  box-shadow: inset 0 0 14px #000a;
+}
+#arena .stats h3 {
+  margin: 0 auto 6%;
+  padding: 4px 5px;
+  color: #f6dfb4;
+  background: linear-gradient(#30281f, #100d0b);
+  text-shadow: 0 2px 3px #000;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.045em;
+}
+#arena .stats h3:before {
+  --trim: 15px;
+  --out: 3px;
+}
+#arena .bar {
+  border-radius: 1px;
+  box-shadow: 0 1px 4px #000;
+  background: #290d10;
+}
+#arena .bar:before {
+  --trim: 10px;
+  --out: 3px;
+}
+#arena .bar i {
+  background: linear-gradient(
+    #73101e,
+    #f66062 16%,
+    #c31830 44%,
+    #7d0d1d 80%,
+    #ca313f
+  );
+}
+#arena .book {
+  background: linear-gradient(#30251b, #0d0b09);
+  padding: 7px;
+  gap: 6px;
+}
+#arena .book button {
+  border: 0;
+  background: linear-gradient(145deg, #2c2722, #151210 70%);
+  text-shadow: 0 1px 2px #000;
+  color: #e3d5bd;
+}
+#arena .book button:before {
+  filter: brightness(0.7) saturate(0.72);
+  --trim: 15px;
+}
+#arena .book button.charged,
+#arena .book button:hover,
+#arena .book button[aria-pressed="true"],
+#arena .book button.casting {
+  background: radial-gradient(#5f401e, #261503);
+  color: #fff3b7;
+  box-shadow: inset 0 0 12px #fbba4c88;
+}
+#arena
+  .book
+  button:is(.charged, :hover, [aria-pressed="true"], .casting):before {
+  filter: brightness(1.32);
+}
+#arena article:last-child .book button.charged {
+  background: radial-gradient(#56254d, #28172e);
+}
+#arena .book button:nth-child(5) {
+  grid-column: span 2;
+}
+#board {
+  outline: 0;
+  box-shadow: 0 4px 24px #000c;
+}
+#board:after {
+  --trim: 35px;
+  --out: 9px;
+}
+.combat #status,
+.combat #magic,
+.combat footer {
+  background-color: #0d0b09dc;
+  text-shadow: 0 1px 2px black;
+}
+.combat #magic {
+  padding: 4px 8px;
+  min-height: 32px;
+}
+.combat footer {
+  padding: 0 9px;
+  margin-top: 5px;
+}
+#arena .badge {
+  background: linear-gradient(#241f19, #0e0b0b);
+  border: 0;
+  border-radius: 0;
+}
+#arena .badge:before {
+  --trim: 12px;
+}
+#arena .badge img {
+  object-fit: contain;
+}
+#arena .badge b {
+  z-index: 4;
+}
+#arena .badge [role="tooltip"] {
+  z-index: 6;
+}
+.medal {
+  background: var(--mark-socket) center/contain no-repeat;
+  position: relative;
+  filter: drop-shadow(0 2px 2px #000);
+}
+.medal img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(1px 1px 2px black);
+}
+#arena .trinkets {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  gap: clamp(6px, 1vw, 18px);
+  margin: 0;
+  pointer-events: none;
+}
+#arena .trinkets button {
+  pointer-events: auto;
+}
+#arena .trinkets button:hover {
+  filter: brightness(1.4);
+}
+#arena .trinkets .medal {
+  width: clamp(36px, 3.8vw, 60px);
+  height: auto;
+  aspect-ratio: 1;
+}
+#arena .trinkets b:not(:empty) {
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  font-size: 13px;
+}
+#hall .loot .medal {
+  width: 56px;
+  height: 56px;
+}
+#hall .loot small:last-of-type {
+  color: #ffd27d;
+}
+#hall .equip-reward {
+  min-height: 36px;
+}
+@media (min-aspect-ratio: 6/5) and (min-width: 761px) {
+  .combat main {
+    padding-block: 26px 12px;
+  }
+  #arena {
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    gap: 0 clamp(12px, 1.25vw, 24px);
+  }
+  #arena article {
+    display: grid;
+    grid-row: 1/4;
+    grid-template-rows: subgrid;
+  }
+  #arena article:first-child {
+    grid-column: 1;
+  }
+  #arena article:last-child {
+    grid-column: 3;
+  }
+  #play {
+    grid-area: 1/2/4/3;
+    justify-content: center;
+  }
+  #arena .conditions:not(:empty) {
+    position: absolute;
+    left: 8px;
+    top: 10px;
+    right: 8px;
+    margin: 0;
+    height: auto;
+    z-index: 5;
+    justify-content: flex-start;
+    background: none;
+    flex-wrap: wrap;
+  }
+  #arena .badge [role="tooltip"] {
+    top: calc(100% + 6px);
+    bottom: auto;
+    left: 0;
+    transform: none;
+  }
+  #arena article:last-child .badge [role="tooltip"] {
+    left: auto;
+    right: 0;
+  }
+  #arena .stats {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+  }
+  #arena .stats h3 {
+    width: 100%;
+    font-size: clamp(14px, 1.42vw, 23px);
+  }
+  #arena .life {
+    white-space: nowrap;
+    gap: 6%;
+  }
+  #arena .book:has(button:nth-child(5)) button:nth-child(5) {
+    flex-direction: row;
+    gap: 10px;
+  }
+  #arena .book:has(button:nth-child(5)) button:nth-child(5) .rune {
+    display: none;
+  }
+}
+@media (max-aspect-ratio: 6/5), (max-width: 760px) {
+  body.combat {
+    background-size: cover;
+  }
+  .combat main {
+    padding-top: 22px;
+  }
+  .combat h1 {
+    padding: 9px 2px;
+    font-size: clamp(10px, 2.7vw, 15px);
+  }
+  .combat h1:after {
+    width: 22px;
+    height: 22px;
+    top: -15px;
+  }
+  .combat h1:before {
+    --trim: 14px;
+    --out: 3px;
+  }
+  .combat header {
+    margin-bottom: 16px;
+  }
+  .combat header button {
+    font-size: clamp(10px, 2.7vw, 14px);
+    padding: 8px 3px;
+  }
+  #arena {
+    grid-template-rows: auto auto auto auto;
+    gap: 0 10px;
+  }
+  #arena article,
+  #arena article:has(.badge),
+  #arena:has(.badge) article:not(:has(.badge)) {
+    grid-row: 1/4;
+    grid-template-rows: subgrid;
+  }
+  #arena article:first-child {
+    grid-column: 1;
+  }
+  #arena article:last-child {
+    grid-column: 2;
+  }
+  #arena .face {
+    grid-area: 1/1;
+    min-height: 94px;
+  }
+  #arena .stats {
+    grid-area: 1/2;
+    padding: 6px;
+  }
+  #arena .stats h3 {
+    font-size: clamp(10px, 2.5vw, 14px);
+    margin: 0 auto 6px;
+    min-height: 20px;
+    align-content: center;
+  }
+  #arena .stats h3:before {
+    --trim: 8px;
+    --out: 1px;
+  }
+  #arena .face:after {
+    --trim: 17px;
+    --out: 2px;
+  }
+  #arena article:after {
+    --trim: 21px;
+    --out: 4px;
+  }
+  #arena .conditions:not(:empty) {
+    grid-area: 2/1/3/3;
+    height: 48px;
+    z-index: 6;
+  }
+  #arena .book:not([hidden]) {
+    grid-area: 3/1/4/3;
+    gap: 4px;
+    padding: 5px;
+  }
+  #arena .book button:before {
+    --trim: 10px;
+    --out: 1px;
+  }
+  #arena .bar:before {
+    --trim: 7px;
+    --out: 2px;
+  }
+  #arena .book button {
+    padding: 2px 1px;
+  }
+  #arena .trinkets {
+    bottom: 1px;
+    gap: 0;
+  }
+  #arena .trinkets .medal {
+    width: clamp(20px, 6.6vw, 36px);
+  }
+  #arena .trinkets button {
+    padding-top: 10px;
+  }
+  #play {
+    grid-area: 4/1/5/3;
+    margin-top: 12px;
+  }
+  #board:after {
+    --trim: 23px;
+    --out: 6px;
+  }
+  .combat footer {
+    padding: 0 2px;
+  }
+  .combat #magic {
+    font-size: 12px;
+    margin: 8px auto 2px;
+  }
+}
+#arena .stats {
+  display: flex;
+  flex-direction: column;
+}
+#arena .stats h3 {
+  width: 100%;
+  flex: 1;
+  align-content: center;
+}

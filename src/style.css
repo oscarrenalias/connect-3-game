@@ -702,7 +702,7 @@ article:last-child .rune {
   --ink: #ffdbfd;
   background: radial-gradient(ellipse at top, #71233b, #230c1e);
 }
-.badge svg {
+.badge img {
   width: 31px;
   height: 31px;
   margin: -4px 4px 0 0;

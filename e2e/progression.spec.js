@@ -114,9 +114,9 @@ test("poison, defeat retains matches, rematch starts fresh, reload cannot pay tw
     if (turn === 3) {
       const drop = p.locator("[data-status=poison]");
       await expect(drop).toHaveAccessibleName("Poison, 3 turns remaining");
-      await expect(drop.locator("svg path").first()).toHaveAttribute(
-        "fill",
-        "#669e17",
+      await expect(drop.locator("img")).toHaveAttribute(
+        "src",
+        "./art/mark-poison.webp",
       );
       await drop.click();
       await expect(drop.getByRole("tooltip")).toContainText("2 damage");
@@ -289,4 +289,60 @@ test("Revenant spends six blue, an ordinary skull line pierces Spikes and both g
   await expect(p.locator("[data-status=aegis]")).toHaveCount(0);
   for (const b of [spikes, guard])
     await expect(b).toHaveAccessibleName(/Need more mana/);
+});
+test("equip a victory reward immediately and keep it through reload", async ({
+  page: p,
+}) => {
+  await create(p, 48);
+  await p.locator(".warden").click();
+  await swap(p, 12, 20);
+  await swap(p, 59, 60);
+  await expect(p.locator(".loot")).toContainText("Collected · Not equipped");
+  await expect(p.locator(".loot img")).toHaveAttribute(
+    "src",
+    "./art/mark-blood.webp",
+  );
+  await button(p, "Equip now").click();
+  await expect(p.locator(".loot")).toContainText(
+    "Equipped for your next battle",
+  );
+  await button(p, "Rematch").click();
+  const badge = p.locator(".trinkets img");
+  await expect(badge).toBeVisible();
+  await p.reload();
+  await expect(badge).toHaveAttribute("src", "./art/mark-blood.webp");
+  await badge.click();
+  await expect(p.locator("#detail")).toContainText("Heal 2 HP");
+});
+test("a full pair requires a slot choice before replacing a relic", async ({
+  page: p,
+}) => {
+  const h = newHero("Elena");
+  h.wins = 2;
+  h.relics = h.collection = ["seal", "time"];
+  await load(p, h, 48, 0);
+  await p.locator(".warden").click();
+  await swap(p, 12, 20);
+  await swap(p, 59, 60);
+  await button(p, "Choose a slot").click();
+  const slots = p.locator(".pair").first().locator("button");
+  await expect(slots.locator("img")).toHaveCount(2);
+  await expect(slots.last().locator("img")).toHaveAttribute(
+    "src",
+    "./art/mark-time.webp",
+  );
+  await slots.last().click();
+  await p
+    .locator(".entry")
+    .filter({ hasText: "Equip", hasNotText: "Unequip" })
+    .first()
+    .click();
+  await expect(slots.first().locator("img")).toHaveAttribute(
+    "src",
+    "./art/mark-seal.webp",
+  );
+  await expect(slots.last().locator("img")).not.toHaveAttribute(
+    "src",
+    "./art/mark-time.webp",
+  );
 });
