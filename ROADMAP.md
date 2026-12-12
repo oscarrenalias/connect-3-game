@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase — playable prototype validation.** The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
+**Current phase — M2 spell duel playtesting.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
 
 | Target | Exit condition |
 | --- | --- |
@@ -14,9 +14,8 @@
 | 0.8 | Effects support depth, reduced motion and fast-forward |
 | 0.9 | Playwright and simulation suites verify the [acceptance criteria](SPEC.md) |
 | 1.0 | One playable browser duel ships with local assets and tested restart and replay |
-
-Add tests with each feature. Review game length and skull damage before freezing balance. Defer spells, equipment and campaign progression until after the first milestone.
+| 2.0 | Both fighters cast four distinct abilities in the browser with AI previews, targeting, replay and automated coverage |
 
 ## Next combat review
 
-Prioritize a small set of mana-powered spells and special attacks in the next playtest discussion. Compare pacing with the 20 HP Warden and Ember Skull before setting permanent HP or damage values.
+Compare Quick and Standard with the classic 20 HP Warden. Review opening advantage and shield frequency before freezing balance. Equipment and campaign progression remain outside M2.

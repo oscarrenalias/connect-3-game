@@ -1,3 +1,14 @@
+import {
+  catalog,
+  roster,
+  spells,
+  blocked,
+  targets,
+  applyEffects,
+  hurt,
+  toll,
+  power,
+} from "./abilities.js";
 export const tiles = "RBGYSPCE",
   resources = "RBGYPC";
 const cells = Array.from({ length: 64 }, (_, i) => i);
@@ -197,14 +208,14 @@ export function start(seed = 1, hp, rows, enemyHP = hp ?? ENEMY_HP) {
 export function restore(raw) {
   const s = typeof raw === "string" ? JSON.parse(raw) : structuredClone(raw);
   requireValid(
-    [1, 2].includes(s?.version) &&
+    [1, 2, 3].includes(s?.version) &&
       s.algorithm === "lcg32" &&
       integer(s.seed, 4294967295) &&
       integer(s.rng, 4294967295) &&
       s.rules?.bonus === 0.5,
   );
   checkBoard(s.board);
-  requireValid(s.version === 2 || !s.board.includes("E"));
+  requireValid(s.version >= 2 || !s.board.includes("E"));
   requireValid(
     integer(s.actor, 1) &&
       integer(s.turn) &&
@@ -220,6 +231,41 @@ export function restore(raw) {
         f.max > 0 &&
         integer(f.hp, f.max) &&
         [...resources].every((t) => integer(f[t])),
+    );
+  if (s.version === 3) {
+    requireValid(
+      s.rules.catalog === catalog &&
+        s.fighters.every(
+          (f) =>
+            typeof f.id === "string" &&
+            Object.hasOwn(roster, f.id) &&
+            integer(f.shield, 5) &&
+            typeof f.cursed === "boolean",
+        ),
+    );
+    if (s.pending !== null) {
+      const { spell, target } = s.pending ?? {};
+      requireValid(
+        s.phase === "resolve" &&
+          s.depth === 0 &&
+          !s.extra &&
+          playable(s) &&
+          roster[s.fighters[s.actor].id].spells.includes(spell),
+      );
+      const fresh = structuredClone(s);
+      fresh.phase = "ready";
+      for (const [t, n] of Object.entries(spells[spell].cost))
+        fresh.fighters[s.actor][t] += n;
+      requireValid(
+        !blocked(fresh, spell) && targets(s.board, spell).includes(target),
+      );
+    }
+  } else
+    requireValid(
+      !s.pending &&
+        s.fighters.every(
+          (f) => f.shield === undefined && f.cursed === undefined,
+        ),
     );
   if (s.phase === "over")
     requireValid(
@@ -265,6 +311,34 @@ function refill(s, removed, events) {
     }
   }
 }
+export function act(s, action) {
+  const { actor = s.actor, spell, target } = action;
+  if (!Object.hasOwn(action, "spell"))
+    return submit(s, action.a, action.c, actor);
+  if (
+    actor !== s.actor ||
+    blocked(s, spell) ||
+    !targets(s.board, spell).includes(target)
+  )
+    return null;
+  const state = structuredClone(s);
+  state.pending = { spell, target };
+  state.phase = "resolve";
+  state.depth = 0;
+  for (const [t, n] of Object.entries(spells[spell].cost))
+    state.fighters[actor][t] -= n;
+  return {
+    state,
+    events: [{ type: "cast", spell, target, actor, aim: spells[spell].target }],
+  };
+}
+function finish(s, events, winner) {
+  s.actor = s.winner = winner;
+  s.phase = "over";
+  s.extra = false;
+  events.push({ type: "victory", winner });
+  return { state: s, events };
+}
 export function step(prev) {
   requireValid(prev.phase === "resolve");
   const s = {
@@ -273,10 +347,21 @@ export function step(prev) {
       fighters: prev.fighters.map((f) => ({ ...f })),
     },
     events = [];
-  const groups = runs(s.board);
-  if (groups.length) {
+  const caster = s.fighters[s.actor];
+  let row = null;
+  if (s.pending) {
+    row = applyEffects(s, s.pending);
+    events.push({ type: "effect", ...s.pending });
+    s.pending = null;
+    if (!s.fighters[1 - s.actor].hp) return finish(s, events, s.actor);
+    if (!row) s.depth = 1;
+  }
+  const groups = row ? [] : runs(s.board);
+  if (caster.cursed && groups.some((g) => s.board[g[0]] === "Y"))
+    caster.cursed = false;
+  if (row || groups.length) {
     if (++s.depth > 128) throw Error("Cascade limit");
-    const { removed, embers, damage } = blast(s.board, groups),
+    const { removed, embers, damage } = blast(s.board, row ? [row] : groups),
       bonus = new Set(groups.filter((g) => g.length >= 5).flat());
     s.extra ||= groups.some((g) => g.length >= 4);
     const gain = {},
@@ -293,8 +378,8 @@ export function step(prev) {
       actor[t] += gain[t];
     }
     if (damage) {
-      gain.S = damage;
-      target.hp = Math.max(0, target.hp - damage);
+      const lost = hurt(target, damage);
+      gain.S = s.version === 3 ? lost : damage;
     }
     events.push(
       { type: "match", groups, depth: s.depth },
@@ -307,14 +392,15 @@ export function step(prev) {
     );
     if (!target.hp) {
       // Preserve the final faces for the frozen result board. No random draws after lethal damage.
-      s.phase = "over";
-      s.winner = s.actor;
-      s.extra = false;
-      events.push({ type: "victory", winner: s.actor });
-      return { state: s, events };
+      return finish(s, events, s.actor);
     }
     refill(s, removed, events);
     if (runs(s.board).length) return { state: s, events };
+  }
+  if (s.depth && caster.cursed) {
+    caster.cursed = false;
+    events.push({ type: "toll", damage: hurt(caster, toll) });
+    if (!caster.hp) return finish(s, events, 1 - s.actor);
   }
   if (!moves(s).length) {
     shuffle(s);
@@ -342,13 +428,107 @@ export function replay(log) {
   let s = settle(restore(log.initial)).state;
   requireValid(Array.isArray(log.actions));
   for (const [i, action] of log.actions.entries()) {
-    const { a, c, actor, after } = action;
+    const { actor, after } = action;
     if (!integer(actor, 1)) throw Error("Invalid actor at action " + i);
-    const r = submit(s, a, c, actor);
+    const r = act(s, action);
     if (!r) throw Error("Invalid action " + i);
     s = settle(r.state).state;
     if (after !== JSON.stringify(s))
       throw Error("Replay mismatch at action " + i);
   }
   return s;
+}
+
+// Rank the visible first wave only. No state transition or draw is used for scoring.
+export function decide(s) {
+  if (s.phase !== "ready") return null;
+  if (s.version < 3) return choose(s);
+  const me = s.fighters[s.actor],
+    foe = s.fighters[1 - s.actor],
+    profile = roster[me.id];
+  const swaps = moves(s);
+  const threat = Math.max(...swaps.map((m) => m.damage), 0);
+  let best = null,
+    high = -Infinity;
+  function consider(
+    action,
+    damage,
+    value,
+    extra = false,
+    clean = false,
+    protection = 0,
+  ) {
+    const retaliation = (me.cursed && !clean ? toll : 0) + (extra ? 0 : threat);
+    const score =
+      damage >= foe.hp + foe.shield
+        ? 10000 + damage
+        : damage * 10 +
+          value +
+          (extra ? 100 : 0) -
+          (retaliation >= me.hp + me.shield + protection ? 1000 : 0) -
+          (me.cursed && !clean ? 80 : 0);
+    if (score > high) {
+      best = action;
+      high = score;
+    }
+  }
+  for (const { a, c, damage } of swaps) {
+    const b = s.board.slice();
+    swap(b, a, c);
+    const groups = runs(b),
+      wave = blast(b, groups);
+    const mana = [...wave.removed].reduce(
+      (v, i) => v + ("RBGY".includes(b[i]) ? 2 : 1),
+      0,
+    );
+    consider(
+      { a, c },
+      damage,
+      mana,
+      groups.some((g) => g.length >= 4),
+      groups.some((g) => b[g[0]] === "Y"),
+    );
+  }
+  for (const spell of profile.spells) {
+    if (blocked(s, spell)) continue;
+    for (const target of targets(s.board, spell)) {
+      let damage = 0,
+        value = 0,
+        protection = 0,
+        clean = false;
+      for (const e of spells[spell].effects) {
+        if (e.hit) damage = power(e, foe);
+        if (e.drain)
+          protection = Math.min(
+            me.max - me.hp,
+            Math.max(0, damage - foe.shield),
+          );
+        if (e.shield) protection = e.shield - me.shield;
+        if (e.heal) protection = Math.min(me.max - me.hp, e.heal);
+        if (e.cleanse) clean = true;
+        if (e.curse) value = 45;
+        if (e.row) {
+          const wave = blast(s.board, [
+            cells.slice(target * 8, target * 8 + 8),
+          ]);
+          damage = wave.damage;
+          value = wave.removed.size * 1.6;
+        }
+        if (e.ignite) {
+          const board = s.board.slice();
+          board[target] = "E";
+          value = Math.max(...moves({ ...s, board }).map((m) => m.damage)) * 7;
+        }
+      }
+      consider(
+        { spell, target },
+        damage,
+        value + protection * 10 * profile.guard,
+        spells[spell].retain,
+        clean,
+        protection,
+      );
+    }
+  }
+  return best;
 }

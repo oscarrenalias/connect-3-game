@@ -74,7 +74,39 @@ export async function scene(canvas, manifest) {
       );
       p.scale.setScalar(0.94 * (clear.includes(i) ? 1 - u : 1));
     });
+    const cast = events.find((e) => e.type === "cast");
+    sparkMat.color.setHex(cast?.actor ? 0xde8bff : 0xffcc66);
     sparks.forEach((p, i) => {
+      if (cast) {
+        p.visible = t < 1;
+        const angle = i * 2.4 + t * 5;
+        const x =
+          cast.aim === "skull"
+            ? (cast.target % 8) + 0.5
+            : cast.aim === "row"
+              ? (i % 8) + 0.5
+              : cast.actor
+                ? 8 * (1 - u)
+                : 8 * u;
+        const y =
+          cast.aim === "skull"
+            ? 7.5 - Math.floor(cast.target / 8)
+            : cast.aim === "row"
+              ? 7.5 - cast.target
+              : 4;
+        const radius =
+          cast.aim === "none"
+            ? Math.sin(t * Math.PI) * (1 + (i % 3) * 0.38)
+            : 1 - u;
+        p.position.set(
+          x + Math.cos(angle) * radius,
+          y + Math.sin(angle) * radius,
+          2 + Math.sin(angle),
+        );
+        p.rotation.set(angle, i, t * 8);
+        p.scale.setScalar(0.16 * Math.sin(t * Math.PI));
+        return;
+      }
       p.visible = i < clear.length * 6 && t < 1;
       if (!p.visible) return;
       const j = clear[i % clear.length],

@@ -1,6 +1,6 @@
-# M2 proposal · Oath and Ash
+# M2 · Oath and Ash
 
-The owner selected distinct abilities for the current fighters and a paladin role for Mara. Keep both names and the approved portrait identities. This design is for review. Costs, effects, names and the 40 HP test preset are provisional. The running M1 build is unchanged.
+The owner selected distinct abilities for the current fighters and a paladin role for Mara. Keep both names and the approved portrait identities. The first playable balance pass uses 40 HP per fighter, or 30 in Quick. Classic mode retains M1.
 
 ## Mara · Paladin of the Dawn
 
@@ -46,3 +46,14 @@ Record cast ID, actor and target in the action log. Version ability definitions,
 ## Baseline for first playtest
 
 A diagnostic over 2,000 seeded duels (0–1999, 40 HP each, current swap-only AI, no spells spent) found that 1,047 first-side fighters and 1,007 second-side fighters reached at least one proposed cost by their own fifth action. The check included missing HP for healing and ordinary skull availability for Kindle. This does not predict caster win rates. Reassess battle length, first-mover advantage, casts per duel and unused abilities with both AIs casting before changing production HP.
+
+## First casting simulation
+
+Run `npm run simulate -- 10000` with catalog 1. Seeds 0–9999 alternate the opening side. Both bots use the same visible information as a human. All 10,000 duels settled, averaging 55.97 actions and 13.69 casts. The longest took 146 actions. Mara won 5,403 and the Warden 4,597. The opening fighter won 5,821, including 3,112 Mara openings. This suggests an opening advantage. Human play may differ.
+
+| Mara | Casts | Warden | Casts |
+| --- | ---: | --- | ---: |
+| Smite | 12,768 | Ruin | 17,341 |
+| Aegis | 31,791 | Soul Siphon | 24,313 |
+| Lay on Hands | 6,935 | Kindle the Dead | 8,895 |
+| Judgment | 18,974 | Grave Toll | 15,889 |

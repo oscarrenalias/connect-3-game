@@ -44,6 +44,14 @@ test("simulation CLI reports failures and replays a sample", () => {
       JSON.parse(readFileSync(join(dir, "reports/failure.json"))).seed,
     ).toBe(0);
     expect(run(2000)).toBe(0);
+    const report = JSON.parse(
+      readFileSync(join(dir, "reports/simulation.json")),
+    );
+    expect(Object.keys(report.casts)).toHaveLength(8);
+    expect(report.meanCasts).toBeGreaterThan(0);
+    expect(report.wins[0] + report.wins[1]).toBe(3);
+    expect(report.firstWins[0]).toBeLessThanOrEqual(2);
+    expect(report.firstWins[1]).toBeLessThanOrEqual(1);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

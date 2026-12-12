@@ -4,10 +4,14 @@ Use plain JavaScript ES modules and Vite. Bundle Three.js, assets and fonts loca
 
 ## Turn flow
 
-1. A controller maps pointer gestures or AI decisions to the same swap command. Lock input during resolution. Recheck the actor and phase in the engine.
+1. A controller maps pointer gestures or AI decisions to a shared action entry point for swaps and casts. Lock input during resolution. Recheck the actor and phase in the engine.
 2. A pure engine advances one phase at a time, returning a new state plus ordered events. A swap can lead to match, reward, removal, fall, refill, cascade, reshuffle, turn or victory events. Include coordinates, tile IDs and deltas so rendering never recalculates rewards.
 3. Three.js renders textured planes through an orthographic camera. Keep depth for shards, particles and later spell effects. HTML/CSS owns accessible counters, turn text, input alternatives and debug controls. The renderer may skip effects without changing results.
 4. The AI sees only public state. It uses the engine's legal moves and visible match evaluation. A fast headless runner consumes the same phases without animation.
+
+## Ability duels
+
+The versioned roster in src/abilities.js assigns portraits, AI preferences, health and spells. The controller sends a swap or a cast through act. Casts include an explicit null target, zero-based row or cell index. A successful cast produces a paid pending command. Step consumes that command once, resolves ordered effects and passes commanded clears into the shared blast and refill logic. Only natural groups earn bonuses and break curses. Check for lethal damage before the next wave or turn transfer. The AI compares the first visible wave and legal spell targets without drawing any tiles.
 
 ## Persistence and diagnostics
 

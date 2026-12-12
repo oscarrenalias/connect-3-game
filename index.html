@@ -24,6 +24,11 @@
         </section>
         <article></article>
       </section>
+      <section id="magic" hidden>
+        <span id="warning"></span><span id="detail" role="status"></span>
+        <button id="cast" hidden>Cast</button>
+        <button id="cancel" hidden>Cancel</button>
+      </section>
       <div id="result" hidden>
         <button id="retry">Same seed</button>
         <button id="again">New duel</button>
@@ -40,9 +45,11 @@
       <p>
         Match skulls to drain your rival’s health. Four or more in a line earns
         another turn. Flaming skulls add 5 damage and clear surrounding tiles.
+        Match coloured gems for mana. Choose an ability to inspect its cost and
+        effect. Casting takes the place of a swap.
       </p>
-      <button id="quick">Quick · 30 vs 20</button>
-      <button id="full">Standard · 100 vs 20</button>
+      <button id="quick">Quick · 30 vs 30</button>
+      <button id="full">Standard · 40 vs 40</button>
     </dialog>
     <dialog id="history">
       <form method="dialog"><button class="close">×</button></form>
@@ -81,6 +88,10 @@
           <option>Warden</option>
         </select></label
       >
+      <label id="opponent"
+        >Opponent
+        <select id="enemy"></select
+      ></label>
       <button id="apply">Apply edits</button>
       <p>
         <button id="export">Export state</button>

@@ -1,3 +1,4 @@
+import { spells, roster, equip, blocked } from "./abilities.js";
 import { timing } from "./timing.js";
 import "./style.css";
 import {
@@ -8,8 +9,8 @@ import {
   resources,
   restore,
   step,
-  submit,
-  choose,
+  act,
+  decide,
   moves,
   replay,
 } from "./engine.js";
@@ -111,6 +112,14 @@ function gallery() {
 if (params.has("gallery")) gallery();
 else await duel();
 async function duel() {
+  const classic = params.has("classic");
+  if (classic) {
+    $("#quick").textContent = "Quick · 30 vs 20";
+    $("#full").textContent = "Standard · 100 vs 20";
+  }
+  $("#enemy").innerHTML = Object.entries(roster)
+    .map(([id, f]) => '<option value="' + id + '">' + f.name + "</option>")
+    .join("");
   const frame = await scene($("canvas"), manifest);
   const panels = [...document.querySelectorAll("article")];
   const cells = Array.from({ length: 64 }, (_, i) => {
@@ -121,7 +130,7 @@ async function duel() {
   });
   for (const el of panels)
     el.innerHTML =
-      '<div class="face"></div><div class="stats"><h3></h3><div class="life"><div class="bar"><i></i></div><span></span></div><div class="resources"></div><div class="counters"></div></div>';
+      '<div class="face"></div><div class="stats"><h3></h3><div class="life"><div class="bar"><i></i></div><span></span></div><div class="resources"></div><div class="counters"></div><div class="condition"></div></div><div class="book"></div>';
   let s,
     initial,
     actions,
@@ -169,6 +178,157 @@ async function duel() {
     );
     if (stamp === epoch) clearCue();
   }
+  let focus = null,
+    casting = null;
+  function dismiss() {
+    focus = null;
+    cells.forEach((b) => b.classList.remove("aim"));
+  }
+  function inspect(side, spell) {
+    if (busy) return;
+    dismiss();
+    selected = -1;
+    focus = { side, spell };
+    view();
+  }
+  function drawMagic() {
+    $("#magic").hidden = s.version !== 3;
+    if (s.version !== 3) return;
+    const info = casting ?? focus;
+    const ready = info && !busy && !info.side && !blocked(s, info.spell);
+    const spell = info && spells[info.spell];
+    $("#cast").hidden = !ready || spell.target !== "none";
+    $("#cancel").hidden = !focus;
+    $("#warning").textContent =
+      s.fighters[0].cursed && s.phase !== "over"
+        ? "Grave Toll · Match yellow or cleanse this action to avoid 8 damage. "
+        : "";
+    $("#detail").textContent = casting
+      ? names[casting.side] +
+        " casts " +
+        spell.name +
+        (spell.target === "skull"
+          ? " · tile " + (casting.target + 1)
+          : spell.target === "row"
+            ? " · row " + (casting.target + 1)
+            : "")
+      : focus
+        ? spell.name +
+          " · " +
+          spell.description +
+          " " +
+          (blocked(s, focus.spell, focus.side) ||
+            (focus.side
+              ? "Enemy ability"
+              : spell.target === "row"
+                ? "Select a row."
+                : spell.target === "skull"
+                  ? "Select a skull."
+                  : ""))
+        : s.phase === "over"
+          ? "Duel ended"
+          : "Match gems to charge abilities · Select one to inspect";
+  }
+  function book(p, f, i) {
+    const tray = p.querySelector(".book");
+    tray.hidden = s.version !== 3;
+    p.querySelector(".condition").textContent = [
+      f.shield ? "Shield " + f.shield : "",
+      f.cursed ? "Grave Toll" : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    if (tray.hidden) {
+      tray.replaceChildren();
+      delete tray.dataset.id;
+      return;
+    }
+    const profile = roster[f.id];
+    if (tray.dataset.id !== f.id) {
+      tray.dataset.id = f.id;
+      tray.replaceChildren(
+        ...profile.spells.map((id) => {
+          const b = document.createElement("button"),
+            d = spells[id];
+          b.dataset.spell = id;
+          b.innerHTML =
+            '<span class="rune" aria-hidden="true">' +
+            d.icon +
+            "</span><span>" +
+            d.name +
+            '</span><span class="price">' +
+            Object.entries(d.cost)
+              .map(([t, n]) => icon(t) + n)
+              .join("") +
+            "</span>";
+          b.onclick = (e) => {
+            inspect(i, id);
+            if (!e.detail && !busy && !i && !blocked(s, id)) {
+              if (d.target === "none") $("#cast").focus();
+              else cells[0].focus();
+            }
+          };
+          return b;
+        }),
+      );
+    }
+    for (const b of tray.children) {
+      const id = b.dataset.spell,
+        d = spells[id],
+        reason = blocked(s, id, i);
+      b.title = [
+        d.name,
+        Object.entries(d.cost)
+          .map(([t, n]) => n + " " + labels[t])
+          .join(" + "),
+        d.description,
+        reason,
+      ]
+        .filter(Boolean)
+        .join(" · ");
+      b.setAttribute("aria-label", b.title);
+      b.classList.toggle("charged", !reason || reason === "Waiting for turn");
+      b.classList.toggle(
+        "casting",
+        casting?.side === i && casting.spell === id,
+      );
+      b.setAttribute("aria-pressed", focus?.side === i && focus.spell === id);
+    }
+  }
+  $("#cancel").onclick = () => {
+    dismiss();
+    view();
+  };
+  $("#cast").onclick = () => {
+    if (focus && !focus.side) play({ spell: focus.spell, target: null });
+  };
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("dialog[open]")) {
+      dismiss();
+      view();
+    }
+  });
+  function aiming() {
+    return (
+      focus &&
+      !focus.side &&
+      !blocked(s, focus.spell) &&
+      spells[focus.spell].target !== "none"
+    );
+  }
+  cells.forEach((b, i) => {
+    b.onpointerenter = b.onfocus = () => {
+      if (aiming())
+        cells.forEach((x, j) =>
+          x.classList.toggle(
+            "aim",
+            spells[focus.spell].target === "row"
+              ? i >> 3 === j >> 3
+              : i === j && s.board[i] === "S",
+          ),
+        );
+    };
+  });
   function view(hit = -1) {
     frame(s.board);
     cells.forEach((b, i) => {
@@ -187,8 +347,14 @@ async function duel() {
               : "idle";
       p.classList.toggle("active", s.phase !== "over" && s.actor === i);
       p.querySelector(".face").style.backgroundImage =
-        'url("./art/' + manifest.portraits[i][state] + '")';
+        'url("./art/' +
+        manifest.portraits[s.version === 3 ? roster[f.id].portrait : i][state] +
+        '")';
       p.dataset.state = state;
+      names[i] =
+        s.version === 3 ? roster[f.id].name : ["Mara", "The Warden"][i];
+      book(p, f, i);
+      p.querySelector("h3").title = s.version === 3 ? roster[f.id].role : "";
       p.querySelector("h3").textContent = names[i];
       p.querySelector(".bar i").style.width = (f.hp / f.max) * 100 + "%";
       p.querySelector(".life span").textContent = f.hp + " / " + f.max;
@@ -199,9 +365,12 @@ async function duel() {
       p.querySelector(".resources").innerHTML = stats("RBGY");
       p.querySelector(".counters").innerHTML = stats("PC");
     });
+    drawMagic();
     const status = $("#status"),
       over = s.phase === "over";
-    const active = s.actor ? "Warden’s turn" : "Your turn";
+    const active = s.actor
+      ? names[1].replace(/^The /, "") + "’s turn"
+      : "Your turn";
     const chain =
       s.phase === "resolve" && s.depth > 0 ? " · Chain " + (s.depth + 1) : "";
     const label = over
@@ -228,12 +397,13 @@ async function duel() {
     else if (s.phase === "ready" && s.actor)
       timer = setTimeout(() => {
         if (stamp !== epoch) return;
-        const m = choose(s);
-        play(m.a, m.c);
+        play(decide(s));
       }, delay());
   }
   function reset(state, newOpening = true) {
     epoch++;
+    dismiss();
+    casting = null;
     clearCue();
     bonusTurn = false;
     document.querySelectorAll(".damage").forEach((el) => el.remove());
@@ -299,14 +469,51 @@ async function duel() {
           (r.events.some((e) => e.extra) ? " · Extra turn" : "");
         $("#entries").prepend(li);
       }
+      const lost = before.fighters.map((f, i) => f.hp - r.state.fighters[i].hp);
+      if (
+        before.pending ||
+        r.events.some((e) => e.type === "toll") ||
+        before.fighters.some(
+          (f, i) =>
+            f.shield !== r.state.fighters[i].shield ||
+            f.cursed !== r.state.fighters[i].cursed,
+        )
+      ) {
+        const line = document.createElement("li");
+        line.textContent = [
+          before.pending
+            ? names[before.actor] + " · " + spells[before.pending.spell].name
+            : "",
+          r.events.some((e) => e.type === "toll") ? "Grave Toll" : "",
+          ...lost.map((n, i) => {
+            const f = r.state.fighters[i],
+              old = before.fighters[i];
+            return [
+              n ? names[i] + " " + (n < 0 ? "+" : "") + -n + " HP" : "",
+              old.shield !== f.shield ? names[i] + " shield " + f.shield : "",
+              old.cursed !== f.cursed
+                ? names[i] + (f.cursed ? " cursed" : " curse ended")
+                : "",
+            ]
+              .filter(Boolean)
+              .join(", ");
+          }),
+          bonusTurn ? "Extra turn" : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        $("#entries").prepend(line);
+      }
+      casting = null;
       s = r.state;
       events.push(...r.events);
-      view(gain?.S && +speed.value ? 1 - before.actor : -1);
-      if (gain?.S && +speed.value) {
+      const victim = lost.findIndex((n) => n > 0);
+      view(+speed.value ? victim : -1);
+      if (victim >= 0 && +speed.value) {
         const el = document.createElement("strong");
         el.className = "damage";
-        el.textContent = "−" + gain.S;
-        panels[1 - before.actor].append(el);
+        el.textContent = "−" + lost[victim];
+        panels[victim].append(el);
         el.animate(
           [{ opacity: 1 }, { transform: "translateY(-42px)", opacity: 0 }],
           timing.damage,
@@ -331,10 +538,13 @@ async function duel() {
     if ($("#panel").open) refresh();
     schedule();
   }
-  async function play(a, c, single = false) {
+  async function play(action, single = false) {
     if (busy || s.phase !== "ready") return;
-    const r = submit(s, a, c),
+    const { a, c, spell, target } = action;
+    const r = act(s, action),
       stamp = epoch;
+    if (spell && !r) return;
+    dismiss();
     selected = -1;
     busy = true;
     view();
@@ -354,7 +564,26 @@ async function duel() {
       }
       return;
     }
-    if (s.actor && +speed.value && !single) {
+    if (spell) {
+      casting = { side: s.actor, spell, target };
+      view();
+      const aim = spells[spell].target;
+      cells.forEach((b, i) =>
+        b.classList.toggle(
+          "ai-target",
+          aim === "row" ? i >> 3 === target : aim === "skull" && i === target,
+        ),
+      );
+      if (s.actor && !single)
+        await new Promise((done) =>
+          setTimeout(
+            done,
+            +speed.value ? timing.preview / +speed.value : timing.instantAI,
+          ),
+        );
+      if (stamp !== epoch) return;
+      clearCue();
+    } else if (s.actor && +speed.value && !single) {
       await previewMove(a, c, r.state, stamp);
       if (stamp !== epoch) return;
     }
@@ -366,8 +595,8 @@ async function duel() {
       eventCount: events.length,
       lines: $("#entries").childElementCount,
     });
-    recordStart = { a, c, actor: s.actor };
-    await animate(s.board, r.events, timing.swap, stamp);
+    recordStart = { ...action, actor: s.actor };
+    await animate(s.board, r.events, spell ? timing.cast : timing.swap, stamp);
     if (stamp !== epoch) return;
     s = r.state;
     events.push(...r.events);
@@ -380,10 +609,18 @@ async function duel() {
   }
   function select(i) {
     if (busy || s.actor || s.phase !== "ready") return;
+    if (aiming()) {
+      play({
+        spell: focus.spell,
+        target: spells[focus.spell].target === "row" ? i >> 3 : i,
+      });
+      return;
+    }
+    dismiss();
     if (selected < 0 || selected === i) {
       selected = selected === i ? -1 : i;
       view();
-    } else play(selected, i);
+    } else play({ a: selected, c: i });
   }
   const idx = (event) =>
     Number(
@@ -399,21 +636,37 @@ async function duel() {
       a = drag;
     drag = -1;
     if (i < 0 || a < 0 || busy || s.actor) return;
-    if (i === a) select(i);
-    else play(a, i);
+    if (i === a || aiming()) select(i);
+    else play({ a, c: i });
   };
   cells.forEach((b, i) => {
+    b.onkeydown = (e) => {
+      const offset = {
+        ArrowUp: -8,
+        ArrowDown: 8,
+        ArrowLeft: -1,
+        ArrowRight: 1,
+      }[e.key];
+      if (offset) {
+        e.preventDefault();
+        cells[i + offset]?.focus();
+      }
+    };
     b.onclick = (e) => {
       if (!e.detail) select(i);
     };
   });
   function fresh(hp) {
-    reset(start(randomSeed(), hp, undefined, ENEMY_HP));
+    reset(
+      classic
+        ? start(randomSeed(), hp, undefined, ENEMY_HP)
+        : equip(start(randomSeed(), hp)),
+    );
     $("#settings").close();
   }
   $("#restart").onclick = $("#again").onclick = () =>
     $("#settings").showModal();
-  $("#full").onclick = () => fresh(100);
+  $("#full").onclick = () => fresh(classic ? 100 : roster.mara.hp);
   $("#quick").onclick = () => fresh(30);
   $("#retry").onclick = () => reset(opening);
   $("#journal").onclick = () => $("#history").showModal();
@@ -453,7 +706,12 @@ async function duel() {
           "<div>" +
           names[i] +
           "<br>" +
-          ["hp", "max", ...resources]
+          [
+            "hp",
+            "max",
+            ...resources,
+            ...(s.version === 3 ? ["shield", "cursed"] : []),
+          ]
             .map(
               (k) =>
                 "<label>" +
@@ -462,13 +720,16 @@ async function duel() {
                 i +
                 k +
                 '" type="number" value="' +
-                f[k] +
+                Number(f[k]) +
                 '"></label>',
             )
             .join("") +
           "</div>",
       )
       .join("");
+    $("#opponent").hidden = s.version !== 3;
+    $("#enemy").value = s.fighters[1].id ?? "warden";
+    $("#actor").options[1].text = names[1];
     $("#actor").selectedIndex = s.actor;
   }
   for (const t of tiles) {
@@ -490,7 +751,10 @@ async function duel() {
   $("#apply").onclick = () =>
     attempt(() => {
       const next = structuredClone(s);
-      next.version = 2;
+      if (next.version === 3) {
+        next.pending = null;
+        next.fighters[1].id = $("#enemy").value;
+      } else next.version = 2;
       next.board = draft;
       next.actor = $("#actor").selectedIndex;
       next.phase = "resolve";
@@ -498,7 +762,11 @@ async function duel() {
       next.extra = false;
       next.winner = null;
       next.fighters.forEach((f, i) => {
-        for (const k of Object.keys(f)) f[k] = Number($("#f" + i + k).value);
+        for (const k of Object.keys(f)) {
+          if (k === "id") continue;
+          const n = Number($("#f" + i + k).value);
+          f[k] = k === "cursed" && [0, 1].includes(n) ? Boolean(n) : n;
+        }
       });
       reset(restore(next));
       refresh();
@@ -538,6 +806,8 @@ async function duel() {
     let h = history.pop();
     while (h.s.actor && history.length) h = history.pop();
     epoch++;
+    dismiss();
+    casting = null;
     clearCue();
     bonusTurn = false;
     busy = false;
@@ -556,20 +826,26 @@ async function duel() {
     if (busy) return;
     if (s.phase === "resolve") resolve(true);
     else if (s.phase === "ready") {
-      const m = choose(s);
-      play(m.a, m.c, true);
+      play(decide(s), true);
     }
   };
   try {
-    reset(
-      scenario(
-        params.get("scenario"),
-        Number(params.get("seed") ?? randomSeed()),
-        params.has("hp") ? Number(params.get("hp")) : undefined,
-      ),
+    const game = scenario(
+      params.get("scenario"),
+      Number(params.get("seed") ?? randomSeed()),
+      params.has("hp")
+        ? Number(params.get("hp"))
+        : classic
+          ? undefined
+          : roster.mara.hp,
     );
+    if (!classic && !params.has("hp")) {
+      game.fighters[1].max = roster.warden.hp;
+      if (game.fighters[1].hp !== 1) game.fighters[1].hp = roster.warden.hp;
+    }
+    reset(classic ? game : equip(game));
   } catch {
-    reset(start(1));
+    reset(classic ? start(1) : equip(start(1, roster.mara.hp)));
     $("#hint").textContent = "Invalid setup · loaded seed 1";
   }
   if (params.has("debug")) $("#debug").click();
