@@ -1,0 +1,58 @@
+name: Duel checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      stress:
+        description: Run 10000 seeded battles
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ci
+      - name: Exercise downloaded layout at a nested path
+        run: node tools/preview-check.js
+      - uses: actions/upload-artifact@v4
+        with:
+          name: playable-preview
+          path: dist/
+          if-no-files-found: error
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-evidence
+          path: |
+            reports/
+            playwright-report/
+            test-results/
+      - if: always()
+        run: echo "Duel suite · ${{ job.status }} · see test-evidence for traces and reports" >> "$GITHUB_STEP_SUMMARY"
+  stress:
+    if: inputs.stress
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run simulate -- 10000
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simulation
+          path: reports/
