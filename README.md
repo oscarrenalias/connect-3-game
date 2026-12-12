@@ -4,7 +4,7 @@ A single-player, browser-only match-3 duel. Mara faces the Warden on one shared 
 
 ## Play
 
-Use a current WebGL 2 browser. In GitHub Actions open a successful **Duel checks** run, download **playable-preview**, extract it and serve that folder as static files. For example, run `python3 -m http.server 8080 --bind 127.0.0.1` inside the extracted folder and open http://127.0.0.1:8080. Direct file URLs cannot load the manifest. No application server or Node runtime is needed to play.
+Use a current WebGL 2 browser. [Play online](https://oscarrenalias.github.io/connect-3-game/) or download a build. In GitHub Actions open a successful **Duel checks** run, download **playable-preview**, extract it and serve that folder as static files. For example, run `python3 -m http.server 8080 --bind 127.0.0.1` inside the extracted folder and open http://127.0.0.1:8080. Direct file URLs cannot load the manifest. No application server or Node runtime is needed to play.
 
 - Tap two neighbouring pieces, drag one square, or use Tab and Enter. Match three or more horizontally or vertically. Each ivory skull deals one damage. The flaming Ember Skull matches ivory skulls, adds five damage and clears its 3×3 neighbourhood. Four or more in line grants a single extra turn. Spend mana on [eight distinct abilities](docs/design/m2-abilities.md). Gold and XP accumulate for later use.
 - Choose **New duel → Quick** for 30 HP each or **Standard** for 40 each. Append `?classic` for the spell-free M1 rules and 20 HP Warden. The highlighted portrait and banner identify the mover. An extra-turn message stays up until the next accepted move. The Warden previews the moving tile with an arrow and outlines its destination. At the end, repeat the seed or start fresh. Open Battle log for rewards.
@@ -36,3 +36,17 @@ Open **Tools** to pause, step one wave, inspect legal moves and scores, undo the
 To test Smite open `?seed=2&debug`, set Mara’s Y to 6 and apply. The editor accepts shield from 0 to 5 and cursed as 0 or 1. Select Sentinel to test an opponent with two reused spells. Version 3 saves include paid casts, statuses and catalog revision. Older saves and logs keep their original swap-only rules.
 
 The AI compares visible attacks, bonus turns, protection, curse risk and skull setups without sampling the refill stream. The simulation alternates starting sides and reports casts, wins and opening advantage. The interactive duel starts with Mara.
+
+## GitHub Pages
+
+[Play The Warden’s Hall](https://oscarrenalias.github.io/connect-3-game/) on the public project site. Under **Settings → Pages → Build and deployment**, select **GitHub Actions** as the source. Keep private data out of the static build. Only the files from the tested preview are published, including the commit ID in `revision.txt`.
+
+Every push to main, including merged PRs, runs Duel checks. After both verification and stress succeed, the deployment job checks that the commit is still the tip of main and publishes the downloaded preview through the github-pages environment. PRs and manual checks never deploy. Only the deployment job receives Pages and identity token write permissions.
+
+The read-only smoke job checks the published revision and plays seed 1 in Chromium. To repeat it from a checkout of the deployed commit with dependencies and Chromium installed, run the following.
+
+```sh
+node tools/preview-check.js https://oscarrenalias.github.io/connect-3-game/ "$(git rev-parse HEAD)"
+```
+
+A failed live check flags the run after publication. Inspect the smoke logs and the downloadable playable-preview artifact. For a transient failure, rerun the failed job. To roll back a bad release, revert the offending change in a PR and merge the tested revert into main. Confirm the new revision and smoke result in Actions.
