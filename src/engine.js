@@ -1,0 +1,312 @@
+export const tiles = "RBGYSPC",
+  resources = "RBGYPC";
+const cells = Array.from({ length: 64 }, (_, i) => i);
+const pairs = cells.flatMap((i) => [
+  ...(i % 8 < 7 ? [[i, i + 1]] : []),
+  ...(i < 56 ? [[i, i + 8]] : []),
+]);
+export function draw(s) {
+  s.rng = (Math.imul(s.rng, 1664525) + 1013904223) >>> 0;
+  return s.rng / 4294967296;
+}
+const pick = (s) => tiles[Math.floor(draw(s) * 7)];
+function requireValid(v) {
+  if (!v) throw Error("Invalid duel data");
+}
+const integer = (n, max = 1e9) => Number.isInteger(n) && n >= 0 && n <= max;
+function checkBoard(b) {
+  requireValid(
+    Array.isArray(b) &&
+      b.length === 64 &&
+      b.every(
+        (t) => typeof t === "string" && t.length === 1 && tiles.includes(t),
+      ),
+  );
+}
+export function runs(b) {
+  const found = [];
+  for (const step of [1, 8])
+    for (let line = 0; line < 8; line++) {
+      const start = step === 1 ? line * 8 : line;
+      for (let x = 0, end; x < 8; x = end) {
+        const index = start + x * step;
+        end = x + 1;
+        while (end < 8 && b[start + end * step] === b[index]) end++;
+        if (end - x >= 3)
+          found.push(
+            Array.from({ length: end - x }, (_, k) => index + k * step),
+          );
+      }
+    }
+  return found;
+}
+function swap(b, a, c) {
+  const t = b[a];
+  b[a] = b[c];
+  b[c] = t;
+}
+function lengthAt(b, i, d) {
+  let left = i,
+    right = i;
+  const lo = d === 1 ? i - (i % 8) : i % 8,
+    hi = lo + 7 * d;
+  while (left > lo && b[left - d] === b[i]) left -= d;
+  while (right < hi && b[right + d] === b[i]) right += d;
+  return (right - left) / d + 1;
+}
+// Assess only the two changed cells on a settled board. No refill draws.
+export function moves(s) {
+  const b = s.board.slice(),
+    out = [];
+  for (const [a, c] of pairs) {
+    if (b[a] === b[c]) continue;
+    swap(b, a, c);
+    const ah = lengthAt(b, a, 1),
+      av = lengthAt(b, a, 8),
+      ch = lengthAt(b, c, 1),
+      cv = lengthAt(b, c, 8);
+    const longest = Math.max(ah, av, ch, cv);
+    if (longest >= 3) {
+      const total = (h, v) =>
+        (h > 2 ? h : 0) + (v > 2 ? v : 0) - (h > 2 && v > 2 ? 1 : 0);
+      const n = total(ah, av),
+        m = total(ch, cv);
+      const damage = (b[a] === "S" ? n : 0) + (b[c] === "S" ? m : 0);
+      const score =
+        (damage >= s.fighters[1 - s.actor].hp ? 10000 : 0) +
+        (longest >= 4 ? 100 : 0) +
+        damage * 10 +
+        n +
+        m -
+        damage;
+      out.push({ a, c, score, damage });
+    }
+    swap(b, a, c);
+  }
+  return out;
+}
+export function choose(s) {
+  return moves(s).reduce(
+    (best, m) => (!best || m.score > best.score ? m : best),
+    null,
+  );
+}
+function playable(s) {
+  return !runs(s.board).length && moves(s).length > 0;
+}
+function generate(s) {
+  for (let k = 0; k < 100; k++) {
+    const b = (s.board = []);
+    for (const i of cells) {
+      let t;
+      do {
+        t = pick(s);
+      } while (
+        (i % 8 >= 2 && b[i - 1] === t && b[i - 2] === t) ||
+        (i >= 16 && b[i - 8] === t && b[i - 16] === t)
+      );
+      b.push(t);
+    }
+    if (playable(s)) return;
+  }
+  throw Error("Board generation limit");
+}
+export function shuffle(s, limit = 32) {
+  if (playable(s)) return;
+  for (let k = 0; k < limit; k++) {
+    for (let i = 63; i > 0; i--)
+      swap(s.board, i, Math.floor(draw(s) * (i + 1)));
+    if (playable(s)) return;
+  }
+  generate(s);
+}
+export function start(seed = 1, hp = 100, rows) {
+  requireValid(integer(seed, 4294967295) && integer(hp, 100000) && hp > 0);
+  const s = {
+    version: 1,
+    seed,
+    rng: seed,
+    algorithm: "lcg32",
+    rules: { bonus: 0.5 },
+    fighters: [0, 1].map(() => ({
+      hp,
+      max: hp,
+      ...Object.fromEntries([...resources].map((t) => [t, 0])),
+    })),
+    actor: 0,
+    turn: 1,
+    phase: "ready",
+    depth: 0,
+    extra: false,
+    winner: null,
+  };
+  if (rows !== undefined) {
+    requireValid(
+      Array.isArray(rows) &&
+        rows.length === 8 &&
+        rows.every((r) => typeof r === "string" && r.length === 8),
+    );
+    s.board = rows.join("").split("");
+    checkBoard(s.board);
+    if (!playable(s)) s.phase = "resolve";
+  } else generate(s);
+  return s;
+}
+export function restore(raw) {
+  const s = typeof raw === "string" ? JSON.parse(raw) : structuredClone(raw);
+  requireValid(
+    s?.version === 1 &&
+      s.algorithm === "lcg32" &&
+      integer(s.seed, 4294967295) &&
+      integer(s.rng, 4294967295) &&
+      s.rules?.bonus === 0.5,
+  );
+  checkBoard(s.board);
+  requireValid(
+    integer(s.actor, 1) &&
+      integer(s.turn) &&
+      s.turn > 0 &&
+      integer(s.depth, 128) &&
+      typeof s.extra === "boolean" &&
+      ["ready", "resolve", "over"].includes(s.phase),
+  );
+  requireValid(Array.isArray(s.fighters) && s.fighters.length === 2);
+  for (const f of s.fighters)
+    requireValid(
+      integer(f.max, 100000) &&
+        f.max > 0 &&
+        integer(f.hp, f.max) &&
+        [...resources].every((t) => integer(f[t])),
+    );
+  if (s.phase === "over")
+    requireValid(
+      s.winner === s.actor &&
+        s.fighters[s.actor].hp > 0 &&
+        s.fighters[1 - s.actor].hp === 0,
+    );
+  else requireValid(s.winner === null && s.fighters.every((f) => f.hp > 0));
+  if (s.phase === "ready") requireValid(playable(s) && !s.extra);
+  return s;
+}
+export function submit(s, a, c, actor = s.actor) {
+  if (
+    s.phase !== "ready" ||
+    actor !== s.actor ||
+    !integer(a, 63) ||
+    !integer(c, 63) ||
+    !moves(s).some((m) => m.a === Math.min(a, c) && m.c === Math.max(a, c))
+  )
+    return null;
+  const board = s.board.slice();
+  swap(board, a, c);
+  return {
+    state: { ...s, board, phase: "resolve", depth: 0 },
+    events: [{ type: "swap", a, c }],
+  };
+}
+function refill(s, removed, events) {
+  const b = s.board;
+  for (let x = 0; x < 8; x++) {
+    let to = x + 56;
+    for (let i = to; i >= 0; i -= 8)
+      if (!removed.has(i)) {
+        if (i !== to) {
+          b[to] = b[i];
+          events.push({ type: "fall", from: i, to, tile: b[to] });
+        }
+        to -= 8;
+      }
+    for (let from = x - 8; to >= 0; to -= 8, from -= 8) {
+      b[to] = pick(s);
+      events.push({ type: "spawn", from, to, tile: b[to] });
+    }
+  }
+}
+export function step(prev) {
+  requireValid(prev.phase === "resolve");
+  const s = {
+      ...prev,
+      board: prev.board.slice(),
+      fighters: prev.fighters.map((f) => ({ ...f })),
+    },
+    events = [];
+  const groups = runs(s.board);
+  if (groups.length) {
+    if (++s.depth > 128) throw Error("Cascade limit");
+    const removed = new Set(groups.flat()),
+      bonus = new Set(groups.filter((g) => g.length >= 5).flat());
+    s.extra ||= groups.some((g) => g.length >= 4);
+    const gain = {},
+      actor = s.fighters[s.actor],
+      target = s.fighters[1 - s.actor];
+    for (const t of tiles) {
+      const count = [...removed].filter((i) => s.board[i] === t).length;
+      if (!count) continue;
+      if (t === "S") {
+        gain.S = count;
+        target.hp = Math.max(0, target.hp - count);
+      } else {
+        gain[t] =
+          count +
+          Math.floor(
+            [...bonus].filter((i) => s.board[i] === t).length * s.rules.bonus,
+          );
+        actor[t] += gain[t];
+      }
+    }
+    events.push(
+      { type: "match", groups, depth: s.depth },
+      { type: "reward", gain },
+      {
+        type: "clear",
+        cells: [...removed],
+        tiles: [...removed].map((i) => s.board[i]),
+      },
+    );
+    if (!target.hp) {
+      // Preserve the final faces for the frozen result board. No random draws after lethal damage.
+      s.phase = "over";
+      s.winner = s.actor;
+      s.extra = false;
+      events.push({ type: "victory", winner: s.actor });
+      return { state: s, events };
+    }
+    refill(s, removed, events);
+    if (runs(s.board).length) return { state: s, events };
+  }
+  if (!moves(s).length) {
+    shuffle(s);
+    events.push({ type: "shuffle", board: s.board.slice() });
+  }
+  if (!s.extra && s.depth) {
+    s.actor = 1 - s.actor;
+  }
+  if (s.depth) s.turn++;
+  events.push({ type: "turn", actor: s.actor, extra: s.extra });
+  s.extra = false;
+  s.phase = "ready";
+  return { state: s, events };
+}
+export function settle(s) {
+  const events = [];
+  while (s.phase === "resolve") {
+    const r = step(s);
+    s = r.state;
+    events.push(...r.events);
+  }
+  return { state: s, events };
+}
+export function replay(log) {
+  let s = restore(log.initial);
+  requireValid(Array.isArray(log.actions));
+  for (const [i, action] of log.actions.entries()) {
+    const { a, c, actor, after } = action;
+    if (!integer(actor, 1)) throw Error("Invalid actor at action " + i);
+    const r = submit(s, a, c, actor);
+    if (!r) throw Error("Invalid action " + i);
+    s = settle(r.state).state;
+    if (after !== JSON.stringify(s))
+      throw Error("Replay mismatch at action " + i);
+  }
+  return s;
+}

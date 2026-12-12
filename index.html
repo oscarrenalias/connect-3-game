@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The Warden’s Hall · Duel</title>
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <main id="app">
+      <header>
+        <button id="restart">↻ <span>New duel</span></button>
+        <h1>The Warden’s Hall</h1>
+        <button id="journal">Battle log</button>
+      </header>
+      <section id="arena">
+        <article></article>
+        <section id="play">
+          <div id="status" role="status"></div>
+          <div id="board">
+            <canvas></canvas>
+            <div id="cells"></div>
+          </div>
+        </section>
+        <article></article>
+      </section>
+      <div id="result" hidden>
+        <button id="retry">Same seed</button>
+        <button id="again">New duel</button>
+      </div>
+      <footer>
+        <span id="turn"></span
+        ><span id="hint">Swap adjacent tiles · Match skulls to strike</span
+        ><button id="debug">Tools</button>
+      </footer>
+    </main>
+    <dialog id="settings">
+      <form method="dialog"><button class="close">×</button></form>
+      <h2>New duel</h2>
+      <p>
+        Match skulls to drain your rival’s health. Four or more in a line earns
+        another turn.
+      </p>
+      <button id="quick">Quick · 30 HP</button>
+      <button id="full">Standard · 100 HP</button>
+    </dialog>
+    <dialog id="history">
+      <form method="dialog"><button class="close">×</button></form>
+      <h2>Battle log</h2>
+      <ol id="entries"></ol>
+    </dialog>
+    <dialog id="panel">
+      <form method="dialog"><button class="close">×</button></form>
+      <h2>Duel tools</h2>
+      <p id="info"></p>
+      <label><input id="pause" type="checkbox" /> Pause AI &amp; chains</label>
+      <label
+        >Motion
+        <select id="speed">
+          <option value="1">Normal</option>
+          <option value="2">Fast</option>
+          <option value="0">Off</option>
+        </select></label
+      >
+      <p>
+        <button id="undo">Undo turn</button> <button id="step">Step</button>
+        <button id="replay">Check replay</button> <a href="?gallery">Gallery</a>
+      </p>
+      <details>
+        <summary>Legal moves &amp; events</summary>
+        <pre id="inspect"></pre>
+      </details>
+      <p>Choose a tile, then paint the board.</p>
+      <div id="palette"></div>
+      <div id="edit"></div>
+      <div id="stats"></div>
+      <label
+        >Actor
+        <select id="actor">
+          <option>Mara</option>
+          <option>Warden</option>
+        </select></label
+      >
+      <button id="apply">Apply edits</button>
+      <p>
+        <button id="export">Export state</button>
+        <button id="record">Export replay</button>
+        <button id="load">Import JSON</button>
+      </p>
+      <textarea id="json" aria-label="State or replay JSON"></textarea>
+      <p id="notice" role="alert"></p>
+    </dialog>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
