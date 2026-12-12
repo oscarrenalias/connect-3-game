@@ -67,6 +67,32 @@ function gallery() {
       )
       .join("") +
     "</div>";
+
+  const demo = document.createElement("section");
+  demo.id = "study";
+  demo.innerHTML =
+    '<h2>Portrait framing</h2><select aria-label="Expression" id="expression">' +
+    Object.keys(manifest.portraits[0])
+      .map((k) => "<option>" + k + "</option>")
+      .join("") +
+    '</select><div id="examples">' +
+    names
+      .map(
+        (n) =>
+          '<article><div class="face"></div><div class="stats"><h3>' +
+          n +
+          '</h3><div class="life"><div class="bar"><i style="width:70%"></i></div><span>70 / 100</span></div></div></article>',
+      )
+      .join("") +
+    "</div>";
+  $("#samples").append(demo);
+  const pose = () =>
+    document.querySelectorAll("#examples .face").forEach((el, i) => {
+      el.style.backgroundImage =
+        'url("./art/' + manifest.portraits[i][$("#expression").value] + '")';
+    });
+  $("#expression").onchange = pose;
+  pose();
   $("#gray").onclick = () =>
     ($("#samples").style.filter = $("#samples").style.filter
       ? ""
@@ -180,6 +206,7 @@ async function duel() {
   }
   function reset(state, newOpening = true) {
     epoch++;
+    document.querySelectorAll(".damage").forEach((el) => el.remove());
     clearTimeout(timer);
     busy = false;
     selected = drag = -1;

@@ -132,3 +132,43 @@ test("lethal hits, no refill, no hidden information and replay divergence", () =
     expect(() => replay(log)).toThrow(/0/);
   }
 });
+test("reference gravity coordinates, ordered draws and complete resulting board", () => {
+  const s = scenario("deadlock", 0, 30);
+  for (const i of [0, 1, 2, 3, 4, 10, 18]) s.board[i] = "P";
+  const r = step(s);
+  expect(r.state.board.join("")).toEqual(
+    "BBGSGBGYBGSRBGYRGYPBGYRBYRBGYRBGRBGYRBGYBGYRBGYRGYRBGYRBYRBGYRBG",
+  );
+  expect(r.state.rng).toBe(1476291629);
+  expect(
+    r.events
+      .filter((e) => e.type === "spawn")
+      .map((e) => [e.from, e.to, e.tile]),
+  ).toEqual([
+    [-8, 0, "B"],
+    [-7, 1, "B"],
+    [-6, 18, "P"],
+    [-14, 10, "S"],
+    [-22, 2, "G"],
+    [-5, 3, "S"],
+    [-4, 4, "G"],
+  ]);
+});
+test("lethal cascade suppresses bonus and draws, lethal skulls outrank a nonlethal extra turn", () => {
+  const s = start(38, 4);
+  const first = step(submit(s, 2, 10).state).state;
+  expect(first.extra).toBe(true);
+  const last = step(first);
+  expect(last.state.winner).toBe(0);
+  expect(last.state.rng).toBe(first.rng);
+  expect(last.state.extra).toBe(false);
+  expect(last.events.map((e) => e.type)).toEqual([
+    "match",
+    "reward",
+    "clear",
+    "victory",
+  ]);
+  expect(choose(start(4, 100)).damage).toBe(0);
+  expect(choose(start(4, 3)).damage).toBe(3);
+  expect(() => start(1, 30, Array(8).fill("ZZZZZZZZ"))).toThrow();
+});

@@ -69,3 +69,27 @@ test("gallery reports a missing portrait", async ({ page }) => {
   await page.goto("/?gallery");
   await expect(page.locator("h1")).toHaveText("Missing art asset");
 });
+test("portrait framing remains fixed across all eight expressions", async ({
+  page,
+}, info) => {
+  await page.goto("/?gallery");
+  for (const w of [1280, 390]) {
+    await page.setViewportSize({ width: w, height: 820 });
+    const faces = page.locator("#examples .face");
+    const rect = await faces.first().boundingBox();
+    for (const state of ["idle", "hit", "wounded", "defeated"]) {
+      await page.selectOption("#expression", state);
+      for (let i = 0; i < 2; i++) {
+        await expect(faces.nth(i)).toHaveCSS(
+          "background-image",
+          new RegExp(state + ".webp"),
+        );
+        expect((await faces.nth(i).boundingBox()).height).toBe(rect.height);
+      }
+    }
+    await info.attach("hud-" + w, {
+      body: await page.locator("#examples").screenshot(),
+      contentType: "image/png",
+    });
+  }
+});

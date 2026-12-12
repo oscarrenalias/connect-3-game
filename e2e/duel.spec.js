@@ -227,3 +227,84 @@ test("complete a multi-turn touch duel and play back every action", async ({
   await p.click("#retry");
   await check(p, start(1, 6));
 });
+test("AI executes an extra turn and yields control exactly once", async ({
+  page: p,
+}) => {
+  await p.goto("/?seed=9&speed=0");
+  let s = start(9);
+  await match(p, choose(s));
+  do {
+    const m = choose(s);
+    s = settle(submit(s, m.a, m.c).state).state;
+  } while (s.actor);
+  expect(s.turn).toBeGreaterThan(3);
+  await check(p, s);
+  await p.click("#debug");
+  await p.locator("summary").click();
+  await expect(p.locator("#inspect")).toContainText("score");
+  await p.click("#undo");
+  await check(p, start(9));
+});
+test("damage feedback, wound threshold and motion parity across a cascade", async ({
+  page: p,
+}) => {
+  for (const seed of [0, 4]) {
+    await p.goto("/?seed=" + seed + "&hp=5&delay=60000");
+    const s = start(seed, 5),
+      m = choose(s);
+    await p.evaluate(() => {
+      window.effects = [];
+      new MutationObserver((list) => {
+        for (const r of list) {
+          if (r.type === "attributes")
+            window.effects.push(r.target.dataset.state);
+          if ([...r.addedNodes].some((el) => el.className === "damage"))
+            window.effects.push("damage");
+        }
+      }).observe(document.querySelector("#arena"), {
+        attributeFilter: ["data-state"],
+        attributes: true,
+        childList: true,
+        subtree: true,
+      });
+    });
+    await match(p, m);
+    const end = settle(submit(s, m.a, m.c).state).state;
+    await check(p, end);
+    await expect(p.locator(".damage")).toHaveCount(0);
+    const effects = await p.evaluate(() => window.effects);
+    if (seed === 0)
+      expect(effects).toEqual(
+        expect.arrayContaining(["hit", "wounded", "damage"]),
+      );
+    else expect(effects).not.toContain("damage");
+    await p.goto("/?seed=" + seed + "&hp=5&speed=0&delay=60000");
+    await match(p, m);
+    await check(p, end);
+    await expect(p.locator(".damage")).toHaveCount(0);
+  }
+});
+test("reset interrupts falling pieces without restoring the previous board", async ({
+  page: p,
+}) => {
+  await open(p);
+  await p.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      if (document.querySelector(".damage")) {
+        observer.disconnect();
+        document.querySelector("#restart").click();
+        document.querySelector("#quick").click();
+      }
+    });
+    observer.observe(document.querySelector("#arena"), {
+      childList: true,
+      subtree: true,
+    });
+  });
+  await match(p, choose(start()));
+  await expect(p.locator(".life span")).toHaveText(["30 / 30", "30 / 30"]);
+  const result = await board(p);
+  await expect(p.locator(".damage")).toHaveCount(0);
+  await expect(p.locator("#board")).toHaveAttribute("data-phase", "ready");
+  expect(await board(p)).toBe(result);
+});
