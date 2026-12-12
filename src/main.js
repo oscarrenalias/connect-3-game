@@ -1,0 +1,532 @@
+import "./style.css";
+import {
+  tiles,
+  resources,
+  restore,
+  step,
+  submit,
+  choose,
+  moves,
+  replay,
+} from "./engine.js";
+import { scenario } from "./fixtures.js";
+import { scene } from "./scene.js";
+const $ = (q) => document.querySelector(q),
+  params = new URLSearchParams(location.search);
+const manifest = await fetch("./art/manifest.json").then((r) => r.json());
+const names = ["Mara", "The Warden"],
+  labels = {
+    R: "Fire",
+    B: "Water",
+    G: "Earth",
+    Y: "Air",
+    P: "Experience",
+    C: "Gold",
+    S: "Skull",
+  };
+function icon(t) {
+  return (
+    '<i class="icon" title="' +
+    labels[t] +
+    '" style="background-image:url(./art/tiles.png);background-position:' +
+    (tiles.indexOf(t) * 100) / 6 +
+    '% 0"></i>'
+  );
+}
+function gallery() {
+  $("#app").id = "gallery";
+  $("#gallery").innerHTML =
+    '<h1>Art studies</h1><p><a href="./">Return to duel</a> · <button id="gray">Grayscale</button></p><div id="samples">' +
+    [32, 48, 80]
+      .map(
+        (n) =>
+          '<div class="row">' +
+          [...tiles]
+            .map((t) =>
+              icon(t).replace(
+                'style="',
+                'style="width:' + n + "px;height:" + n + "px;",
+              ),
+            )
+            .join("") +
+          "</div>",
+      )
+      .join("") +
+    manifest.portraits
+      .map(
+        (group, i) =>
+          "<h2>" +
+          names[i] +
+          "</h2>" +
+          Object.entries(group)
+            .map(
+              ([state, path]) =>
+                '<img alt="' + state + '" src="./art/' + path + '">',
+            )
+            .join(""),
+      )
+      .join("") +
+    "</div>";
+
+  const demo = document.createElement("section");
+  demo.id = "study";
+  demo.innerHTML =
+    '<h2>Portrait framing</h2><select aria-label="Expression" id="expression">' +
+    Object.keys(manifest.portraits[0])
+      .map((k) => "<option>" + k + "</option>")
+      .join("") +
+    '</select><div id="examples">' +
+    names
+      .map(
+        (n) =>
+          '<article><div class="face"></div><div class="stats"><h3>' +
+          n +
+          '</h3><div class="life"><div class="bar"><i style="width:70%"></i></div><span>70 / 100</span></div></div></article>',
+      )
+      .join("") +
+    "</div>";
+  $("#samples").append(demo);
+  const pose = () =>
+    document.querySelectorAll("#examples .face").forEach((el, i) => {
+      el.style.backgroundImage =
+        'url("./art/' + manifest.portraits[i][$("#expression").value] + '")';
+    });
+  $("#expression").onchange = pose;
+  pose();
+  $("#gray").onclick = () =>
+    ($("#samples").style.filter = $("#samples").style.filter
+      ? ""
+      : "grayscale(1)");
+  $("body").addEventListener(
+    "error",
+    () => ($("#gallery h1").textContent = "Missing art asset"),
+    true,
+  );
+}
+if (params.has("gallery")) gallery();
+else await duel();
+async function duel() {
+  const frame = await scene($("canvas"), manifest);
+  const panels = [...document.querySelectorAll("article")];
+  const cells = Array.from({ length: 64 }, (_, i) => {
+    const btn = document.createElement("button");
+    btn.dataset.index = i;
+    $("#cells").append(btn);
+    return btn;
+  });
+  for (const el of panels)
+    el.innerHTML =
+      '<div class="face"></div><div class="stats"><h3></h3><div class="life"><div class="bar"><i></i></div><span></span></div><div class="resources"></div><div class="counters"></div></div>';
+  let s,
+    initial,
+    actions,
+    history,
+    events,
+    selected = -1,
+    epoch = 0,
+    busy = false,
+    timer,
+    drag = -1,
+    paint = "R",
+    draft,
+    opening,
+    recordStart;
+  const speed = $("#speed"),
+    pause = $("#pause");
+  speed.value =
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    params.get("speed") === "0"
+      ? "0"
+      : "1";
+  pause.checked = params.has("paused");
+  const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
+  const delay = () =>
+    Number(speed.value)
+      ? Number(params.get("delay") ?? 550) / Number(speed.value)
+      : Number(params.get("delay") ?? 30);
+  function view(hit = -1) {
+    frame(s.board);
+    cells.forEach((b, i) => {
+      b.dataset.tile = s.board[i];
+      b.classList.toggle("selected", selected === i);
+      b.setAttribute("aria-label", labels[s.board[i]] + " " + (i + 1));
+    });
+    panels.forEach((p, i) => {
+      const f = s.fighters[i],
+        state = !f.hp
+          ? "defeated"
+          : hit === i
+            ? "hit"
+            : f.hp <= f.max * 0.25
+              ? "wounded"
+              : "idle";
+      p.classList.toggle("active", s.actor === i);
+      p.querySelector(".face").style.backgroundImage =
+        'url("./art/' + manifest.portraits[i][state] + '")';
+      p.dataset.state = state;
+      p.querySelector("h3").textContent = names[i];
+      p.querySelector(".bar i").style.width = (f.hp / f.max) * 100 + "%";
+      p.querySelector(".life span").textContent = f.hp + " / " + f.max;
+      const stats = (ids) =>
+        [...ids]
+          .map((t) => '<span class="stat">' + icon(t) + f[t] + "</span>")
+          .join("");
+      p.querySelector(".resources").innerHTML = stats("RBGY");
+      p.querySelector(".counters").innerHTML = stats("PC");
+    });
+    $("#status").textContent =
+      s.phase === "over"
+        ? s.winner
+          ? "Defeat"
+          : "Victory"
+        : s.phase === "resolve"
+          ? "Chain · " + (s.depth + 1)
+          : s.actor
+            ? "Warden’s turn"
+            : "Your turn";
+    $("#turn").textContent = "Turn " + s.turn;
+    $("#result").hidden = s.phase !== "over";
+    $("#board").dataset.phase = busy ? "busy" : s.phase;
+    $("#board").dataset.actor = s.actor;
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (busy || pause.checked || $("dialog[open]")) return;
+    const stamp = epoch;
+    if (s.phase === "resolve")
+      timer = setTimeout(() => {
+        if (stamp === epoch) resolve(false);
+      }, 0);
+    else if (s.phase === "ready" && s.actor)
+      timer = setTimeout(() => {
+        if (stamp !== epoch) return;
+        const m = choose(s);
+        play(m.a, m.c);
+      }, delay());
+  }
+  function reset(state, newOpening = true) {
+    epoch++;
+    document.querySelectorAll(".damage").forEach((el) => el.remove());
+    clearTimeout(timer);
+    busy = false;
+    selected = drag = -1;
+    s = state;
+    initial = s;
+    actions = [];
+    history = [];
+    events = [];
+    recordStart = null;
+    if (newOpening) opening = s;
+    $("#entries").replaceChildren();
+    view();
+    schedule();
+  }
+  function animate(board, list, duration, stamp, reverse = false) {
+    if (!+speed.value) return Promise.resolve();
+    const begin = performance.now();
+    return new Promise((done) => {
+      function tick(now) {
+        if (stamp !== epoch) return done();
+        const t = Math.min(
+          1,
+          Math.max(0, ((now - begin) * Number(speed.value || 1)) / duration),
+        );
+        frame(board, list, reverse ? 1 - t : t);
+        if (t < 1 && +speed.value) requestAnimationFrame(tick);
+        else done();
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+  async function resolve(single) {
+    const stamp = epoch;
+    busy = true;
+    view();
+    while (s.phase === "resolve") {
+      const before = s,
+        r = step(s),
+        gain = r.events.find((e) => e.type === "reward")?.gain;
+      if (gain) {
+        await animate(
+          before.board,
+          r.events.filter((e) => e.type === "clear"),
+          190,
+          stamp,
+        );
+        if (epoch !== stamp) return;
+        const li = document.createElement("li");
+        li.textContent =
+          names[before.actor] +
+          " · " +
+          Object.entries(gain)
+            .map(([t, n]) => n + " " + (t === "S" ? "damage" : labels[t]))
+            .join(", ") +
+          (r.events.some((e) => e.extra) ? " · Extra turn" : "");
+        $("#entries").prepend(li);
+      }
+      s = r.state;
+      events.push(...r.events);
+      view(gain?.S && +speed.value ? 1 - before.actor : -1);
+      if (gain?.S && +speed.value) {
+        const el = document.createElement("strong");
+        el.className = "damage";
+        el.textContent = "−" + gain.S;
+        panels[1 - before.actor].append(el);
+        el.animate(
+          [{ opacity: 1 }, { transform: "translateY(-42px)", opacity: 0 }],
+          450,
+        ).finished.then(() => el.remove());
+      }
+      if (gain && s.phase !== "over")
+        await animate(
+          s.board,
+          r.events.filter((e) => ["fall", "spawn"].includes(e.type)),
+          220,
+          stamp,
+        );
+      if (epoch !== stamp) return;
+      if (single || pause.checked) break;
+    }
+    if (s.phase !== "resolve" && recordStart) {
+      actions.push({ ...recordStart, after: JSON.stringify(s) });
+      recordStart = null;
+    }
+    busy = false;
+    view();
+    if ($("#panel").open) refresh();
+    schedule();
+  }
+  async function play(a, c, single = false) {
+    if (busy || s.phase !== "ready") return;
+    const r = submit(s, a, c),
+      stamp = epoch;
+    selected = -1;
+    busy = true;
+    view();
+    if (!r) {
+      if (
+        Math.abs(a - c) === 8 ||
+        (Math.abs(a - c) === 1 && a >> 3 === c >> 3)
+      ) {
+        const e = [{ type: "swap", a, c }];
+        await animate(s.board, e, 100, stamp);
+        await animate(s.board, e, 100, stamp, true);
+      }
+      if (stamp === epoch) {
+        busy = false;
+        view();
+        schedule();
+      }
+      return;
+    }
+    history.push({
+      s,
+      count: actions.length,
+      eventCount: events.length,
+      lines: $("#entries").childElementCount,
+    });
+    recordStart = { a, c, actor: s.actor };
+    await animate(s.board, r.events, 160, stamp);
+    if (stamp !== epoch) return;
+    s = r.state;
+    events.push(...r.events);
+    if (pause.checked && !single) {
+      busy = false;
+      view();
+      return;
+    }
+    await resolve(single);
+  }
+  function select(i) {
+    if (busy || s.actor || s.phase !== "ready") return;
+    if (selected < 0 || selected === i) {
+      selected = selected === i ? -1 : i;
+      view();
+    } else play(selected, i);
+  }
+  const idx = (event) =>
+    Number(
+      document.elementFromPoint(event.clientX, event.clientY)?.dataset.index ??
+        -1,
+    );
+  $("#cells").onpointerdown = (e) => {
+    if (!busy && !s.actor && s.phase === "ready") drag = idx(e);
+  };
+  $("#cells").onpointercancel = () => (drag = -1);
+  window.onpointerup = (e) => {
+    const i = idx(e),
+      a = drag;
+    drag = -1;
+    if (i < 0 || a < 0 || busy || s.actor) return;
+    if (i === a) select(i);
+    else play(a, i);
+  };
+  cells.forEach((b, i) => {
+    b.onclick = (e) => {
+      if (!e.detail) select(i);
+    };
+  });
+  function fresh(hp) {
+    reset(scenario("", randomSeed(), hp));
+    $("#settings").close();
+  }
+  $("#restart").onclick = $("#again").onclick = () =>
+    $("#settings").showModal();
+  $("#full").onclick = () => fresh(100);
+  $("#quick").onclick = () => fresh(30);
+  $("#retry").onclick = () => reset(opening);
+  $("#journal").onclick = () => $("#history").showModal();
+  document.querySelectorAll("dialog").forEach((el) => {
+    el.onclose = schedule;
+    el.addEventListener("beforetoggle", () => clearTimeout(timer));
+  });
+  function refresh() {
+    draft = s.board.slice();
+    $("#info").textContent =
+      "Seed " + s.seed + " · " + s.phase + " · " + s.turn;
+    $("#inspect").textContent =
+      (s.phase === "ready"
+        ? moves(s)
+            .map((m) => m.a + " ↔ " + m.c + " score " + m.score)
+            .join("\n")
+        : "") +
+      "\n" +
+      events
+        .slice(-100)
+        .map((e) => JSON.stringify(e))
+        .join("\n");
+    $("#edit").replaceChildren(
+      ...draft.map((t, i) => {
+        const b = document.createElement("button");
+        b.innerHTML = icon(t);
+        b.onclick = () => {
+          draft[i] = paint;
+          b.innerHTML = icon(paint);
+        };
+        return b;
+      }),
+    );
+    $("#stats").innerHTML = s.fighters
+      .map(
+        (f, i) =>
+          "<div>" +
+          names[i] +
+          "<br>" +
+          ["hp", "max", ...resources]
+            .map(
+              (k) =>
+                "<label>" +
+                k +
+                '<input id="f' +
+                i +
+                k +
+                '" type="number" value="' +
+                f[k] +
+                '"></label>',
+            )
+            .join("") +
+          "</div>",
+      )
+      .join("");
+    $("#actor").selectedIndex = s.actor;
+  }
+  for (const t of tiles) {
+    const b = document.createElement("button");
+    b.innerHTML = icon(t);
+    b.onclick = () => {
+      paint = t;
+      for (const x of $("#palette").children)
+        x.setAttribute("aria-pressed", x === b);
+    };
+    $("#palette").append(b);
+  }
+  $("#palette button").click();
+  $("#debug").onclick = () => {
+    clearTimeout(timer);
+    refresh();
+    $("#panel").showModal();
+  };
+  $("#apply").onclick = () =>
+    attempt(() => {
+      const next = structuredClone(s);
+      next.board = draft;
+      next.actor = $("#actor").selectedIndex;
+      next.phase = "resolve";
+      next.depth = 0;
+      next.extra = false;
+      next.winner = null;
+      next.fighters.forEach((f, i) => {
+        for (const k of Object.keys(f)) f[k] = Number($("#f" + i + k).value);
+      });
+      reset(restore(next));
+      refresh();
+    });
+  function attempt(fn) {
+    try {
+      fn();
+      $("#notice").textContent = "Done";
+    } catch (e) {
+      $("#notice").textContent = e.message;
+    }
+  }
+  $("#export").onclick = () => ($("#json").value = JSON.stringify(s));
+  $("#record").onclick = () =>
+    ($("#json").value = JSON.stringify({ initial, actions }));
+  $("#load").onclick = () =>
+    attempt(() => {
+      const obj = JSON.parse($("#json").value);
+      const state = obj.actions ? replay(obj) : restore(obj);
+      reset(state);
+      if (obj.actions) {
+        initial = opening = restore(obj.initial);
+        actions = obj.actions;
+      }
+      refresh();
+    });
+  $("#replay").onclick = () =>
+    attempt(() => {
+      if (
+        recordStart ||
+        JSON.stringify(replay({ initial, actions })) !== JSON.stringify(s)
+      )
+        throw Error("Finish the pending turn first");
+    });
+  $("#undo").onclick = () => {
+    if (!history.length) return;
+    let h = history.pop();
+    while (h.s.actor && history.length) h = history.pop();
+    epoch++;
+    busy = false;
+    recordStart = null;
+    s = h.s;
+    selected = -1;
+    actions.length = h.count;
+    events.length = h.eventCount;
+    while ($("#entries").childElementCount > h.lines)
+      $("#entries").firstChild.remove();
+    view();
+    refresh();
+  };
+  $("#step").onclick = () => {
+    pause.checked = true;
+    if (busy) return;
+    if (s.phase === "resolve") resolve(true);
+    else if (s.phase === "ready") {
+      const m = choose(s);
+      play(m.a, m.c, true);
+    }
+  };
+  try {
+    reset(
+      scenario(
+        params.get("scenario"),
+        Number(params.get("seed") ?? randomSeed()),
+        Number(params.get("hp") ?? 100),
+      ),
+    );
+  } catch {
+    reset(scenario("", 1, 100));
+    $("#hint").textContent = "Invalid setup · loaded seed 1";
+  }
+  if (params.has("debug")) $("#debug").click();
+}

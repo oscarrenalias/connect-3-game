@@ -1,0 +1,17 @@
+{
+  "credit": "Original Connect 3 project artwork generated with OpenAI from the approved battle-hud reference. See assets/README.md.",
+  "tiles": [
+    ["R", 0, 0],
+    ["B", 1, 0],
+    ["G", 2, 0],
+    ["Y", 3, 0],
+    ["S", 0, 1],
+    ["P", 1, 1],
+    ["C", 2, 1]
+  ],
+  "people": [
+    ["mara", 0],
+    ["warden", 1]
+  ],
+  "states": ["idle", "hit", "wounded", "defeated"]
+}

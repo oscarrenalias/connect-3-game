@@ -1,0 +1,7 @@
+# The Warden’s Hall · masters
+
+Original game artwork created with OpenAI image generation for this project, December 2026. Project source is docs/concept/battle-hud.png and the original review sheet. No third-party game sprites. Owner approved both subjects and the seven icon designs on 12 December.
+
+- portraits.png uses the revised concept as the identity reference. Four equal columns show neutral, flinch, wounded and defeated. Mara occupies the top row, the Warden the bottom. Preserve costumes, crop, warm ochre against cold steel and inward gaze.
+- tiles.png uses the concept review sheet as reference. Four columns on transparent ground. Top row ruby triangle, sapphire drop, emerald hexagon and golden star. Bottom row ivory skull, amethyst shard, oak coin and spare flare.
+- Use tools/art.json for stable mapping. Keep frames, counters and typography separate. Run npm run assets:preview to review revisions. Check alpha, grayscale, identity and scale before replacing a master. Keep the optional bottom action region collapsed until there are actions to display.

@@ -1,6 +1,6 @@
 # Art direction · The Warden's Hall
 
-**Concept A · awaiting review.** This is a working visual theme. Review the tile family, HUD density and both neutral portraits together before freezing references or producing variants.
+**Concept A · reference approved 12 December 2026.** The owner accepted both portraits and the seven tile designs. See [the revised HUD](docs/concept/battle-hud.png) and [the production sheets](assets/README.md). The gallery presents the four expression states per character and tile sizes for playtesting.
 
 ## Look and light
 

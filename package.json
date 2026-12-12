@@ -1,0 +1,31 @@
+{
+  "name": "connect-3-game",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "npm run assets:build && vite",
+    "build": "npm run assets:build && vite build --base=./",
+    "preview": "vite preview",
+    "assets:validate": "node tools/assets.js --validate",
+    "assets:build": "node tools/assets.js",
+    "assets:preview": "npm run dev -- --open /?gallery",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run test/",
+    "test:e2e": "playwright test",
+    "test:ci": "npm run lint && vitest run test/ --reporter=default --reporter=junit --outputFile.junit=reports/unit.xml && npm run build && npm run test:e2e && node tools/required.js",
+    "simulate": "node tools/simulate.js"
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

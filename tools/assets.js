@@ -1,0 +1,81 @@
+import sharp from "sharp";
+import { readFile, mkdir, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { tiles } from "../src/engine.js";
+const out = process.env.ART_OUT || "public/art";
+const source = "assets/tiles.png";
+const bytes = await readFile(source);
+const hash = (b) => createHash("sha256").update(b).digest("hex");
+const data = JSON.parse(
+  await readFile(process.env.ART_SPEC || "tools/art.json", "utf8"),
+);
+const { width, height } = await sharp(bytes).metadata();
+const manifest = {
+  source,
+  sourceHash: hash(bytes),
+  tiles: {},
+  portraits: [],
+  hashes: {},
+  credit: data.credit,
+};
+const files = {};
+const entries = [];
+if (data.tiles.length !== 7 || new Set(data.tiles.map((x) => x[0])).size !== 7)
+  throw Error("Missing or duplicate tile ID");
+for (const [i, [id, x, y]] of data.tiles.entries()) {
+  if (
+    !tiles.includes(id) ||
+    id.length !== 1 ||
+    x < 0 ||
+    x > 3 ||
+    y < 0 ||
+    y > 1
+  )
+    throw Error("Invalid tile");
+  const w = Math.floor(width / 4),
+    h = Math.floor(height / 2);
+  const input = await sharp(bytes)
+    .extract({ left: x * w, top: y * h, width: w, height: h })
+    .resize(160, 160, { fit: "contain", background: "#00000000" })
+    .png()
+    .toBuffer();
+  const { channels } = await sharp(input).stats();
+  if (channels[3].min !== 0 || channels[3].max !== 255)
+    throw Error("Invalid transparency");
+  const left = i * 176 + 8;
+  entries.push({ input, left, top: 8 });
+  manifest.tiles[id] = { x: left, y: 8, w: 160, h: 160, anchor: [0.5, 0.5] };
+}
+files["tiles.png"] = await sharp({
+  create: { width: 1232, height: 176, channels: 4, background: "#00000000" },
+})
+  .composite(entries)
+  .png()
+  .toBuffer();
+if (data.people.length !== 2) throw Error("Missing portrait");
+for (const [id, rect] of data.people) {
+  const map = {};
+  for (const state of ["idle", "hit", "wounded", "defeated"]) {
+    const filename = id + "-" + state + ".webp";
+    if (!data.states.includes(state)) throw Error("Missing state " + state);
+    const art = sharp("assets/portraits.png").extract({
+      left: data.states.indexOf(state) * 384 + 3,
+      top: rect * 512 + 3,
+      width: 378,
+      height: 506,
+    });
+    files[filename] = await art
+      .resize(378, 506)
+      .webp({ quality: 92 })
+      .toBuffer();
+    map[state] = filename;
+  }
+  manifest.portraits.push(map);
+}
+for (const [name, b] of Object.entries(files)) manifest.hashes[name] = hash(b);
+if (!process.argv.includes("--validate")) {
+  await mkdir(out, { recursive: true });
+  for (const [name, b] of Object.entries(files))
+    await writeFile(out + "/" + name, b);
+  await writeFile(out + "/manifest.json", JSON.stringify(manifest, null, 2));
+}
