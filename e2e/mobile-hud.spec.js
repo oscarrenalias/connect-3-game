@@ -1,3 +1,4 @@
+import { newRun, enter } from "../src/run.js";
 import { encounter } from "../src/progression.js";
 import { newHero } from "../src/progression.js";
 import { test, expect } from "@playwright/test";
@@ -412,5 +413,54 @@ test("Lay on Hands cleanses all debuffs and preserves the shield at full health"
     await expect(mara.locator(".debuff")).toHaveCount(0);
     await expect(mara.locator("[data-status=aegis] b")).toHaveText("4");
     await expect(mara.locator(".life span")).toHaveText("40 / 40");
+  }
+});
+test("Ashfall keeps the last row tappable above mobile browser controls", async ({
+  page: p,
+}) => {
+  const r = newRun(90);
+  r.hero.wins = 1;
+  r.hero.relics = r.hero.collection = ["ash"];
+  enter(r, "0-0");
+  r.battle.fighters[1].loadout = ["crush", "ruin"];
+  await p.goto("/");
+  for (const effects of [false, true]) {
+    if (effects) r.battle.fighters[0].statuses = { aegis: 4, burn: 2 };
+    await p.evaluate(
+      (r) => localStorage.setItem("gauntlet.v1", JSON.stringify(r)),
+      r,
+    );
+    await p.goto("/?run&speed=0&delay=60000");
+    await expect(p.locator("[data-spell=ash]")).toBeVisible();
+    await expect(p.locator(".badge")).toHaveCount(effects ? 2 : 0);
+    for (const [width, height] of [
+      [390, 660],
+      [430, 735],
+      [375, 630],
+      [390, 844],
+    ]) {
+      await p.setViewportSize({ width, height });
+      const board = p.locator("#board");
+      await expect(board).toBeInViewport({ ratio: 0.999 });
+      const box = await board.boundingBox();
+      expect(box.y + box.height).toBeLessThanOrEqual(height - 6);
+      expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+      expect(box.width / 8).toBeGreaterThanOrEqual(32);
+      expect(
+        await p
+          .locator(".book button")
+          .evaluateAll((nodes) =>
+            nodes.every(
+              (el) =>
+                el.clientHeight >= 42 && el.scrollWidth <= el.clientWidth + 1,
+            ),
+          ),
+      ).toBe(true);
+      const last = p.locator("#cells button").last();
+      await last.tap();
+      await expect(last).toHaveClass(/selected/);
+      expect(await p.evaluate(() => scrollY)).toBe(0);
+      await last.tap();
+    }
   }
 });

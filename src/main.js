@@ -521,9 +521,11 @@ async function duel(campaign) {
   function animate(board, list, duration, stamp, reverse = false) {
     if (!+speed.value) return Promise.resolve();
     const swap = list.find((e) => e.type === "swap");
-    const begin = performance.now();
+    // A slow first frame must still paint both selection rings before release.
+    let begin = swap ? undefined : performance.now();
     return new Promise((done) => {
       function tick(now) {
+        begin ??= now;
         if (stamp !== epoch) return done();
         const t = Math.min(
           1,
