@@ -45,7 +45,8 @@
   width: 100%;
   border: 1px solid #987442;
 }
-.treasure {
+.treasure,
+.sold-item {
   display: flex;
   align-items: center;
   text-align: left;
@@ -54,13 +55,16 @@
   margin: 8px 0;
   padding-top: 8px;
 }
-.treasure img {
+.treasure img,
+.sold-item img {
   width: 48px;
 }
-.treasure span {
+.treasure span,
+.sold-item span {
   flex: 1;
 }
-.treasure small {
+.treasure small,
+.sold-item small {
   display: block;
   color: #cebb99;
 }
@@ -110,4 +114,95 @@
   .run-card {
     padding: 14px;
   }
+}
+.sold-item {
+  opacity: 0.62;
+}
+dialog.spoils {
+  width: min(92vw, 460px);
+  padding: 24px clamp(14px, 4vw, 36px);
+  background: radial-gradient(ellipse at top, #45311b, #15100e 65%);
+  border: 0;
+  box-shadow:
+    0 12px 70px black,
+    inset 0 0 40px #000b;
+}
+.spoils::backdrop {
+  background: rgba(5, 4, 7, 0.68);
+}
+.spoils:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-image: var(--frame) 27% / 38px;
+  pointer-events: none;
+}
+.spoils .crest {
+  width: 62px;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 12px #da8e3755);
+}
+.spoils h1 {
+  font-size: clamp(22px, 6vw, 32px);
+  margin: 7px 0;
+  color: #ffdd95;
+}
+.fallen-name {
+  color: #dfcfb8;
+  font-size: 18px;
+}
+.earnings,
+.totals,
+.levels {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.earnings {
+  margin: 18px 0;
+  padding: 16px 0;
+  border-block: 1px solid #977545;
+  font-size: clamp(16px, 4vw, 22px);
+}
+.earnings span:last-child {
+  color: #a7dca9;
+}
+.levels {
+  color: #ffdc95;
+  gap: 12px;
+}
+.levels progress {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  height: 14px;
+  appearance: none;
+  border: 1px solid #c69b58;
+  background: #090810;
+}
+.levels progress::-webkit-progress-bar {
+  background: #090810;
+}
+.levels progress::-webkit-progress-value {
+  background: linear-gradient(#efbaff, #833da4);
+}
+.levels progress::-moz-progress-bar {
+  background: #b26cce;
+}
+.xp-count,
+.totals {
+  margin: 10px 0 16px;
+  font-size: 14px;
+  color: #dfcdae;
+}
+.totals {
+  border-top: 1px solid #775638;
+  padding-top: 14px;
+  font-size: clamp(12px, 3.3vw, 15px);
+}
+.spoils button {
+  min-width: 48%;
+  background: linear-gradient(#62401c, #221406);
+  border-color: #bd904f;
 }

@@ -117,7 +117,7 @@ export function boardFeedback(board, cells, speed) {
       const title = document.createElement("strong"),
         sub = document.createElement("span");
       title.textContent = best.length + " of a kind";
-      sub.textContent = actor ? "Warden’s extra turn" : "Take another turn";
+      sub.textContent = actor ? "Opponent’s extra turn" : "Take another turn";
       call.append(title, sub);
       const y = center(best, row);
       float(call, 4, y < 4 ? 5.8 : 2.5, timing.award, -65);

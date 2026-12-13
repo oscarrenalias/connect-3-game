@@ -6,6 +6,10 @@ Choose **The Gauntlet** from the Hall or open [the run](https://renalias.net/con
 
 Progress saves locally after each action. Retry restores the pre-fight character on a fresh board. **End run** erases this Gauntlet only. Your original Hall character and the map preview remain independent. To reproduce a route on an empty slot, use `?run&seed=90`. A saved run takes priority.
 
+After 35 idle seconds on your turn, the board highlights two adjacent tiles. Swap them for the suggested move or choose your own. The hint looks for immediate skull damage first, then an extra turn, then another match. Any tap or key clears it.
+
+Victory shows the rewards above your level progress and current totals. **Active relics** counts everything equipped this run. Newly won relics appear separately. Shop purchases save immediately and update the remaining prices in place.
+
 ## Map preview
 
 Open [The Gauntlet](https://renalias.net/connect-3-game/?map&seed=42) or append `?map` to the local game URL. Select the glowing swords, then choose illuminated destinations. Use Overview to inspect the whole route and Zoom in to follow your position. Restart keeps the map. Regenerate rolls a new seed. Copy the URL to share the layout or enter a seed from 0 to 4294967295 and choose Load. This simulated walk resets on refresh and leaves your saved game untouched.

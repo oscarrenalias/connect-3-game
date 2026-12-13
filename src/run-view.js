@@ -29,7 +29,7 @@ function item(id) {
   box.innerHTML = `<img alt="" src="${img("mark-" + id)}"><span>${items[id].name}<small>${items[id].effect}</small></span>`;
   return box;
 }
-export function playRun(params) {
+export function playRun(params, icon) {
   let raw = localStorage.getItem(key);
   let run;
   try {
@@ -175,7 +175,7 @@ export function playRun(params) {
     });
     return;
   }
-  if (run.phase === "fight") {
+  if (run.phase === "fight" || run.finalBoard) {
     const region = run.node.region;
     const i = [
       "Village",
@@ -195,82 +195,120 @@ export function playRun(params) {
     if (h.relics.length) relicButton.prepend(item(h.relics.at(-1)).firstChild);
     return {
       hero: h,
-      state: run.battle,
+      state: run.battle ?? run.finalBoard,
+      resumeResult: run.finalBoard ? result : null,
       enemy: run.enemy,
       picture: typeof run.foe === "number" ? img("host-" + run.foe) : null,
       relicButton,
       checkpoint: (s) => {
         checkpoint(run, s);
         save();
-        if (run.phase !== "fight") location.reload();
+        if (run.phase !== "fight") result();
       },
       leave,
       abandon: end,
     };
   }
-  const merchant = run.phase === "Merchant",
-    camp = run.phase === "Camp",
-    loss = run.phase === "loss",
-    boss = run.node.type === "Boss";
-  document.body.style.setProperty(
-    "--scene",
-    'url("' +
-      img(
-        merchant ? "merchant" : camp ? "camp" : boss ? "throne" : "gauntlet",
-      ) +
-      '")',
-  );
-  app.className = "run-card";
-  app.innerHTML = `<h1>${merchant ? "The Merchant" : camp ? "The Encampment" : loss ? "Defeat" : boss ? "The King has fallen" : "Victory"}</h1>`;
-  if (merchant || camp)
-    app.insertAdjacentHTML(
-      "beforeend",
-      `<img class="stop-art" alt="" src="${img(merchant ? "merchant" : "camp")}">`,
+  function result() {
+    const loss = run.phase === "loss",
+      boss = run.node.type === "Boss",
+      d = run.reward,
+      max = h.level === cap;
+    const dialog = document.createElement("dialog");
+    dialog.className = "run-card spoils";
+    dialog.setAttribute("aria-labelledby", "verdict");
+    dialog.oncancel = (e) => e.preventDefault();
+    const meter = max ? 1 : cost(h.level);
+    dialog.innerHTML = `
+    <img class="crest" alt="" src="${img(loss ? "node-elite" : "sun")}">
+    <h1 id="verdict">${loss ? "Defeat" : boss ? "The King has fallen" : "Victory"}</h1>
+    <div class="fallen-name"></div>
+    ${
+      loss
+        ? "<p>Retry with your starting health and a new board. No rewards earned.</p>"
+        : `
+    <div class="earnings"><span>${icon("P", 30)} +${d.xp}</span><span>${icon("C", 30)} +${d.gold}</span><span>+${d.heal} HP</span></div>`
+    }
+    <div class="levels"><span>Lv ${h.level}</span><progress aria-label="Experience" max="${meter}" value="${max ? 1 : h.xp}"></progress><span>${max ? "Max" : "Lv " + (h.level + 1)}</span></div>
+    <div class="xp-count">${max ? "Maximum level" : icon("P", 21) + " " + h.xp + " / " + meter + " · " + (meter - h.xp) + " remaining"}</div>
+    <div class="totals"><span>${run.hp} / ${hp(h)} HP</span><span>${icon("C", 22)} ${h.gold} total</span><span>Active relics · ${h.relics.length}</span></div>`;
+    dialog.querySelector(".fallen-name").textContent = run.enemy;
+    if (run.finalBoard) {
+      const b = run.finalBoard;
+      dialog
+        .querySelector(".fallen-name")
+        .append(" · Turn " + b.turn + " · Best chain " + b.longest);
+    }
+    if (!loss && d.drop) dialog.append("New relic activated", item(d.drop));
+    dialog.append(
+      button(
+        loss
+          ? "Retry"
+          : boss
+            ? "Begin ascent " + (run.cycle + 1)
+            : "Return to map",
+        () => {
+          proceed(run);
+          reload();
+        },
+      ),
     );
-  app.append(summary());
+    if (loss) dialog.append(button("End run", end));
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+  // Old saves may have settled rewards without a final board.
+  if (["win", "loss"].includes(run.phase)) {
+    app.hidden = true;
+    result();
+    return;
+  }
+  const merchant = run.phase === "Merchant",
+    scene = merchant ? "merchant" : "camp";
+  document.body.style.setProperty("--scene", 'url("' + img(scene) + '")');
+  app.className = "run-card";
+  app.innerHTML = `<h1>${merchant ? "The Merchant" : "The Encampment"}</h1><img class="stop-art" alt="" src="${img(scene)}">`;
+  const line = summary();
+  app.append(line);
   if (merchant) {
+    const offers = new Map();
+    const receipt = document.createElement("div");
+    receipt.setAttribute("role", "status");
+    function refresh() {
+      line.textContent = summary().textContent;
+      for (const [i, el] of offers) {
+        if (!run.stock[i]) {
+          el.textContent = "Sold";
+          el.disabled = true;
+          continue;
+        }
+        const p = price(run, i);
+        el.textContent = "Buy · " + p;
+        el.disabled = p > h.gold;
+      }
+    }
     for (const [i, id] of run.stock.entries())
       if (id) {
-        const el = item(id),
-          p = price(run, i);
-        el.append(
-          button(
-            "Buy · " + p,
-            () => {
-              if (buy(run, i)) reload();
-            },
-            p > h.gold,
-          ),
-        );
+        const el = item(id);
+        const purchase = button("Buy", () => {
+          if (!buy(run, i)) return;
+          save();
+          refresh();
+          el.className = "sold-item";
+          receipt.textContent = items[id].name + " activated";
+        });
+        offers.set(i, purchase);
+        el.append(purchase);
         app.append(el);
       }
-    if (!run.stock.some(Boolean)) app.append("Sold out");
-  } else if (!camp) {
-    const d = run.reward;
-    app.insertAdjacentHTML(
-      "beforeend",
-      `<p>${run.enemy}</p><p>${loss ? "Retry with your original health and a new board. No rewards earned." : `+${d.xp} XP · +${d.gold} gold · +${d.heal} HP`}</p>`,
-    );
-    if (!loss && d.drop) {
-      app.append("Relic activated", item(d.drop));
-    }
+    if (!offers.size) receipt.textContent = "Sold out";
+    app.append(receipt);
+    refresh();
   }
   app.append(
-    button(
-      merchant
-        ? "Leave shop"
-        : camp
-          ? "Rest · +40% HP"
-          : loss
-            ? "Retry"
-            : boss
-              ? "Begin ascent " + (run.cycle + 1)
-              : "Return to map",
-      () => {
-        proceed(run);
-        reload();
-      },
-    ),
+    button(merchant ? "Leave shop" : "Rest · +40% HP", () => {
+      proceed(run);
+      reload();
+    }),
   );
-  if (loss) app.append(button("End run", end));
 }

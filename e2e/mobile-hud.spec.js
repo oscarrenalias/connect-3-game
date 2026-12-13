@@ -1,3 +1,5 @@
+import { newRun, enter } from "../src/run.js";
+import { encounter } from "../src/progression.js";
 import { newHero } from "../src/progression.js";
 import { test, expect } from "@playwright/test";
 import sharp from "sharp";
@@ -160,6 +162,20 @@ test("multiple badges update, survive replay and restore on undo", async ({
   await expect(mara.locator(".badge")).toHaveCount(2);
   const mark = mara.locator(".debuff");
   await expect(mark.locator("b")).toHaveText("2");
+  await mark.tap();
+  const tip = mark.getByRole("tooltip");
+  await expect(tip).toBeVisible();
+  expect(
+    await tip.evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      return (
+        b.right <= innerWidth &&
+        b.left >= 0 &&
+        el.contains(document.elementFromPoint(b.right - 12, b.top + 24))
+      );
+    }),
+  ).toBe(true);
+  await mark.tap();
   await enemy.locator(".buff").tap();
   await expect(enemy.getByRole("tooltip")).toContainText("5 shield remaining");
   await enemy.locator(".buff").tap();
@@ -351,6 +367,10 @@ test("Gauntlet touch navigation, isolated save and encounter art", async ({
   await p.locator(".available").tap();
   await expect(p.locator("#cells button")).toHaveCount(64);
   await expect(p.locator("article h3").last()).toHaveText("Boneguard");
+  const tray = p.locator(".book").last();
+  expect((await tray.locator("button").boundingBox()).height).toBeLessThan(
+    (await tray.boundingBox()).height * 0.75,
+  );
   await p
     .locator(".portrait")
     .last()
@@ -367,3 +387,83 @@ test("Gauntlet touch navigation, isolated save and encounter art", async ({
     await p.evaluate(() => localStorage.getItem("wardens-hall.v1")),
   ).toBeNull();
 });
+test("Lay on Hands cleanses all debuffs and preserves the shield at full health", async ({
+  page: p,
+}) => {
+  for (const statuses of [
+    { poison: 3, burn: 2, grave_toll: 1 },
+    { poison: 2 },
+    { burn: 1 },
+  ]) {
+    const s = encounter(newHero("Mara"), "witch", 2);
+    Object.assign(s.fighters[0], spells.lay_hands.cost, {
+      statuses: { ...statuses, aegis: 4 },
+    });
+    await open(p, s, "speed=0&delay=60000");
+    const mara = p.locator("article").first();
+    await expect(mara.locator(".debuff")).toHaveCount(
+      Object.keys(statuses).length,
+    );
+    await mara.locator("[data-spell=lay_hands]").tap();
+    await expect(p.locator("#detail")).toContainText(
+      "Heal 6 HP and cleanse all debuffs.",
+    );
+    await p.locator("#cast").tap();
+    await expect(mara.locator(".restoration")).toHaveText("Cleansed");
+    await expect(mara.locator(".debuff")).toHaveCount(0);
+    await expect(mara.locator("[data-status=aegis] b")).toHaveText("4");
+    await expect(mara.locator(".life span")).toHaveText("40 / 40");
+  }
+});
+for (const [width, height] of [
+  [390, 660],
+  [430, 735],
+  [375, 630],
+  [390, 844],
+]) {
+  test.describe(`Portrait ${width} × ${height}`, () => {
+    // Start at the target size so WebKit has applied the viewport before layout.
+    test.use({ viewport: { width, height } });
+    test("Ashfall keeps the last row tappable above mobile browser controls", async ({
+      page: p,
+    }) => {
+      const r = newRun(90);
+      r.hero.wins = 1;
+      r.hero.relics = r.hero.collection = ["ash"];
+      enter(r, "0-0");
+      r.battle.fighters[1].loadout = ["crush", "ruin"];
+      await p.goto("/");
+      for (const effects of [false, true]) {
+        if (effects) r.battle.fighters[0].statuses = { aegis: 4, burn: 2 };
+        await p.evaluate(
+          (r) => localStorage.setItem("gauntlet.v1", JSON.stringify(r)),
+          r,
+        );
+        await p.goto("/?run&speed=0&delay=60000");
+        await expect(p.locator("[data-spell=ash]")).toBeVisible();
+        await expect(p.locator(".badge")).toHaveCount(effects ? 2 : 0);
+        const board = p.locator("#board");
+        await expect(board).toBeInViewport({ ratio: 0.999 });
+        const box = await board.boundingBox();
+        expect(box.y + box.height).toBeLessThanOrEqual(height - 6);
+        expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+        expect(box.width / 8).toBeGreaterThanOrEqual(32);
+        expect(
+          await p
+            .locator(".book button")
+            .evaluateAll((nodes) =>
+              nodes.every(
+                (el) =>
+                  el.clientHeight >= 42 && el.scrollWidth <= el.clientWidth + 1,
+              ),
+            ),
+        ).toBe(true);
+        const last = p.locator("#cells button").last();
+        await last.tap();
+        await expect(last).toHaveClass(/selected/);
+        expect(await p.evaluate(() => scrollY)).toBe(0);
+        await last.tap();
+      }
+    });
+  });
+}

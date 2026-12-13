@@ -1,6 +1,7 @@
 // Milliseconds at normal speed. The Tools speed setting scales these at runtime.
 export const timing = Object.freeze({
   think: 700,
+  hint: 35000,
   preview: 650,
   cast: 540,
   swap: 340,

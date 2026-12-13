@@ -72,6 +72,10 @@ export function count(f, id) {
 }
 export const shield = (f) => count(f, "aegis");
 export const curse = (f) => count(f, "grave_toll");
+export const hasDebuff = (f) =>
+  Object.keys(statuses).some(
+    (id) => statuses[id].kind === "debuff" && count(f, id) > 0,
+  );
 function write(f, id, n) {
   if (f.statuses) {
     const next = { ...f.statuses };

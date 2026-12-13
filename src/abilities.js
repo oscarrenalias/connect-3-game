@@ -1,4 +1,12 @@
-import { count, shield, curse, grant, removeKind, hurt } from "./status.js";
+import {
+  hasDebuff,
+  count,
+  shield,
+  curse,
+  grant,
+  removeKind,
+  hurt,
+} from "./status.js";
 export const catalog = 1;
 export function known(f) {
   // Older version 5 snapshots paid three blue for Spikes and used ordinary Aegis.
@@ -168,7 +176,7 @@ export const spells = {
     "Lay on Hands",
     "✚",
     { G: 6, Y: 3 },
-    "Heal 6 HP and cleanse Grave Toll, poison and burns.",
+    "Heal 6 HP and cleanse all debuffs.",
     [{ heal: 6 }, { cleanse: true }],
   ),
   judgment: ability(
@@ -255,8 +263,7 @@ export function blocked(s, id, side = s.actor) {
   if (effects.some((e) => e.status && count(foe, e.status)))
     return "Already afflicted";
   const healing = effects.some((e) => e.heal),
-    full =
-      f.hp === f.max && !curse(f) && !count(f, "poison") && !count(f, "burn");
+    full = f.hp === f.max && !hasDebuff(f);
   if (
     effects.some((e) => e.shield <= shield(f)) &&
     (!healing || f.hp === f.max)

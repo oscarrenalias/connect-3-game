@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Combat feedback
+
+- On portrait phones, Ashfall shares a row with Smite and Aegis. The board fits the space below active effects and spells with browser controls open.
+- Start the swap animation clock on the first rendered frame so slow devices still show the selection rings.
+- Lay on Hands explicitly cleanses all debuffs. Full-health cleanses now show feedback for poison and burn even without Grave Toll.
+- Gauntlet outcomes now overlay the final board. Separate XP and gold gains from current totals, show level progress and identify new relics. Store the final state until the player continues. Existing results without a stored board remain usable.
+- Shop purchases update stock, prices and balance immediately. Compact single-spell buttons, lift open status tips above adjacent frames and label opponent match awards consistently.
+- Added a 35-second idle hint for a legal swap, prioritising immediate damage, then extra turns. Combat and replay rules are unchanged.
+
 ### Playable ascents
 
 - Added a separately saved Gauntlet with real combat, persistent HP, camp recovery, shops, retries and successive ascents. Added six battle landscapes, nine enemies, a boss arena and nine additional relics. Existing adventure saves and duel rules remain compatible.
