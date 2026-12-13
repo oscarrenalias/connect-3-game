@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- A deadlocked board now announces the reshuffle, flips tiles in a diagonal wave and records the reason in the battle log. Reduced motion displays a static notice.
+
 ### Gauntlet classes and difficulty
 
 - Choose a class and difficulty on the first map. Existing saves continue as Mara on Standard.

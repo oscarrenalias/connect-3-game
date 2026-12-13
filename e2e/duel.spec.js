@@ -187,6 +187,8 @@ test("fixture recovery and gallery", async ({ page: p }) => {
   await open(p, "scenario=bad");
   await expect(p.locator("#hint")).toContainText("Invalid");
   await open(p, "scenario=deadlock&speed=0");
+  await expect(p.locator(".shuffle-notice")).toContainText("Board reshuffled");
+  await expect(p.locator("#entries")).toContainText("No legal swaps");
   await check(p, settle(scenario("deadlock", 1)).state);
   await p.goto("/?gallery");
   await p.click("#gray");
@@ -312,4 +314,33 @@ test("reset interrupts falling pieces without restoring the previous board", asy
   await expect(p.locator(".damage")).toHaveCount(0);
   await expect(p.locator("#board")).toHaveAttribute("data-phase", "ready");
   expect(await board(p)).toBe(result);
+});
+test("a real deadlock announces one shuffle before handing over the same rewards", async ({
+  page: p,
+}) => {
+  const seed = 1125,
+    initial = start(seed, 40),
+    expected = settle(submit(initial, 33, 34).state);
+  expect(expected.events.filter((e) => e.type === "shuffle")).toHaveLength(1);
+  await p.goto("/?classic&seed=1125&hp=40&delay=60000");
+  await check(p, initial);
+  await expect(p.locator(".shuffle-notice")).toHaveCount(0);
+  await match(p, { a: 33, c: 34 });
+  const notice = p.locator(".shuffle-notice");
+  await expect(notice).toBeVisible({ timeout: 15000 });
+  await expect(notice).toContainText("No matches available");
+  await expect(notice).toContainText("Reshuffling");
+  await expect(p.locator("#board")).toHaveAttribute("data-phase", "busy");
+  await expect(notice).toHaveCount(0);
+  await check(p, expected.state);
+  await expect(p.locator("#turn")).toHaveText("Turn 2");
+  await p.click("#journal");
+  await expect(
+    p.locator("#entries li").filter({ hasText: "Board reshuffled" }),
+  ).toHaveCount(1);
+  await p.keyboard.press("Escape");
+  await p.click("#debug");
+  await p.click("#undo");
+  await check(p, initial);
+  await expect(p.locator("#entries")).toBeEmpty();
 });

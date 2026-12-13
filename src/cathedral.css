@@ -615,3 +615,32 @@ body.combat {
     justify-self: center;
   }
 }
+.shuffle-notice {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  inset: 50% 4% auto;
+  transform: translateY(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: clamp(12px, 2vw, 24px) 2px;
+  border-block: 3px double #cc9b51;
+  background: linear-gradient(90deg, #0e0906cf, #261b11fa 35% 65%, #0e0906cf);
+  box-shadow: 0 6px 20px #000b;
+  color: #ffe2a0;
+  text-shadow: 0 2px 4px #000;
+  font-size: clamp(15px, 4vw, 27px);
+}
+.shuffle-notice span {
+  color: #fff1cf;
+  font-size: 0.8em;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+#board.still .shuffle-notice {
+  inset: 0 0 auto;
+  transform: none;
+  padding-block: 5px;
+  font-size: 15px;
+}

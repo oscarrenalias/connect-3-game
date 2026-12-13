@@ -509,8 +509,9 @@ export function step(prev) {
     if (!caster.hp) return finish(s, events, 1 - s.actor);
   }
   if (!moves(s).length) {
+    const before = s.board.slice();
     shuffle(s);
-    events.push({ type: "shuffle", board: s.board.slice() });
+    events.push({ type: "shuffle", before, board: s.board.slice() });
   }
   if (!s.extra && s.depth) {
     s.actor = 1 - s.actor;
