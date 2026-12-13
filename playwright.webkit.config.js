@@ -2,7 +2,12 @@ import { defineConfig } from "@playwright/test";
 import base from "./playwright.config.js";
 export default defineConfig({
   ...base,
-  testMatch: ["mobile-hud.spec.js", "map.spec.js", "classes.spec.js"],
+  testMatch: [
+    "mobile-hud.spec.js",
+    "map.spec.js",
+    "classes.spec.js",
+    "development.spec.js",
+  ],
   outputDir: "test-results/webkit",
   reporter: [["list"], ["junit", { outputFile: "reports/webkit.xml" }]],
   use: { ...base.use, browserName: "webkit", launchOptions: {} },

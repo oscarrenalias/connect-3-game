@@ -644,3 +644,76 @@ body.combat {
   padding-block: 5px;
   font-size: 15px;
 }
+.eclipse-clock {
+  position: absolute;
+  z-index: 6;
+  bottom: 3%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #d5abff;
+  border-radius: 22px;
+  background: linear-gradient(115deg, #10091afa, #371653fa);
+  padding: 4px 10px 4px 4px;
+  color: #f6e5ff;
+  font: bold 15px/1.1 Georgia;
+  text-align: center;
+  box-shadow: 0 0 15px #8d47da99;
+}
+.eclipse-clock b {
+  display: grid;
+  place-items: center;
+  border: 2px solid #ffd78c;
+  background: #11091a;
+  color: #ffdd91;
+  border-radius: 50%;
+  width: 1.55em;
+  aspect-ratio: 1;
+  font-size: 23px;
+}
+.eclipse-clock small {
+  display: block;
+  color: #ffda8b;
+  font-size: 0.86em;
+}
+.eclipse-clock[data-remaining="1"] {
+  background: #721e17;
+  border-color: #ffc069;
+  box-shadow: 0 0 14px #ff5c26;
+}
+.eclipse-strike {
+  position: absolute;
+  inset: auto 0 12%;
+  z-index: 10;
+  text-align: center;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #140921ed 23% 77%,
+    transparent
+  );
+  color: #ffe7a9;
+  font: bold clamp(18px, 4vw, 32px) Georgia;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  padding: 6px 0;
+}
+@media (max-width: 760px) {
+  .eclipse-clock {
+    font-size: 10px;
+    gap: 2px;
+    padding: 2px 3px;
+    border-radius: 5px;
+  }
+  .eclipse-clock b {
+    font-size: 14px;
+    width: 1.32em;
+    border-width: 1px;
+  }
+}
+#board:has(.totality) #cells,
+#board:has(.totality) .rewards {
+  opacity: 0;
+}

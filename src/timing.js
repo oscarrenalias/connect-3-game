@@ -10,6 +10,7 @@ export const timing = Object.freeze({
   clear: 230,
   fall: 270,
   shuffle: 1800,
+  eclipse: 1750,
   damage: 650,
   restoration: 1500,
   bounce: 110,

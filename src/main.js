@@ -1,3 +1,4 @@
+import { countdown } from "./eclipse.js";
 import { boardFeedback } from "./board-feedback.js";
 import { shield, curse } from "./status.js";
 import { renderStatuses } from "./status-view.js";
@@ -10,6 +11,7 @@ import {
   tiles,
   runs,
   ENEMY_HP,
+  eclipseDamage,
   start,
   resources,
   restore,
@@ -254,10 +256,11 @@ async function duel(campaign) {
     if (boss.eclipse)
       $("#warning").textContent +=
         " Eclipse · " +
-        (boss.hp * 2 <= boss.max ? 10 : 7) +
+        eclipseDamage(boss) +
         " damage in " +
         boss.eclipse +
-        " enemy actions";
+        (boss.eclipse === 1 ? " enemy action" : " enemy actions") +
+        " · 10 damage at half HP or below.";
     $("#detail").textContent = casting
       ? names[casting.side] +
         " casts " +
@@ -409,6 +412,7 @@ async function duel(campaign) {
       if (i && campaign?.picture)
         p.querySelector(".portrait").src = campaign.picture;
       else portrait(p, s.version >= 3 ? roster[f.id].portrait : i, state);
+      if (i) countdown(p.querySelector(".face"), f, eclipseDamage(f));
       p.dataset.state = state;
       names[i] = s.version >= 3 ? roster[f.id].name : ["Mara", "The Warden"][i];
       if (i && campaign?.enemy) names[i] = campaign.enemy;
@@ -536,7 +540,7 @@ async function duel(campaign) {
     const swap = list.find((e) => e.type === "swap");
     // Start swaps and reshuffles on the first frame, even on a slow renderer.
     let begin =
-      swap || list.some((e) => e.type === "shuffle")
+      swap || list.some((e) => e.type === "shuffle" || e.type === "eclipse")
         ? undefined
         : performance.now();
     return new Promise((done) => {
@@ -639,6 +643,31 @@ async function duel(campaign) {
             .join(", ") +
           (r.events.some((e) => e.extra) ? " · Extra turn" : "");
         $("#entries").prepend(li);
+      }
+      const eclipse = r.events.find((e) => e.type === "eclipse");
+      if (eclipse) {
+        const line = document.createElement("li"),
+          notice = document.createElement("div");
+        line.textContent =
+          "Eclipse · " +
+          eclipse.damage +
+          " damage · " +
+          eclipse.lost +
+          " HP lost";
+        $("#entries").prepend(line);
+        notice.className = "eclipse-strike";
+        notice.setAttribute("role", "alert");
+        notice.textContent = "Eclipse · " + eclipse.damage + " damage";
+        $("#board").append(notice);
+        if (
+          +speed.value &&
+          !matchMedia("(prefers-reduced-motion: reduce)").matches
+        ) {
+          notice.classList.add("totality");
+          await animate(before.board, [eclipse], timing.eclipse, stamp);
+          notice.remove();
+          if (epoch !== stamp) return;
+        } else setTimeout(() => notice.remove(), 1400);
       }
       const lost = before.fighters.map((f, i) => f.hp - r.state.fighters[i].hp);
       if (

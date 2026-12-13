@@ -1,0 +1,159 @@
+import { test, expect } from "@playwright/test";
+import { newRun, enter, checkpoint, startFight } from "../src/run.js";
+import { act, decide, settle } from "../src/engine.js";
+test.describe.configure({ timeout: 60000 });
+const saved = (p) =>
+  p.evaluate(() => JSON.parse(localStorage.getItem("gauntlet.v1")));
+async function load(p, r, query = "") {
+  await p.goto("/");
+  await p.evaluate(
+    (run) => localStorage.setItem("gauntlet.v1", JSON.stringify(run)),
+    r,
+  );
+  await p.goto("/?run&delay=0" + query);
+}
+function victory(level = 1, bonus = 0) {
+  const r = newRun(90);
+  r.hero.level = level;
+  enter(r, "0-0");
+  let s = r.battle;
+  s.fighters[1].hp = 1;
+  s.fighters[0].P = bonus;
+  while (s.phase === "ready") s = settle(act(s, decide(s)).state).state;
+  checkpoint(r, s);
+  expect(r.phase).toBe("win");
+  return r;
+}
+test("XP crosses multiple levels and a refreshed draft never grants duplicate rewards", async ({
+  page: p,
+}) => {
+  const r = victory(1, 100);
+  await load(p, r);
+  await expect(p.locator(".identity")).toContainText("1 → 4", {
+    timeout: 12000,
+  });
+  await expect(p.locator(".ascended")).toHaveCount(1);
+  await expect(p.locator(".level-gift")).toHaveText(
+    "+6 max HP · +9 attribute points",
+  );
+  await expect(p.getByText("Review spell")).toHaveCount(2);
+  await p.getByLabel("Increase Might").click();
+  await p.reload();
+  await expect(p.locator(".decision")).toContainText("9 points left", {
+    timeout: 15000,
+  });
+  expect((await saved(p)).hero).toEqual(r.hero);
+  await p.getByText("Decide later").click();
+  await p.getByText("Character · Spend 9 pts").click();
+  await p.getByLabel("Increase Might").click();
+  await p.getByText("Relics", { exact: true }).click();
+  await expect(p.locator(".folio")).toContainText("No active relics");
+  await p.getByText("Cancel", { exact: true }).click();
+  expect((await saved(p)).hero).toEqual(r.hero);
+});
+test("ordinary victory and legacy saves allow optional upgrades", async ({
+  page: p,
+}) => {
+  const r = victory(8);
+  expect(r.hero.level).toBe(8);
+  r.hero.relics = ["cup"];
+  await load(p, r, "&speed=0");
+  await expect(p.locator(".development")).toHaveCount(0);
+  await p.getByRole("button", { name: /Character ·/ }).click();
+  await p.getByLabel("Increase Vitality").click();
+  await p.getByText("Relics", { exact: true }).click();
+  await expect(p.locator(".folio .treasure")).toContainText("10%");
+  await p.getByText("Confirm", { exact: true }).click();
+  await expect(p.locator(".totals")).toContainText(r.hp + 2 + " / 56 HP");
+  const old = await saved(p);
+  delete old.reward.previous;
+  await load(p, old);
+  await p.getByText("Return to map").click();
+  await expect(p.locator(".journey")).toBeVisible();
+  expect((await saved(p)).hero.stats.vitality).toBe(1);
+});
+function boss(n, hp) {
+  const r = newRun(90);
+  r.node = { id: "16-0", type: "Boss", row: 16, region: "The Hollow Throne" };
+  r.foe = 8;
+  startFight(r);
+  const s = r.battle;
+  s.actor = 1;
+  s.fighters[1].eclipse = n;
+  s.fighters[1].hp = hp;
+  return r;
+}
+for (const reduced of [false, true])
+  test(
+    "King portrait counts through Eclipse and resets " +
+      (reduced ? "without motion" : "with 3D strike"),
+    async ({ page: p }) => {
+      await p.setViewportSize({ width: 390, height: 660 });
+      await p.emulateMedia({
+        reducedMotion: reduced ? "reduce" : "no-preference",
+      });
+      const r = boss(1, reduced ? 19 : 38),
+        s = r.battle;
+      const result = settle(act(s, decide(s)).state);
+      const damage = reduced ? 10 : 7;
+      expect(result.events.filter((e) => e.type === "eclipse")).toHaveLength(1);
+      const errors = [];
+      p.on("pageerror", (e) => errors.push(e.message));
+      p.on("console", (m) => {
+        if (m.type() === "error") errors.push(m.text());
+      });
+      await load(p, r);
+      const badge = p.locator("article .face .eclipse-clock");
+      if (!reduced) {
+        await expect(badge).toHaveAttribute("data-remaining", "1");
+        await expect(p.locator(".eclipse-strike")).toBeVisible({
+          timeout: 15000,
+        });
+        await expect(p.locator("#cells")).toHaveCSS("opacity", "0");
+        await expect(p.locator("#board")).toHaveAttribute("data-phase", "busy");
+      }
+      await expect(p.locator("#entries")).toContainText(
+        "Eclipse · " + damage + " damage",
+        { timeout: 15000 },
+      );
+      await expect(badge).toHaveAttribute("data-remaining", "3", {
+        timeout: 12000,
+      });
+      await expect(badge).toBeInViewport();
+      await expect
+        .poll(async () => (await saved(p)).battle.fighters[1].eclipse)
+        .toBe(3);
+      await p.reload();
+      await expect(badge).toHaveAttribute("data-remaining", "3");
+      expect(errors).toEqual([]);
+    },
+  );
+test("an early skip opens the same draft and keeps earned rewards", async ({
+  page: p,
+}) => {
+  const r = victory(1, 100);
+  await load(p, r);
+  await p.getByRole("button", { name: "Level up · Allocate points" }).click();
+  await expect(p.locator(".won-summary")).toContainText(
+    "+" + r.reward.xp + " XP",
+  );
+  await p.getByText("Confirm", { exact: true }).click();
+  await expect(p.locator(".journey")).toBeVisible();
+  expect((await saved(p)).hero).toEqual(r.hero);
+});
+test("the King's first completed action advances the counter without damage from Eclipse", async ({
+  page: p,
+}) => {
+  const r = boss(3, 38);
+  await load(p, r, "&speed=0");
+  await expect(p.locator(".eclipse-clock")).toHaveAttribute(
+    "data-remaining",
+    "2",
+  );
+  await expect(p.locator("#entries")).not.toContainText("Eclipse");
+  await p.reload();
+  await expect(p.locator(".eclipse-clock")).toHaveAttribute(
+    "data-remaining",
+    "2",
+  );
+});

@@ -70,3 +70,9 @@ The map offers a portrait chooser with the passive, HP and four starting spell d
 - Orin starts with 36 HP and Raise, Tithe, Drain and Bone Ward. Each matched skull line restores one HP up to maximum. Raise replaces one red, blue, green or yellow tile with an ordinary skull and resolves matches normally. HP costs bypass shields and cannot be lethal. Pyre, Pact, Hunger and Requiem unlock in order.
 
 Older saves need no migration. New replays using these champions require a build with their spell definitions.
+
+## M6 · Gauntlet progression and Eclipse
+
+Persist the previous XP and level with victory rewards. Show level gains, automatic HP and three points per level before leaving the result. Skipping presentation opens development immediately. Unallocated points carry over. Changes to attributes and equipped spells remain provisional until confirmation. Discarding a draft leaves earned rewards intact. Show active relics and future unlocks. Combat inspection stays read-only.
+
+Display Eclipse on the King's portrait. Count completed enemy actions, including extra turns. Every third action deals 7 damage before shielding, or 10 when the King is at or below half health. The existing hit drives the 3D presentation and combat log. Reduced motion and instant play skip animation. No changes to damage, progression thresholds or saved battle state.

@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase — M5 Gauntlet classes.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
+**Current phase — M6 Gauntlet progression.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
 
 | Target | Exit condition |
 | --- | --- |
@@ -23,12 +23,22 @@
 | 5.0 | Choose Mara or Cael before the first combat, retain the choice across ascents and use class-specific spells and portraits |
 | 5.1 | Preview starting spells under the portraits and play Rhea the Rogue or Orin the Necromancer |
 
-## M6 proposal · Gauntlet balance and defeat feedback
+## M6 · Victory and character development (#104)
+
+| Target | Exit condition |
+| --- | --- |
+| 6.0 | Animate victory XP across level thresholds and open development automatically. Allow skipping and reduced motion. |
+| 6.1 | Preview and confirm attribute allocation from results or the map. Show unspent points. |
+| 6.2 | Review new spell costs and effects, replace a slot or retain the current book. |
+| 6.3 | Inspect all active relics in the shared character sheet. |
+| 6.4 | Count down Eclipse at the Hollow King’s portrait. On the actual hit, render a 3D eclipse or a static reduced-motion notice. |
+
+## M7 proposal · Gauntlet balance and defeat feedback
 
 The [four-class review](docs/design/gauntlet-balance.md) points to the Hollow King and repeat losses as the next priorities. Keep the current rules as the baseline.
 
 | Target | Exit condition |
 | --- | --- |
-| 6.0 | Compare all four champions on identical routes. Report median and P90 retries, boss entry HP, losses by encounter and spell usage. Separate seeds 0–99 from 100–199. |
-| 6.1 | Show what ended a fight and the next retry’s starting HP on defeat. Explain the Hollow King’s next Eclipse before it lands. Verify on desktop and phone, including reload and retry. |
-| 6.2 | Compare one balance change at a time against the baseline. Review difficult Rhea routes and boss losses with human playtests. Keep changes only if they reduce repeated losses without erasing class differences or reversing difficulty order. |
+| 7.0 | Compare all four champions on identical routes. Report median and P90 retries, boss entry HP, losses by encounter and spell usage. Separate seeds 0–99 from 100–199. |
+| 7.1 | Show what ended a fight and the next retry’s starting HP on defeat. Use the M6 countdown to explain Eclipse losses. Verify on desktop and phone, including reload and retry. |
+| 7.2 | Compare one balance change at a time against the baseline. Review difficult Rhea routes and boss losses with human playtests. Keep changes only if they reduce repeated losses without erasing class differences or reversing difficulty order. |
