@@ -6,6 +6,8 @@ Choose **The Gauntlet** from the Hall or open [the run](https://renalias.net/con
 
 Progress saves locally after each action. Retry restores the pre-fight character on a fresh board. **End run** erases this Gauntlet only. Your original Hall character and the map preview remain independent. To reproduce a route on an empty slot, use `?run&seed=90`. A saved run takes priority.
 
+When no adjacent swap can create a match after a cascade, the board announces the reshuffle before flipping to a playable arrangement. The battle log records it even with motion disabled. The shuffle spends no additional turn.
+
 After 35 idle seconds on your turn, the board highlights two adjacent tiles. Swap them for the suggested move or choose your own. The hint looks for immediate skull damage first, then an extra turn, then another match. Any tap or key clears it.
 
 Victory shows the rewards above your level progress and current totals. **Active relics** counts everything equipped this run. Newly won relics appear separately. Shop purchases save immediately and update the remaining prices in place.

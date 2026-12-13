@@ -1,10 +1,16 @@
 import { test, expect } from "@playwright/test";
 import { newRun, configure, enter } from "../src/run.js";
+test.describe.configure({ timeout: 60000 });
 test.use({
   viewport: { width: 390, height: 660 },
   isMobile: true,
   hasTouch: true,
 });
+async function startCombat(p) {
+  // A map tap reloads the document and builds a fresh WebGL scene.
+  await p.locator(".available").tap();
+  await expect(p.locator("#cells button")).toHaveCount(64, { timeout: 20000 });
+}
 const saved = (p) =>
   p.evaluate(() => JSON.parse(localStorage.getItem("gauntlet.v1")));
 test("choose Cael and Gentle, persist choices, start combat and resume", async ({
@@ -18,7 +24,7 @@ test("choose Cael and Gentle, persist choices, start combat and resume", async (
   await p.getByText("Confirm choices").tap();
   await expect(p.locator(".select-hero")).toContainText("Sorcerer · Gentle");
   await p.reload();
-  await p.locator(".available").tap();
+  await startCombat(p);
   const hero = p.locator("article").first();
   await expect(hero.locator("h3")).toHaveText("Cael");
   await expect(hero.locator(".portrait")).toHaveAttribute("src", /cael-idle/);
@@ -77,7 +83,7 @@ test("original map save stays Paladin on Standard and cancelling keeps it intact
   await p.locator("[data-hero=cael]").tap();
   await p.getByText("Cancel", { exact: true }).tap();
   expect(await saved(p)).toEqual(r);
-  await p.locator(".available").tap();
+  await startCombat(p);
   await expect(p.locator("article").first().locator("h3")).toHaveText("Mara");
   await expect(p.locator("[data-spell=smite]")).toBeVisible();
 });

@@ -52,11 +52,22 @@ export async function scene(canvas, manifest) {
   resize();
   function frame(board, events = [], t = 1) {
     const clear = events.find((e) => e.type === "clear")?.cells || [];
+    const shuffle = events.find((e) => e.type === "shuffle");
     const swap = events.find((e) => e.type === "swap");
     const fall = events.filter((e) => e.type === "spawn" || e.type === "fall");
     const u = t * t * (3 - 2 * t);
     pieces.forEach((p, i) => {
-      p.material = materials[board[i]];
+      // Hold the dead board while the notice appears, then flip diagonally.
+      const flip = shuffle
+        ? Math.min(
+            1,
+            Math.max(
+              0,
+              (t - 0.44 - ((i % 8) + Math.floor(i / 8)) * 0.018) / 0.28,
+            ),
+          )
+        : 1;
+      p.material = materials[flip < 0.5 ? shuffle.before[i] : board[i]];
       const dest = swap
         ? swap.a === i
           ? swap.c
@@ -73,6 +84,7 @@ export async function scene(canvas, manifest) {
         0,
       );
       p.scale.setScalar(0.94 * (clear.includes(i) ? 1 - u : 1));
+      if (shuffle) p.scale.x *= Math.abs(Math.cos(Math.PI * flip));
     });
     const cast = events.find((e) => e.type === "cast");
     sparkMat.color.setHex(cast?.actor ? 0xde8bff : 0xffcc66);

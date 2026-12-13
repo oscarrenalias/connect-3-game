@@ -529,8 +529,11 @@ async function duel(campaign) {
   function animate(board, list, duration, stamp, reverse = false) {
     if (!+speed.value) return Promise.resolve();
     const swap = list.find((e) => e.type === "swap");
-    // A slow first frame must still paint both selection rings before release.
-    let begin = swap ? undefined : performance.now();
+    // Start swaps and reshuffles on the first frame, even on a slow renderer.
+    let begin =
+      swap || list.some((e) => e.type === "shuffle")
+        ? undefined
+        : performance.now();
     return new Promise((done) => {
       function tick(now) {
         begin ??= now;
@@ -554,7 +557,7 @@ async function duel(campaign) {
   function clearFeedback() {
     feedback.clear();
     document
-      .querySelectorAll(".damage,.restoration")
+      .querySelectorAll(".damage,.restoration,.shuffle-notice")
       .forEach((el) => el.remove());
   }
   function showRestoration(effect) {
@@ -580,6 +583,24 @@ async function duel(campaign) {
         timing.restoration,
       );
     setTimeout(() => label.remove(), timing.restoration);
+  }
+  async function announceShuffle(event, stamp) {
+    const line = document.createElement("li");
+    line.textContent = "No legal swaps · Board reshuffled";
+    $("#entries").prepend(line);
+    const notice = document.createElement("div");
+    notice.className = "shuffle-notice";
+    notice.setAttribute("role", "status");
+    notice.innerHTML =
+      "<strong>No matches available</strong><span>Reshuffling…</span>";
+    $("#board").append(notice);
+    if (!+speed.value) {
+      notice.lastElementChild.textContent = "Board reshuffled";
+      setTimeout(() => notice.remove(), timing.shuffle);
+      return;
+    }
+    await animate(event.board, [event], timing.shuffle, stamp);
+    notice.remove();
   }
   async function resolve(single) {
     const stamp = epoch;
@@ -654,6 +675,16 @@ async function duel(campaign) {
           .join(" · ");
         $("#entries").prepend(line);
       }
+      const shuffle = r.events.find((e) => e.type === "shuffle");
+      const falling = r.events.filter(
+        (e) => e.type === "fall" || e.type === "spawn",
+      );
+      if (shuffle) {
+        if (gain) await animate(shuffle.before, falling, timing.fall, stamp);
+        if (epoch !== stamp) return;
+        await announceShuffle(shuffle, stamp);
+        if (epoch !== stamp) return;
+      }
       casting = null;
       s = r.state;
       events.push(...r.events);
@@ -672,13 +703,8 @@ async function duel(campaign) {
           timing.damage,
         ).finished.then(() => el.remove());
       }
-      if (gain && s.phase !== "over")
-        await animate(
-          s.board,
-          r.events.filter((e) => ["fall", "spawn"].includes(e.type)),
-          timing.fall,
-          stamp,
-        );
+      if (gain && !shuffle && s.phase !== "over")
+        await animate(s.board, falling, timing.fall, stamp);
       if (epoch !== stamp) return;
       if (single || pause.checked) break;
     }

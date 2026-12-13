@@ -9,6 +9,7 @@ export const timing = Object.freeze({
   award: 1250,
   clear: 230,
   fall: 270,
+  shuffle: 1800,
   damage: 650,
   restoration: 1500,
   bounce: 110,
