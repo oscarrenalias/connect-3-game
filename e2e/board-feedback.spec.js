@@ -8,7 +8,7 @@ async function move(p, a, c) {
   await at(p, c).click();
 }
 async function open(p, seed, extra = "") {
-  await p.goto("/?seed=" + seed + "&delay=60000&" + extra);
+  await p.goto("/?seed=" + seed + "&" + extra + "&delay=60000");
   await expect(p.locator("#cells button")).toHaveCount(64);
   // Observe transient effects even when a software-rendered frame takes a long time.
   await p.evaluate(() => {
@@ -147,4 +147,53 @@ test("motion off retains the selection and extra turn without animation", async 
     [],
     [],
   ]);
+});
+test("the opponent extra turn banner is independent of the foe", async ({
+  page: p,
+}) => {
+  await open(p, 9, "classic&delay=350");
+  const { choose } = await import("../src/engine.js");
+  const m = choose(start(9));
+  await move(p, m.a, m.c);
+  await expect
+    .poll(
+      () =>
+        p.evaluate(() =>
+          window.rewards.map((r) => r.text.toLowerCase()).join(" "),
+        ),
+      { timeout: 12000 },
+    )
+    .toContain("opponent’s extra turn");
+});
+test("idle hints prioritise damage, extra turns, then a legal triple and never play the move", async ({
+  page: p,
+}) => {
+  await p.clock.install();
+  for (const [seed, a, c] of [
+    [4, 1, 2],
+    [6, 41, 42],
+    [5, 1, 2],
+  ]) {
+    await p.goto("/?seed=" + seed + "&speed=0&delay=60000");
+    await expect(p.locator("#cells button")).toHaveCount(64);
+    const suggested = p.locator(".suggested");
+    await p.clock.fastForward(30000);
+    await expect(suggested).toHaveCount(0);
+    await p.clock.fastForward(5100);
+    await expect(suggested).toHaveCount(2);
+    expect(
+      await suggested.evaluateAll((list) =>
+        list.map((el) => Number(el.dataset.index)),
+      ),
+    ).toEqual([a, c]);
+    await expect(p.locator("#turn")).toHaveText("Turn 1");
+    await at(p, a).click();
+    await expect(suggested).toHaveCount(0);
+    await at(p, c).click();
+    await expect(p.locator("#turn")).toHaveText("Turn 2");
+    if (seed === 5) {
+      await p.clock.fastForward(36000);
+      await expect(suggested).toHaveCount(0);
+    }
+  }
 });

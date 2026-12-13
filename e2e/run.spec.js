@@ -50,7 +50,21 @@ test("a real Hall departure, fight, reward, upgrade and resume", async ({
   await p.reload();
   await expect(p.locator("#cells button")).toHaveCount(64);
   expect((await saved(p)).battle).toEqual(r.battle);
+  const board = await p.locator("#board").elementHandle();
   await fight(p, r.battle);
+  expect(await board.evaluate((el) => el.isConnected)).toBe(true);
+  await expect(p.locator("dialog.spoils[open]")).toBeVisible();
+  const won = await saved(p);
+  await expect(p.locator("progress")).toHaveAttribute(
+    "value",
+    String(won.hero.xp),
+  );
+  await expect(p.locator("progress")).toHaveAttribute("max", "40");
+  await expect(p.locator(".earnings img")).toHaveCount(2);
+  await expect(p.locator(".totals")).toContainText("Active relics · 0");
+  await p.reload();
+  await expect(p.locator("#board")).toHaveAttribute("data-phase", "over");
+  expect((await saved(p)).hero).toEqual(won.hero);
   await p.getByText("Return to map").click();
   await p.locator(".actions button").first().click();
   await p.getByText(/^Vitality/).click();
@@ -94,7 +108,10 @@ test("stock, camp recovery and a real final duel carry the build into the next a
   test.setTimeout(90000);
   const shop = fixture("Merchant");
   await resume(p, shop);
+  const shopArt = await p.locator(".stop-art").elementHandle();
   await p.getByText(/^Buy/).first().click();
+  await expect(p.getByText("Sold", { exact: true })).toBeDisabled();
+  expect(await shopArt.evaluate((el) => el.isConnected)).toBe(true);
   await expect(p.locator(".treasure")).toHaveCount(shop.stock.length - 1);
   await p.reload();
   expect((await saved(p)).hero.relics).toContain(shop.stock[0]);

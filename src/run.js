@@ -160,6 +160,7 @@ function advance(r) {
   delete r.stock;
 }
 export function proceed(r) {
+  delete r.finalBoard;
   if (r.phase === "loss") return startFight(r);
   if (r.phase === "Camp")
     r.hp = Math.min(hp(r.hero), r.hp + Math.ceil(hp(r.hero) * 0.4));
@@ -173,6 +174,7 @@ export function checkpoint(r, s) {
     r.battle = s;
     return;
   }
+  r.finalBoard = s;
   delete r.battle;
   if (s.winner !== 0) {
     r.phase = "loss";

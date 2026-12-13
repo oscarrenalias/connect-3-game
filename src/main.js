@@ -17,6 +17,7 @@ import {
   act,
   decide,
   moves,
+  hint,
   replay,
 } from "./engine.js";
 import { scenario } from "./fixtures.js";
@@ -131,7 +132,7 @@ function gallery() {
   );
 }
 if (params.has("run") || params.get("adventure") === "gauntlet") {
-  const run = (await import("./run-view.js")).playRun(params);
+  const run = (await import("./run-view.js")).playRun(params, icon);
   if (run) await duel(run);
 } else if (params.has("map")) (await import("./map-view.js")).showMap(params);
 else if (params.has("gallery")) gallery();
@@ -451,7 +452,38 @@ async function duel(campaign) {
     $("#board").dataset.phase = busy ? "busy" : s.phase;
     $("#board").dataset.actor = s.actor;
   }
+  let hintTimer;
+  function resetHint() {
+    clearTimeout(hintTimer);
+    for (const cell of cells) cell.classList.remove("suggested");
+    if (
+      !s ||
+      busy ||
+      s.actor ||
+      s.phase !== "ready" ||
+      pause.checked ||
+      document.hidden ||
+      $("dialog[open]")
+    )
+      return;
+    hintTimer = setTimeout(() => {
+      if (
+        busy ||
+        pause.checked ||
+        $("dialog[open]") ||
+        focus ||
+        document.hidden
+      )
+        return;
+      const move = hint(s);
+      if (move)
+        for (const i of [move.a, move.c]) cells[i].classList.add("suggested");
+    }, timing.hint);
+  }
+  for (const name of ["pointerdown", "keydown", "visibilitychange"])
+    document.addEventListener(name, resetHint, true);
   function schedule() {
+    resetHint();
     clearTimeout(timer);
     if (busy || pause.checked || $("dialog[open]")) return;
     const stamp = epoch;
@@ -542,6 +574,7 @@ async function duel(campaign) {
   async function resolve(single) {
     const stamp = epoch;
     busy = true;
+    resetHint();
     view();
     while (s.phase === "resolve") {
       const before = s,
@@ -662,6 +695,7 @@ async function duel(campaign) {
     dismiss();
     selected = -1;
     busy = true;
+    resetHint();
     view();
     if (!r) {
       if (
@@ -999,6 +1033,7 @@ async function duel(campaign) {
     $("#abandon").onclick = campaign.abandon;
     if (campaign.enemy) $("#abandon").textContent = "End run";
     reset(campaign.state);
+    campaign.resumeResult?.();
     return;
   }
   $("#settings").insertAdjacentHTML("beforeend", ' <a href="./">Main menu</a>');

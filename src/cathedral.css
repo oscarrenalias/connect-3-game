@@ -32,7 +32,7 @@ body.combat {
 .combat #journal {
   right: 0;
 }
-.combat h1,
+.combat header h1,
 #arena .stats h3,
 #arena .book button,
 #arena .bar,
@@ -42,13 +42,13 @@ body.combat {
 #board {
   position: relative;
 }
-.combat h1 {
+.combat header h1 {
   width: 53%;
   padding: 11px 6px;
   background: linear-gradient(#201b16, #100e0b);
   box-shadow: 0 2px 10px #000b;
 }
-.combat h1:before,
+.combat header h1:before,
 #arena article:after,
 #arena .face:after,
 #arena .stats h3:before,
@@ -66,11 +66,11 @@ body.combat {
   border-width: var(--trim, 14px);
   border-image: var(--frame) 27% fill / var(--trim, 14px) / 0 stretch;
 }
-.combat h1:before {
+.combat header h1:before {
   --trim: 30px;
   --out: 6px;
 }
-.combat h1:after {
+.combat header h1:after {
   content: "";
   position: absolute;
   left: 50%;
@@ -344,16 +344,16 @@ body.combat {
   .combat main {
     padding-top: 22px;
   }
-  .combat h1 {
+  .combat header h1 {
     padding: 9px 2px;
     font-size: clamp(10px, 2.7vw, 15px);
   }
-  .combat h1:after {
+  .combat header h1:after {
     width: 22px;
     height: 22px;
     top: -15px;
   }
-  .combat h1:before {
+  .combat header h1:before {
     --trim: 14px;
     --out: 3px;
   }
@@ -461,4 +461,42 @@ body.combat {
   width: 100%;
   flex: 1;
   align-content: center;
+}
+#arena article:has(.badge.hovered, .badge[aria-expanded="true"]) {
+  z-index: 20;
+  position: relative;
+}
+#arena article:has(.badge[aria-expanded="true"]) .conditions {
+  z-index: 12;
+}
+#arena .book:has(button:only-child):not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse, #382838, #100e0d 75%);
+}
+#arena .book button:only-child {
+  width: 78%;
+  height: auto;
+  min-height: 44px;
+  padding: 8px;
+  flex-direction: row;
+  gap: 10px;
+}
+#cells button.suggested {
+  outline: 2px solid #fff4aa;
+  outline-offset: -4px;
+  box-shadow: inset 0 0 18px #ffbe39;
+  z-index: 3;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #board:not(.still) #cells button.suggested {
+    animation: suggest 1.2s ease-in-out infinite alternate;
+  }
+}
+@keyframes suggest {
+  to {
+    outline-color: #ffa427;
+    box-shadow: inset 0 0 8px #f39220;
+  }
 }

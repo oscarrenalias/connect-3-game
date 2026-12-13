@@ -654,3 +654,11 @@ export function decide(s) {
   }
   return best;
 }
+
+// Visible swaps only. Among non-damaging swaps, score favours extra turns.
+export function hint(s) {
+  if (s.actor || s.phase !== "ready") return null;
+  return (
+    moves(s).sort((a, b) => b.damage - a.damage || b.score - a.score)[0] ?? null
+  );
+}

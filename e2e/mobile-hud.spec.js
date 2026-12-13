@@ -160,6 +160,20 @@ test("multiple badges update, survive replay and restore on undo", async ({
   await expect(mara.locator(".badge")).toHaveCount(2);
   const mark = mara.locator(".debuff");
   await expect(mark.locator("b")).toHaveText("2");
+  await mark.tap();
+  const tip = mark.getByRole("tooltip");
+  await expect(tip).toBeVisible();
+  expect(
+    await tip.evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      return (
+        b.right <= innerWidth &&
+        b.left >= 0 &&
+        el.contains(document.elementFromPoint(b.right - 12, b.top + 24))
+      );
+    }),
+  ).toBe(true);
+  await mark.tap();
   await enemy.locator(".buff").tap();
   await expect(enemy.getByRole("tooltip")).toContainText("5 shield remaining");
   await enemy.locator(".buff").tap();
@@ -351,6 +365,10 @@ test("Gauntlet touch navigation, isolated save and encounter art", async ({
   await p.locator(".available").tap();
   await expect(p.locator("#cells button")).toHaveCount(64);
   await expect(p.locator("article h3").last()).toHaveText("Boneguard");
+  const tray = p.locator(".book").last();
+  expect((await tray.locator("button").boundingBox()).height).toBeLessThan(
+    (await tray.boundingBox()).height * 0.75,
+  );
   await p
     .locator(".portrait")
     .last()
