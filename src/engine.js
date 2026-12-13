@@ -1,4 +1,5 @@
 import {
+  hasDebuff,
   shield,
   curse,
   validStatuses,
@@ -430,7 +431,7 @@ export function step(prev) {
       actor: s.actor,
       healed: caster.hp - old.hp,
       shield: shield(caster) - shield(old),
-      cleansed: Boolean(curse(old) && !curse(caster)),
+      cleansed: hasDebuff(old) && !hasDebuff(caster),
     });
     s.pending = null;
     if (!s.fighters[1 - s.actor].hp) return finish(s, events, s.actor);

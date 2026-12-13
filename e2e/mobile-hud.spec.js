@@ -1,3 +1,4 @@
+import { encounter } from "../src/progression.js";
 import { newHero } from "../src/progression.js";
 import { test, expect } from "@playwright/test";
 import sharp from "sharp";
@@ -384,4 +385,32 @@ test("Gauntlet touch navigation, isolated save and encounter art", async ({
   expect(
     await p.evaluate(() => localStorage.getItem("wardens-hall.v1")),
   ).toBeNull();
+});
+test("Lay on Hands cleanses all debuffs and preserves the shield at full health", async ({
+  page: p,
+}) => {
+  for (const statuses of [
+    { poison: 3, burn: 2, grave_toll: 1 },
+    { poison: 2 },
+    { burn: 1 },
+  ]) {
+    const s = encounter(newHero("Mara"), "witch", 2);
+    Object.assign(s.fighters[0], spells.lay_hands.cost, {
+      statuses: { ...statuses, aegis: 4 },
+    });
+    await open(p, s, "speed=0&delay=60000");
+    const mara = p.locator("article").first();
+    await expect(mara.locator(".debuff")).toHaveCount(
+      Object.keys(statuses).length,
+    );
+    await mara.locator("[data-spell=lay_hands]").tap();
+    await expect(p.locator("#detail")).toContainText(
+      "Heal 6 HP and cleanse all debuffs.",
+    );
+    await p.locator("#cast").tap();
+    await expect(mara.locator(".restoration")).toHaveText("Cleansed");
+    await expect(mara.locator(".debuff")).toHaveCount(0);
+    await expect(mara.locator("[data-status=aegis] b")).toHaveText("4");
+    await expect(mara.locator(".life span")).toHaveText("40 / 40");
+  }
 });
