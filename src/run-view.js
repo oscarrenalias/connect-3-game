@@ -8,12 +8,10 @@ import {
   checkpoint,
   proceed,
   items,
-  invest,
-  equipSpell,
 } from "./run.js";
 import { hp, points, cost, cap } from "./progression.js";
 import { heroes, heroClass, modes } from "./classes.js";
-import { stats } from "./relics.js";
+import { characterSheet, celebrate } from "./development.js";
 import { spells, roster } from "./abilities.js";
 import "./run.css";
 const key = "gauntlet.v1";
@@ -66,7 +64,7 @@ export function playRun(params, icon) {
   }
   const h = run.hero,
     mode = run.difficulty ?? "standard",
-    { unlocks, title, passive } = heroClass(h),
+    { title } = heroClass(h),
     app = document.querySelector("#app");
   const leave = () => location.assign("./");
   function save() {
@@ -112,6 +110,8 @@ export function playRun(params, icon) {
     return div;
   }
   function setup() {
+    panel.className = "run-panel";
+    panel.setAttribute("aria-label", "Choose champion");
     let pick = h.classId ?? "mara";
     const grid = document.createElement("div");
     grid.className = "hero-picks";
@@ -166,80 +166,30 @@ export function playRun(params, icon) {
     );
     panel.showModal();
   }
-  function sheet() {
+  function sheet(finish) {
+    characterSheet({ panel, run, button, icon, item, img, save, end, finish });
+  }
+  function relics() {
     panel.replaceChildren(
       button("Close", () => panel.close()),
       summary(),
     );
-    const intro = document.createElement("p");
-    intro.textContent = title + " · " + modes[mode].name + " · " + passive;
-    panel.append(intro);
-    if (run.phase === "map") {
-      panel.insertAdjacentHTML(
-        "beforeend",
-        `<h2>Attributes · ${points(h)} left</h2><p>${h.level === cap ? "Maximum level" : h.xp + " / " + cost(h.level) + " XP"}</p>`,
-      );
-      for (const [k, [name, effect]] of Object.entries(stats)) {
-        panel.append(
-          button(
-            name +
-              " " +
-              h.stats[k] +
-              " · " +
-              (k === "sorcery" && h.classId === "cael"
-                ? "+1 spell damage or healing every 3 points"
-                : effect),
-            () => {
-              invest(run, k);
-              save();
-              sheet();
-            },
-            !points(h),
-          ),
-        );
-      }
-      panel.insertAdjacentHTML("beforeend", "<h2>Spellbook</h2>");
-      const next = Object.entries(unlocks).find(([, level]) => level > h.level);
-      if (next)
-        panel.insertAdjacentHTML(
-          "beforeend",
-          `<p>Level ${next[1]} · ${spells[next[0]].name} · ${spells[next[0]].description}</p>`,
-        );
-      for (const [i, id] of h.book.entries()) {
-        const select = document.createElement("select");
-        select.setAttribute("aria-label", "Spell " + (i + 1));
-        for (const k of Object.keys(unlocks))
-          if (unlocks[k] <= h.level && (k === id || !h.book.includes(k)))
-            select.add(
-              new Option(
-                spells[k].name + " · " + spells[k].description,
-                k,
-                false,
-                k === id,
-              ),
-            );
-        select.onchange = () => {
-          equipSpell(run, i, select.value);
-          save();
-          sheet();
-        };
-        panel.append(select);
-      }
-    }
-    panel.insertAdjacentHTML("beforeend", "<h2>Active relics</h2>");
-    if (!h.relics.length)
-      panel.append("Defeat elites or visit merchants to collect relics.");
+    if (!h.relics.length) panel.append("No active relics.");
     for (const id of h.relics) panel.append(item(id));
-    if (run.phase === "map") panel.append(button("End run", end));
-    if (!panel.open) panel.showModal();
+    panel.showModal();
   }
   if (run.phase === "map") {
-    const gear = button("Character · " + points(h) + " pts", sheet),
+    const gear = button("", () => sheet()),
       line = summary();
-    panel.onclose = () => {
+    function refresh() {
       line.textContent = summary().textContent;
-      gear.textContent = "Character · " + points(h) + " pts";
-    };
+      gear.textContent = points(h)
+        ? "Character · Spend " + points(h) + " pts"
+        : "Character";
+      gear.classList.toggle("unspent", points(h) > 0);
+    }
+    refresh();
+    panel.onclose = refresh;
     const chooser = button("", setup);
     const current = h.classId ?? "mara";
     chooser.innerHTML = `<img alt="" src="${img(current + "-idle")}"><span><strong>Choose champion</strong><small>${title} · ${modes[mode].name}</small></span><b aria-hidden="true">›</b>`;
@@ -270,7 +220,7 @@ export function playRun(params, icon) {
       'url("' + img(i < 0 ? "throne" : "land-" + i) + '")',
     );
     document.querySelector("h1").textContent = region;
-    const relicButton = button("Relics · " + h.relics.length, sheet);
+    const relicButton = button("Relics · " + h.relics.length, relics);
     relicButton.className = "relic-list";
     if (h.relics.length) relicButton.prepend(item(h.relics.at(-1)).firstChild);
     return {
@@ -320,22 +270,46 @@ export function playRun(params, icon) {
         .append(" · Turn " + b.turn + " · Best chain " + b.longest);
     }
     if (!loss && d.drop) dialog.append("New relic activated", item(d.drop));
-    dialog.append(
-      button(
-        loss
-          ? "Retry"
+    function finish() {
+      proceed(run);
+      reload();
+    }
+    const leveled = !loss && d.previous?.level < h.level;
+    const advance = button(
+      loss
+        ? "Retry"
+        : leveled
+          ? "Level up · Allocate points"
           : boss
             ? "Begin ascent " + (run.cycle + 1)
             : "Return to map",
-        () => {
-          proceed(run);
-          reload();
-        },
-      ),
+      finish,
     );
+    advance.className = "advance";
+    dialog.append(advance);
     if (loss) dialog.append(button("End run", end));
+    else if (!leveled) {
+      dialog.append(button("Character · " + points(h) + " pts", () => sheet()));
+      panel.onclose = () => {
+        dialog.querySelector(".totals span").textContent =
+          run.hp + " / " + hp(h) + " HP";
+        dialog.lastElementChild.textContent =
+          "Character · " + points(h) + " pts";
+      };
+    }
     document.body.append(dialog);
     dialog.showModal();
+    if (!loss && d.previous && d.previous.level < cap) {
+      celebrate(
+        dialog,
+        h,
+        d.previous,
+        () => sheet(finish),
+        params.get("speed") === "0" ||
+          document.querySelector("#speed")?.value === "0" ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches,
+      );
+    }
   }
   // Old saves may have settled rewards without a final board.
   if (["win", "loss"].includes(run.phase)) {

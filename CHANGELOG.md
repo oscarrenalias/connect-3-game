@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Gauntlet victories now highlight level gains, spell unlocks and point allocation. Review a draft before confirming, or spend points later on the map.
+- The Hollow King shows his Eclipse countdown beside his portrait. A three-dimensional eclipse marks the strike. Existing saves and combat rules are unchanged.
+
 - The first map now shows a Choose champion portrait. Compare starting costs, spell effects, HP and passives before confirming. Rhea and Orin each add eight class spells and four portrait states. Existing saves retain their champion and difficulty.
 
 - A deadlocked board now announces the reshuffle, flips tiles in a diagonal wave and records the reason in the battle log. Reduced motion displays a static notice.

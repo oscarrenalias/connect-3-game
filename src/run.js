@@ -208,6 +208,7 @@ export function checkpoint(r, s) {
   const gold = Math.floor(
     (f.C + 10 + r.node.row) * (h.relics.includes("scarab") ? 1.5 : 1),
   );
+  const previous = { level: h.level, xp: h.xp };
   h.xp += xp;
   h.gold += gold;
   h.wins++;
@@ -230,7 +231,7 @@ export function checkpoint(r, s) {
   );
   const drop = elite ? pool(r)[0] : null;
   if (drop) acquire(r, drop);
-  r.reward = { xp, gold, drop, heal: r.hp - f.hp };
+  r.reward = { previous, xp, gold, drop, heal: r.hp - f.hp };
   r.phase = "win";
 }
 export function invest(r, key) {

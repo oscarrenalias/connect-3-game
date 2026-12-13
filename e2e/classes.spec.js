@@ -66,12 +66,20 @@ test("Sorcerer converts mana, keeps the turn and finishes a burning foe", async 
   await hero.locator("[data-spell=bolt]").tap();
   await p.locator("#cast").tap();
   await expect(p.locator("dialog.spoils[open]")).toBeVisible();
-  await p.getByText("Return to map").tap();
+  await expect(p.locator(".level-gift")).toContainText("+3 attribute points");
+  await p.getByLabel("Increase Sorcery").tap();
+  await p.getByLabel("Increase Sorcery").tap();
+  await p.getByLabel("Increase Sorcery").tap();
+  await expect(p.locator(".trait.earned")).toContainText("+1 bonus");
+  await p.getByText("Discard edits").tap();
+  await expect(p.getByText("Character · Spend 3 pts")).toBeVisible();
   await expect(p.locator(".select-hero")).toHaveCount(0);
   await p.getByRole("button", { name: /Character/ }).tap();
-  const slot = p.getByLabel("Spell 1");
-  await expect(slot.locator("option[value=lance]")).toHaveCount(0);
-  await slot.selectOption("leech");
+  await p.getByText("Spellbook", { exact: true }).tap();
+  await expect(p.getByLabel("Equip Sun Lance")).toHaveCount(0);
+  await p.getByLabel("Equip Siphon").selectOption("0");
+  await p.getByText("Confirm", { exact: true }).tap();
+  await expect(p.locator(".development")).toBeHidden();
   expect((await saved(p)).hero.book[0]).toBe("leech");
 });
 test("original map save stays Paladin on Standard and cancelling keeps it intact", async ({

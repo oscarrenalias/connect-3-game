@@ -415,6 +415,7 @@ function finish(s, events, winner) {
   events.push({ type: "victory", winner });
   return { state: s, events };
 }
+export const eclipseDamage = (king) => (king.hp * 2 <= king.max ? 10 : 7);
 export function step(prev) {
   requireValid(prev.phase === "resolve");
   const s = {
@@ -501,7 +502,8 @@ export function step(prev) {
     if (caster.guardWait) caster.guardWait--;
     if (caster.eclipse && --caster.eclipse === 0) {
       const target = s.fighters[0];
-      hurt(target, caster.hp * 2 <= caster.max ? 10 : 7);
+      const damage = eclipseDamage(caster);
+      events.push({ type: "eclipse", damage, lost: hurt(target, damage) });
       caster.eclipse = 3;
       if (!target.hp) return finish(s, events, 1);
     }

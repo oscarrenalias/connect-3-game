@@ -1,3 +1,4 @@
+import { eclipseScene } from "./eclipse.js";
 import {
   WebGLRenderer,
   Scene,
@@ -50,7 +51,12 @@ export async function scene(canvas, manifest) {
   }
   new ResizeObserver(resize).observe(canvas);
   resize();
+  let eclipse;
   function frame(board, events = [], t = 1) {
+    if (events.some((e) => e.type === "eclipse")) {
+      eclipse ??= eclipseScene(world);
+      eclipse(t);
+    } else eclipse?.(0);
     const clear = events.find((e) => e.type === "clear")?.cells || [];
     const shuffle = events.find((e) => e.type === "shuffle");
     const swap = events.find((e) => e.type === "swap");

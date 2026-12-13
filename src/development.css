@@ -1,0 +1,206 @@
+dialog.run-panel.development[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  width: min(600px, 96vw);
+  height: min(790px, 94dvh);
+  max-height: 96dvh;
+  padding: clamp(10px, 2vw, 20px);
+  overflow: hidden;
+  background: radial-gradient(ellipse at top, #45311e, #181210 52%, #0d0b10);
+}
+.development .identity {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 14px;
+  padding-bottom: 10px;
+  color: #edcf98;
+}
+.identity img {
+  width: clamp(60px, 12vh, 94px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: top;
+  border: 2px solid #a87d45;
+  border-radius: 50%;
+}
+.development .identity h2 {
+  margin: 3px 0;
+  font-size: clamp(19px, 4vw, 27px);
+  color: #fff2cf;
+}
+.identity small,
+.spell-card small {
+  display: block;
+  color: #ffce71;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-size: 12px;
+}
+.development nav,
+.development .decision {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.development nav button,
+.development .decision button {
+  font: clamp(13px, 3vw, 16px) Georgia;
+  padding: 11px 2px;
+  flex: 1;
+}
+.development .decision strong {
+  flex: 1;
+  font-size: 14px;
+  color: #ffdc91;
+}
+.development button[aria-pressed="true"],
+.development .decision button:last-child,
+.mapping .actions button.unspent {
+  background: linear-gradient(#785328, #372010);
+  border-color: #ffcf77;
+  color: #fff4d8;
+  box-shadow: inset 0 0 10px #dca14433;
+}
+.development .folio {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 7px 3px;
+  text-align: left;
+  scrollbar-color: #956d39 #130e0c;
+}
+.folio p,
+.trait small {
+  font: 14px/1.35 Georgia;
+  color: #decdb5;
+  margin: 5px 0;
+  display: block;
+}
+.level-gift {
+  text-align: center;
+  background: #ffb23810;
+  color: #ffda8e;
+  border-block: 1px solid #93632b;
+  padding: 9px;
+}
+.trait {
+  display: grid;
+  grid-template-columns: 30px 1fr 38px 38px;
+  align-items: center;
+  gap: 6px;
+  border-bottom: 1px solid #6f5337;
+  padding: 7px 0;
+}
+.trait img {
+  width: 30px;
+}
+.trait button {
+  padding: 0;
+  height: 40px;
+  font-size: 22px;
+}
+.trait b {
+  color: #ffd590;
+}
+.trait.earned b,
+.trait.earned .ticks span {
+  color: #96ebab;
+}
+.ticks {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font: 12px Georgia;
+  color: #e5c290;
+  flex-wrap: wrap;
+}
+.ticks i {
+  width: 12px;
+  height: 5px;
+  background: #574334;
+}
+.ticks i.lit {
+  background: #ffcd71;
+}
+.spell-card {
+  padding: 10px;
+  margin: 6px 0;
+  border: 1px solid #986d3a;
+  background: #281a12;
+}
+.spell-card strong {
+  color: #ffe6aa;
+}
+.spell-card span {
+  float: right;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.spell-card p {
+  clear: both;
+}
+.spell-card.locked {
+  background: #100f11;
+  border-color: #514237;
+}
+.spell-card small {
+  margin-bottom: 5px;
+}
+.spoils.ascended #verdict {
+  color: #fff2ae;
+  text-shadow: 0 0 16px #f4a12d;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ascended .crest {
+    animation: ascend 0.8s ease-out both;
+  }
+  .ascended #verdict {
+    animation: ascend 0.55s ease-out both;
+  }
+}
+@keyframes ascend {
+  0% {
+    transform: scale(0.8);
+  }
+  45% {
+    transform: scale(1.13);
+    filter: drop-shadow(0 0 17px #ffbb39);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.won-summary {
+  text-align: center;
+  margin: 0 0 7px;
+  font-size: 14px;
+  color: #edcf98;
+}
+.development .identity h2 {
+  text-align: left;
+  letter-spacing: 0.07em;
+}
+.development .decision {
+  border-top: 1px solid #6f5337;
+  padding-top: 4px;
+}
+.development .decision button {
+  min-height: 44px;
+}
+@media (max-height: 460px) {
+  .development .identity img {
+    width: 44px;
+  }
+  .development .identity h2 {
+    display: inline;
+    font-size: 14px;
+    margin-left: 6px;
+  }
+  .development .identity {
+    padding: 0;
+  }
+  .development .identity small {
+    display: inline;
+  }
+}

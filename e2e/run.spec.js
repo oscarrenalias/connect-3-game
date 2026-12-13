@@ -47,6 +47,7 @@ test("a real Hall departure, fight, reward, upgrade and resume", async ({
   await p.locator(".available").click();
   await expect(p.locator("#cells button")).toHaveCount(64);
   const r = await saved(p);
+  await expect(p.locator(".eclipse-clock")).toHaveCount(0);
   await p.reload();
   await expect(p.locator("#cells button")).toHaveCount(64);
   expect((await saved(p)).battle).toEqual(r.battle);
@@ -65,11 +66,17 @@ test("a real Hall departure, fight, reward, upgrade and resume", async ({
   await p.reload();
   await expect(p.locator("#board")).toHaveAttribute("data-phase", "over");
   expect((await saved(p)).hero).toEqual(won.hero);
-  await p.getByText("Return to map").click();
-  await p.locator(".actions button").first().click();
-  await p.getByText(/^Vitality/).click();
-  await p.getByLabel("Spell 1").selectOption("lance");
-  await p.getByText("Close", { exact: true }).click();
+  await expect(p.locator(".identity")).toContainText("Level up!");
+  await p.getByLabel("Increase Vitality").click();
+  await expect(p.locator(".health")).toContainText("/44 HP");
+  await p.getByLabel("Decrease Vitality").click();
+  await expect(p.locator(".health")).toContainText("/42 HP");
+  await p.getByLabel("Increase Vitality").click();
+  await p.getByText("Review spell").click();
+  await p.getByLabel("Equip Sun Lance").selectOption("0");
+  expect((await saved(p)).hero).toEqual(won.hero);
+  await p.getByText("Confirm", { exact: true }).click();
+  await expect(p.getByText("Character · Spend 2 pts")).toBeVisible();
   await p.reload();
   await expect(p.locator(".passed")).toHaveCount(1);
   expect((await saved(p)).hero.book[0]).toBe("lance");
@@ -130,7 +137,9 @@ test("stock, camp recovery and a real final duel carry the build into the next a
   await expect(p.locator(".treasure")).toHaveCount(r.hero.relics.length);
   await p.getByText("Close", { exact: true }).click();
   await fight(p, r.battle);
-  await p.getByText("Begin ascent 2").click();
+  if ((await saved(p)).hero.level > r.hero.level)
+    await p.getByText("Decide later").click();
+  else await p.getByText("Begin ascent 2").click();
   await expect(p.locator(".journey")).toContainText("Step 0");
   expect((await saved(p)).hero.relics).toEqual(r.hero.relics);
 });
