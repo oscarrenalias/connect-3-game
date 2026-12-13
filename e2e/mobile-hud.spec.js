@@ -223,13 +223,29 @@ test("multiple badges update, survive replay and restore on undo", async ({
   await p.fill("#f0cursed", "3");
   await p.click("#apply");
   await expect(mark.locator("b")).toHaveText("3");
-  await p.keyboard.press("Escape");
-  await p.setViewportSize({ width: 1280, height: 800 });
-  await expect(p.locator(".stat img:visible")).toHaveCount(12);
-  await expect(p.locator(".battle-gold")).toBeHidden();
-  const face = await mara.locator(".face").boundingBox();
-  const badge = await mark.boundingBox();
-  expect(badge.y + badge.height).toBeLessThanOrEqual(face.y + face.height);
+});
+test.describe("Desktop combat", () => {
+  test.use({
+    viewport: { width: 1280, height: 800 },
+    isMobile: false,
+    hasTouch: false,
+    deviceScaleFactor: 1,
+  });
+  test("both gold counters stay visible and effects overlay the portrait", async ({
+    page: p,
+  }) => {
+    const s = equip(start(2, 40));
+    s.fighters[0].statuses = { grave_toll: 2, aegis: 3 };
+    await open(p, s, "delay=60000&speed=0");
+    const mara = p.locator("article").first(),
+      mark = mara.locator(".debuff");
+    await expect(mark).toBeVisible();
+    await expect(p.locator(".stat img:visible")).toHaveCount(12);
+    await expect(p.locator(".battle-gold")).toBeHidden();
+    const face = await mara.locator(".face").boundingBox();
+    const badge = await mark.boundingBox();
+    expect(badge.y + badge.height).toBeLessThanOrEqual(face.y + face.height);
+  });
 });
 test("touch selection and a five-match show a ring, the bonus payout and one short award", async ({
   page: p,
