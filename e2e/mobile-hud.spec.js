@@ -30,10 +30,24 @@ test("mobile portraits, all counters and spell costs paint without background im
     content: "#arena .face,#arena .icon {background-image:none!important}",
   });
   await expect(p.locator(".face img")).toHaveCount(2);
-  await expect(p.locator(".stat img")).toHaveCount(12);
+  await expect(p.locator(".stat img:visible")).toHaveCount(10);
+  const gold = p.locator(".battle-gold");
+  await expect(gold).toHaveText("9");
+  await expect(gold.locator("img")).toHaveAccessibleName("Gold");
+  for (const panel of await p.locator("article").all()) {
+    const icons = panel.locator(".stat img:visible");
+    await expect(icons).toHaveCount(5);
+    expect(
+      new Set(
+        await icons.evaluateAll((els) =>
+          els.map((el) => el.getBoundingClientRect().top),
+        ),
+      ).size,
+    ).toBe(1);
+  }
   await expect(p.locator(".price img")).toHaveCount(14);
   const boxes = await p
-    .locator("#arena article img")
+    .locator("#arena article img:visible, .battle-gold img")
     .evaluateAll(async (images) => {
       await Promise.all(images.map((i) => i.decode()));
       return images.map((i) => {
@@ -70,7 +84,14 @@ for (const [id, stats, label] of [
       const s = equip(start(2, 40));
       Object.assign(s.fighters[0], stats, spells[id].cost);
       await open(p, s);
+      const bounds = () =>
+        p.locator("#board").evaluate((el) => {
+          const { x, y, width, height } = el.getBoundingClientRect();
+          return [x + scrollX, y + scrollY, width, height];
+        });
+      const before = await bounds();
       await p.locator('[data-spell="' + id + '"]').tap();
+      expect(await bounds()).toEqual(before);
       await p.evaluate(() => {
         const canvas = document.querySelector("canvas");
         const image = canvas.toDataURL();
@@ -91,6 +112,7 @@ for (const [id, stats, label] of [
       await expect(feedback).toBeVisible();
       await expect(p.locator("#turn")).toHaveText("Turn 2");
       expect(await p.evaluate(() => window.changed)).toBe(false);
+      expect(await bounds()).toEqual(before);
       await p.click("#debug");
       await p.click("#undo");
       await expect(p.locator(".restoration")).toHaveCount(0);
@@ -127,7 +149,10 @@ test("tap the Warden's actual curse, inspect the escape and cleanse it", async (
   const b = await mark.boundingBox();
   const stats = await p.locator(".stats").first().boundingBox();
   const book = await p.locator(".book").first().boundingBox();
-  expect(b.y).toBeGreaterThanOrEqual(stats.y + stats.height - 1);
+  expect(b.x).toBeGreaterThanOrEqual(stats.x);
+  expect(b.y).toBeGreaterThanOrEqual(stats.y);
+  expect(b.y + b.height).toBeLessThanOrEqual(stats.y + stats.height + 1);
+  await expect(mark.locator(".badge-name")).toBeHidden();
   expect(b.y + b.height).toBeLessThanOrEqual(book.y + 1);
   await mark.tap();
   const tip = mark.getByRole("tooltip");
@@ -198,6 +223,29 @@ test("multiple badges update, survive replay and restore on undo", async ({
   await p.fill("#f0cursed", "3");
   await p.click("#apply");
   await expect(mark.locator("b")).toHaveText("3");
+});
+test.describe("Desktop combat", () => {
+  test.use({
+    viewport: { width: 1280, height: 800 },
+    isMobile: false,
+    hasTouch: false,
+    deviceScaleFactor: 1,
+  });
+  test("both gold counters stay visible and effects overlay the portrait", async ({
+    page: p,
+  }) => {
+    const s = equip(start(2, 40));
+    s.fighters[0].statuses = { grave_toll: 2, aegis: 3 };
+    await open(p, s, "delay=60000&speed=0");
+    const mara = p.locator("article").first(),
+      mark = mara.locator(".debuff");
+    await expect(mark).toBeVisible();
+    await expect(p.locator(".stat img:visible")).toHaveCount(12);
+    await expect(p.locator(".battle-gold")).toBeHidden();
+    const face = await mara.locator(".face").boundingBox();
+    const badge = await mark.boundingBox();
+    expect(badge.y + badge.height).toBeLessThanOrEqual(face.y + face.height);
+  });
 });
 test("touch selection and a five-match show a ring, the bonus payout and one short award", async ({
   page: p,
@@ -433,6 +481,7 @@ for (const [width, height] of [
       enter(r, "0-0");
       r.battle.fighters[1].loadout = ["crush", "ruin"];
       await p.goto("/");
+      let original;
       for (const effects of [false, true]) {
         if (effects) r.battle.fighters[0].statuses = { aegis: 4, burn: 2 };
         await p.evaluate(
@@ -445,6 +494,8 @@ for (const [width, height] of [
         const board = p.locator("#board");
         await expect(board).toBeInViewport({ ratio: 0.999 });
         const box = await board.boundingBox();
+        if (effects) expect(box).toEqual(original);
+        else original = box;
         expect(box.y + box.height).toBeLessThanOrEqual(height - 6);
         expect(Math.abs(box.width - box.height)).toBeLessThan(1);
         expect(box.width / 8).toBeGreaterThanOrEqual(32);

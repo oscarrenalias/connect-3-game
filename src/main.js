@@ -156,6 +156,10 @@ async function duel(campaign) {
     .map(([id, f]) => '<option value="' + id + '">' + f.name + "</option>")
     .join("");
   const frame = await scene($("canvas"), manifest);
+  const battleGold = document.createElement("span");
+  battleGold.className = "battle-gold";
+  battleGold.innerHTML = icon("C") + "<span></span>";
+  $("#status").after(battleGold);
   const panels = [...document.querySelectorAll("article")];
   const cells = Array.from({ length: 64 }, (_, i) => {
     const btn = document.createElement("button");
@@ -165,7 +169,7 @@ async function duel(campaign) {
   });
   for (const el of panels)
     el.innerHTML =
-      '<div class="face"><img class="portrait" alt="" draggable="false"></div><div class="stats"><h3></h3><div class="life"><div class="bar"><i></i></div><span></span></div><div class="resources"></div><div class="counters"></div></div><div class="conditions"></div><div class="book"></div>';
+      '<div class="face"><img class="portrait" alt="" draggable="false"></div><div class="stats"><h3></h3><div class="life"><div class="bar"><i></i></div><span></span></div><div class="combat-resources"><div class="resources"></div><div class="counters"></div></div></div><div class="conditions"></div><div class="book"></div>';
   let s,
     initial,
     actions,
@@ -431,6 +435,7 @@ async function duel(campaign) {
         );
       }
     });
+    battleGold.lastElementChild.textContent = s.fighters[0].C;
     drawMagic();
     const status = $("#status"),
       over = s.phase === "over";
