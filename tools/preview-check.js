@@ -127,12 +127,17 @@ try {
   const runUrl = new URL("?run&seed=90", base);
   if (revision) runUrl.searchParams.set("build", revision);
   await page.goto(runUrl.href);
+  // Entering combat reloads the map. Finish the cold chooser request first.
+  const choice = page.locator(".select-hero img");
+  await expect(choice).toHaveAttribute("src", /mara-idle\.webp/);
+  await choice.evaluate((img) => img.decode());
   await page.locator(".stop.available").click();
   await expect(page.locator("article h3").last()).toHaveText("Boneguard");
-  await page
-    .locator(".portrait")
-    .last()
-    .evaluate((i) => i.decode());
+  const portraits = page.locator("#arena img.portrait");
+  await expect(portraits).toHaveCount(2);
+  await portraits.evaluateAll((imgs) =>
+    Promise.all(imgs.map((i) => i.decode())),
+  );
   await expect(page.locator("#cells button")).toHaveCount(64);
   assert.deepEqual(errors, []);
   console.log(

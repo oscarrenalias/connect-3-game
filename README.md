@@ -2,7 +2,7 @@
 
 ## Play the Gauntlet
 
-Choose **The Gauntlet** from the Hall or open [the run](https://renalias.net/connect-3-game/?run). Before your first fight, press **Paladin · Standard · Change** to choose Mara or Cael and a difficulty. Confirm, then select the glowing swords. You can also start directly as Mara on Standard. Between fights use **Character** to spend points, change spells and inspect relics. All relics are active. Camps heal 40% and elites grant relics. Watch the Hollow King’s Eclipse countdown.
+Choose **The Gauntlet** from the Hall or open [the run](https://renalias.net/connect-3-game/?run). Before your first fight, press **Choose champion** to preview each champion’s HP, passive and starting spells. Pick Mara, Cael, Rhea or Orin and a difficulty. Confirm, then select the glowing swords. You can also start directly as Mara on Standard. Between fights use **Character** to spend points, change spells and inspect relics. All relics are active. Camps heal 40% and elites grant relics. Watch the Hollow King’s Eclipse countdown.
 
 Progress saves locally after each action. Retry restores the pre-fight character on a fresh board. **End run** erases this Gauntlet only. Your original Hall character and the map preview remain independent. To reproduce a route on an empty slot, use `?run&seed=90`. A saved run takes priority.
 
@@ -15,6 +15,8 @@ Victory shows the rewards above your level progress and current totals. **Active
 ## Gauntlet classes and difficulty
 
 Cael converts green mana into red with Flux and keeps the turn. Use Cinder to burn an enemy, then cast Bolt or Comet before the fire fades. His Conduit grants one more blue mana per blue line. Mara starts with eight more HP and can heal and cleanse immediately once she has enough mana.
+
+Rhea the Rogue can follow Sting with Ambush for 9 damage. While poison lasts, each skull line deals 2 extra damage. Orin the Necromancer can use Raise to complete a skull line and regain 1 HP. Tithe spends 3 HP even through shield, so keep Drain ready.
 
 Gentle adds opening protection and faster recovery. Veteran makes enemy direct spells stronger. Class and difficulty stay with your run through retries and subsequent ascents. Existing saves use Mara on Standard.
 

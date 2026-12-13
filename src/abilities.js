@@ -18,6 +18,22 @@ function enemy(name, role, portrait, hp, guard, spells) {
   return { name, role, portrait, hp, guard, spells };
 }
 export const roster = {
+  rhea: {
+    name: "Rhea",
+    role: "Rogue of the Briar",
+    portrait: "rhea",
+    hp: 34,
+    guard: 0.85,
+    spells: ["sting", "feint", "ambush", "veil"],
+  },
+  orin: {
+    name: "Orin",
+    role: "Keeper of the Dead",
+    portrait: "orin",
+    hp: 36,
+    guard: 0.8,
+    spells: ["raise", "tithe", "drain", "ossuary"],
+  },
   cael: {
     name: "Cael",
     role: "Sorcerer of the Meridian",
@@ -93,6 +109,124 @@ function ability(
   return { name, icon, cost, description, effects, target, retain };
 }
 export const spells = {
+  sting: ability(
+    "Sting",
+    "✧",
+    { G: 5 },
+    "Poison the foe for 2 damage after each of their next 3 actions.",
+    [{ status: "poison", duration: 3 }],
+  ),
+  feint: ability(
+    "Feint",
+    "✦",
+    { B: 6 },
+    "Deal 2 damage and keep your turn.",
+    [{ hit: 2 }],
+    "none",
+    true,
+  ),
+  ambush: ability(
+    "Ambush",
+    "✥",
+    { R: 6 },
+    "Deal 4 damage. A critical hit deals 9 if the foe is poisoned.",
+    [{ hit: 4, poisoned: 9 }],
+  ),
+  veil: ability(
+    "Veil",
+    "◇",
+    { Y: 5 },
+    "Gain 3 shield and cleanse all debuffs.",
+    [{ cleanse: true }, { shield: 3 }],
+  ),
+  antidote: ability(
+    "Remedy",
+    "✚",
+    { G: 4, Y: 3 },
+    "Heal 5 HP and cleanse all debuffs.",
+    [{ heal: 5 }, { cleanse: true }],
+  ),
+  cripple: ability(
+    "Sap",
+    "❆",
+    { B: 5, G: 3 },
+    "Deal 5 damage and drain up to 2 mana of each colour.",
+    [{ hit: 5 }, { freeze: true }],
+  ),
+  dispatch: ability(
+    "Expose",
+    "✥",
+    { Y: 6, R: 3 },
+    "Deal 7 damage, or 12 if the foe has half HP or less.",
+    [{ hit: 7, execute: 12 }],
+  ),
+  flurry: ability(
+    "Flurry",
+    "✦",
+    { R: 7, B: 6 },
+    "Deal 7 damage, or 11 against poison. Keep your turn.",
+    [{ hit: 7, poisoned: 11 }],
+    "none",
+    true,
+  ),
+  raise: ability(
+    "Raise",
+    "✧",
+    { G: 6, Y: 3 },
+    "Turn one coloured mana gem into a skull. Any matches resolve immediately.",
+    [{ raise: true }],
+    "gem",
+  ),
+  tithe: ability(
+    "Tithe",
+    "✥",
+    { R: 6 },
+    "Spend 3 HP to deal 8 damage. Requires at least 4 HP.",
+    [{ sacrifice: 3 }, { hit: 8 }],
+  ),
+  drain: ability(
+    "Drain",
+    "◑",
+    { B: 6, G: 3 },
+    "Deal 4 damage and heal by HP drained.",
+    [{ hit: 4, drain: true }],
+  ),
+  ossuary: ability("Bone Ward", "◇", { Y: 6 }, "Gain 4 shield.", [
+    { shield: 4 },
+  ]),
+  pyre: ability(
+    "Pyre",
+    "♨",
+    { G: 6, R: 3 },
+    "Turn a skull into an Ember Skull and keep your turn.",
+    [{ ignite: true }],
+    "skull",
+    true,
+  ),
+  pact: ability(
+    "Pact",
+    "☾",
+    { Y: 6 },
+    "Spend 2 HP for 4 red and 4 blue mana. Keep your turn.",
+    [{ sacrifice: 2 }, { mana: { R: 4, B: 4 } }],
+    "none",
+    true,
+  ),
+  hunger: ability(
+    "Hunger",
+    "◑",
+    { B: 7, G: 4 },
+    "Deal 7 damage and heal by HP drained.",
+    [{ hit: 7, drain: true }],
+  ),
+  requiem: ability(
+    "Requiem",
+    "☄",
+    { Y: 6, R: 6 },
+    "Cleanse all debuffs and clear a row for resources and skull damage.",
+    [{ cleanse: true }, { row: true }],
+    "row",
+  ),
   bolt: ability(
     "Bolt",
     "ϟ",
@@ -296,6 +430,8 @@ export function targets(board, id) {
   switch (spells[id].target) {
     case "row":
       return [0, 1, 2, 3, 4, 5, 6, 7];
+    case "gem":
+      return board.flatMap((t, i) => ("RBGY".includes(t) ? [i] : []));
     case "skull":
       return board.flatMap((t, i) => (t === "S" ? [i] : []));
     default:
@@ -320,6 +456,7 @@ export function blocked(s, id, side = s.actor) {
     if (shield(f)) return "Armour still active";
   }
   if (Object.entries(cost).some(([t, n]) => f[t] < n)) return "Need more mana";
+  if (effects.some((e) => e.sacrifice >= f.hp)) return "Not enough HP";
   if (effects.some((e) => e.status && count(foe, e.status)))
     return "Already afflicted";
   const healing = effects.some((e) => e.heal),
@@ -332,10 +469,12 @@ export function blocked(s, id, side = s.actor) {
     return "Shield full";
   if (healing && full && !effects.some((e) => e.shield)) return "Health full";
   if (effects.some((e) => e.curse) && curse(foe)) return "Already cursed";
-  if (!targets(s.board, id).length) return "No ordinary skull";
+  if (!targets(s.board, id).length)
+    return spells[id].target === "gem" ? "No mana gem" : "No ordinary skull";
   return side !== s.actor ? "Waiting for turn" : "";
 }
 export function power(effect, foe) {
+  if (effect.poisoned && count(foe, "poison")) return effect.poisoned;
   if (effect.burning && count(foe, "burn")) return effect.burning;
   return effect.execute && foe.hp * 2 <= foe.max ? effect.execute : effect.hit;
 }
@@ -346,6 +485,8 @@ export function applyEffects(s, { spell, target }) {
     foe = s.fighters[1 - s.actor];
   s.extra = spells[spell].retain;
   for (const e of spells[spell].effects) {
+    if (e.raise) s.board[target] = "S";
+    if (e.sacrifice) caster.hp -= e.sacrifice;
     if (e.hit) {
       const lost = hurt(foe, power(e, foe) + potency(caster));
       if (e.drain) caster.hp = Math.min(caster.max, caster.hp + lost);

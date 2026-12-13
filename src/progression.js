@@ -20,7 +20,7 @@ export const points = (h) =>
   3 * (h.level - 1) - Object.values(h.stats).reduce((a, b) => a + b, 0);
 export function newHero(name, classId = "mara") {
   const hero = {
-    ...(classId === "cael" ? { classId } : {}),
+    ...(classId !== "mara" ? { classId } : {}),
     name: name.trim(),
     level: 1,
     xp: 0,

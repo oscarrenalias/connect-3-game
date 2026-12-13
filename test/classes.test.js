@@ -76,16 +76,51 @@ for (const id of Object.keys(heroes.cael.unlocks))
       expect(foe.hp).toBe(e.hp - (id === "bolt" ? 8 : 15));
     if (id === "tempest") expect(out.actor).toBe(0);
   });
-test("balance CLI completes both classes in all three modes", () => {
+test("balance CLI completes all four classes in all three modes", () => {
   const rows = execFileSync(process.execPath, ["tools/balance.js", "1"], {
     encoding: "utf8",
   })
     .trim()
     .split("\n")
     .map((x) => JSON.parse(x));
-  expect(rows).toHaveLength(6);
+  expect(rows).toHaveLength(12);
   for (const r of rows) {
     expect(r.complete).toBe(1);
     expect(r.retries).toBe(Object.values(r.losses).reduce((a, b) => a + b, 0));
   }
 }, 30000);
+test("Orin restores a targeted Raise, resolves the skull line at depth one and heals", () => {
+  const s = encounter(newHero("Orin", "orin"), "witch", 1);
+  Object.assign(s.fighters[0], { G: 6, Y: 3, hp: 20 });
+  for (const target of [3, 6, 15])
+    expect(act(s, { spell: "raise", target })).toBeNull();
+  const pending = act(s, { spell: "raise", target: 10 }).state;
+  const { state, events } = settle(restore(pending));
+  expect(state).toEqual(settle(pending).state);
+  expect(events.find((e) => e.type === "match").depth).toBe(1);
+  expect(state.fighters[0].hp).toBe(21);
+  expect(state.fighters[1].hp).toBeLessThan(s.fighters[1].hp);
+});
+test("Tithe bypasses shield and refuses lethal payment", () => {
+  const s = encounter(newHero("Orin", "orin"), "witch", 1);
+  Object.assign(s.fighters[0], { R: 6, hp: 3, statuses: { aegis: 4 } });
+  const action = { spell: "tithe", target: null };
+  expect(act(s, action)).toBeNull();
+  s.fighters[0].hp = 4;
+  const [f, e] = settle(act(s, action).state).state.fighters;
+  expect(f).toMatchObject({ hp: 1, R: 0, statuses: { aegis: 4 } });
+  expect(e.hp).toBe(s.fighters[1].hp - 8);
+});
+test("Rhea benefits from poison on both skull matches and Ambush", () => {
+  const s = encounter(newHero("Rhea", "rhea"), "witch", 1);
+  s.fighters[0].R = 6;
+  const damage = (action) =>
+    s.fighters[1].hp - settle(act(s, action).state).state.fighters[1].hp;
+  const swap = { a: 17, c: 18 },
+    cast = { spell: "ambush", target: null };
+  expect(damage(swap)).toBe(3);
+  expect(damage(cast)).toBe(4);
+  s.fighters[1].statuses.poison = 3;
+  expect(damage(swap)).toBe(5);
+  expect(damage(cast)).toBe(9);
+});

@@ -433,13 +433,13 @@ export function step(prev) {
       type: "effect",
       ...s.pending,
       actor: s.actor,
-      healed: caster.hp - old.hp,
+      healed: Math.max(0, caster.hp - old.hp),
       shield: shield(caster) - shield(old),
       cleansed: hasDebuff(old) && !hasDebuff(caster),
     });
     s.pending = null;
     if (!s.fighters[1 - s.actor].hp) return finish(s, events, s.actor);
-    if (!row) s.depth = 1;
+    if (!row && !runs(s.board).length) s.depth = 1;
   }
   const groups = row ? [] : runs(s.board);
   if (s.version >= 3)
@@ -474,7 +474,7 @@ export function step(prev) {
     if (damage) {
       const lost = hurt(
         target,
-        damage + (s.version === 5 ? strike(actor, groups, s.board) : 0),
+        damage + (s.version === 5 ? strike(actor, groups, s.board, target) : 0),
       );
       if (target.hp && count(target, "thorns")) hurt(actor, 2);
       gain.S = s.version >= 3 ? lost : damage;
@@ -642,6 +642,14 @@ export function decide(s) {
           damage = wave.damage;
           value = wave.removed.size * 1.6;
         }
+        if (e.raise) {
+          const board = s.board.slice();
+          board[target] = "S";
+          const groups = runs(board);
+          damage = blast(board, groups).damage;
+          value = groups.some((g) => g.length >= 4) ? 100 : 0;
+        }
+        if (e.sacrifice) value -= e.sacrifice * 6;
         if (e.ignite) {
           const board = s.board.slice();
           board[target] = "E";
