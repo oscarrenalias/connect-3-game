@@ -129,3 +129,119 @@ test("late Sorcerer spells, row targeting and Ashfall fit the phone HUD", async 
     }
   }
 });
+
+import { spells, targets, roster } from "../src/abilities.js";
+import { heroes } from "../src/classes.js";
+import { act, settle } from "../src/engine.js";
+
+test("map portrait opens all four spell previews before committing", async ({
+  page: p,
+}) => {
+  await p.goto("/?run&seed=90");
+  const choice = p.locator(".select-hero");
+  await expect(choice).toContainText("Choose champion");
+  await expect(choice.locator("img")).toHaveAttribute("src", /mara-idle/);
+  await choice.tap();
+  for (const id of Object.keys(heroes)) {
+    const tab = p.locator("[data-hero=" + id + "]");
+    await tab.tap();
+    await expect(tab).toHaveAttribute("aria-pressed", "true");
+    await expect(p.locator(".starter-preview")).toContainText(
+      heroes[id].passive,
+    );
+    const cards = p.locator(".starter");
+    await expect(cards).toHaveCount(4);
+    for (const [i, key] of roster[id].spells.entries()) {
+      const { name, cost, description } = spells[key],
+        card = cards.nth(i);
+      await expect(card.locator("strong")).toHaveText(name);
+      await expect(card.locator("p")).toHaveText(description);
+      await expect(card.locator("span")).toHaveText(
+        Object.values(cost).join(" "),
+      );
+      await expect(card.locator("img")).toHaveCount(Object.keys(cost).length);
+      if (key === "flux")
+        await expect(card).toContainText(
+          "Convert 3 green mana to 3 red and keep your turn.",
+        );
+    }
+    await expect(p.getByText("Confirm choices")).toBeInViewport();
+  }
+});
+for (const id of ["rhea", "orin"]) {
+  test("choose and resume " + id, async ({ page: p }) => {
+    await p.goto("/?run&seed=90");
+    await p.locator(".select-hero").tap();
+    await p.locator("[data-hero=" + id + "]").tap();
+    await p.getByText("Confirm choices").tap();
+    await expect(p.locator(".select-hero img")).toHaveAttribute(
+      "src",
+      new RegExp(id + "-idle"),
+    );
+    await startCombat(p);
+    await p.reload();
+    const hero = p.locator("article").first();
+    await expect(hero.locator(".portrait")).toHaveAttribute(
+      "src",
+      new RegExp(id + "-idle"),
+    );
+    await expect(hero.locator(".life")).toContainText(
+      heroes[id].base + " / " + heroes[id].base,
+    );
+    for (const key of roster[id].spells)
+      await expect(hero.locator("[data-spell=" + key + "]")).toBeVisible();
+  });
+  test(
+    id + " casts all eight spells from a five-slot phone HUD",
+    async ({ page: p }) => {
+      test.setTimeout(150000);
+      for (const key of Object.keys(heroes[id].unlocks)) {
+        await test.step(key, async () => {
+          const r = newRun(90);
+          configure(r, id, "standard");
+          r.hero.wins = 1;
+          r.hero.level = 10;
+          r.hero.relics = r.hero.collection = ["ash"];
+          if (!r.hero.book.includes(key)) r.hero.book[0] = key;
+          enter(r, "0-0");
+          const [caster, foe] = r.battle.fighters;
+          Object.assign(caster, { R: 15, B: 15, G: 15, Y: 15, hp: 20 });
+          foe.hp = foe.max = 40;
+          if (key === "ambush" || key === "flurry") foe.statuses.poison = 2;
+          if (["veil", "antidote", "requiem"].includes(key))
+            caster.statuses.burn = 2;
+          const target = targets(r.battle.board, key)[0];
+          const expected = settle(
+            act(r.battle, { spell: key, target }).state,
+          ).state;
+          await load(p, r);
+          await expect(p.locator("#board")).toBeInViewport({ ratio: 0.999 });
+          await p
+            .locator("article")
+            .first()
+            .locator("[data-spell=" + key + "]")
+            .tap();
+          if (target === null) await p.locator("#cast").tap();
+          else
+            await p
+              .locator("#cells button")
+              .nth(spells[key].target === "row" ? 8 * target : target)
+              .tap();
+          await expect.poll(async () => (await saved(p))?.battle?.turn).toBe(2);
+          expect((await saved(p)).battle).toEqual(expected);
+        });
+      }
+    },
+  );
+}
+test("Tithe cannot spend Orin’s last HP", async ({ page: p }) => {
+  const r = newRun(90);
+  configure(r, "orin", "standard");
+  enter(r, "0-0");
+  Object.assign(r.battle.fighters[0], { hp: 3, R: 6 });
+  await load(p, r);
+  await p.locator("[data-spell=tithe]").tap();
+  await expect(p.getByText(/Not enough HP/).first()).toBeVisible();
+  await expect(p.locator("#cast")).toBeHidden();
+  expect((await saved(p)).battle.turn).toBe(1);
+});

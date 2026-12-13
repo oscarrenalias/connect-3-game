@@ -129,11 +129,13 @@ export function mana(f, t, amount, lines) {
   }
   return total;
 }
-export function strike(f, groups, board) {
+export function strike(f, groups, board, foe) {
   let extra = 0;
   for (const g of groups) {
     if (!"SE".includes(board[g[0]])) continue;
     extra += Math.floor(f.stats.might / 4);
+    if (f.id === "rhea" && foe.statuses.poison) extra += 2;
+    if (f.id === "orin") f.hp = Math.min(f.max, f.hp + 1);
     heal(f, "blood", 2);
     if (has(f, "skull")) extra++;
     if (g.length >= 4 && has(f, "crown")) {

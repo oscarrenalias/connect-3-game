@@ -92,20 +92,18 @@ export async function scene(canvas, manifest) {
       if (cast) {
         p.visible = t < 1;
         const angle = i * 2.4 + t * 5;
-        const x =
-          cast.aim === "skull"
-            ? (cast.target % 8) + 0.5
-            : cast.aim === "row"
-              ? (i % 8) + 0.5
-              : cast.actor
-                ? 8 * (1 - u)
-                : 8 * u;
-        const y =
-          cast.aim === "skull"
-            ? 7.5 - Math.floor(cast.target / 8)
-            : cast.aim === "row"
-              ? 7.5 - cast.target
-              : 4;
+        const x = ["skull", "gem"].includes(cast.aim)
+          ? (cast.target % 8) + 0.5
+          : cast.aim === "row"
+            ? (i % 8) + 0.5
+            : cast.actor
+              ? 8 * (1 - u)
+              : 8 * u;
+        const y = ["skull", "gem"].includes(cast.aim)
+          ? 7.5 - Math.floor(cast.target / 8)
+          : cast.aim === "row"
+            ? 7.5 - cast.target
+            : 4;
         const radius =
           cast.aim === "none"
             ? Math.sin(t * Math.PI) * (1 + (i % 3) * 0.38)

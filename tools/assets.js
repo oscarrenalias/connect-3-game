@@ -140,6 +140,22 @@ for (const [i, state] of ["idle", "hit", "wounded", "defeated"].entries()) {
     .toBuffer();
   manifest.cael[state] = name;
 }
+for (const [row, id] of ["rhea", "orin"].entries()) {
+  manifest[id] = {};
+  for (const [col, state] of ["idle", "hit", "wounded", "defeated"].entries()) {
+    const name = id + "-" + state + ".webp";
+    files[name] = await sharp("assets/champions.webp")
+      .extract({
+        left: col * 384 + 3,
+        top: row * 512 + 3,
+        width: 378,
+        height: 506,
+      })
+      .webp({ quality: 92 })
+      .toBuffer();
+    manifest[id][state] = name;
+  }
+}
 files["hall.webp"] = await sharp("assets/hall.png")
   .resize(1600)
   .webp({ quality: 88 })

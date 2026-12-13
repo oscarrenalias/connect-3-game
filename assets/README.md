@@ -29,3 +29,5 @@ Original OpenAI-generated masters for the Gauntlet. lands.png holds the six appr
 ## Cael
 
 Original OpenAI-generated character art, December 2026. The 1536 × 1024 WebP master uses a two-by-two grid with idle and hit on top, wounded and defeated below. The amber monocle and embroidered star charts distinguish the Sorcerer. The asset build crops each pose to 378 × 506 and hashes it in the manifest. Review all four at `?gallery`.
+
+`champions.webp` is an original AI-generated portrait sheet for this game, packaged at 1536 × 1024. The rows are Rhea and Orin. Each row has four equally sized expressions in the same order as the other hero sheets. The asset builder crops them and records hashes for the offline build.

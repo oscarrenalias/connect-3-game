@@ -115,7 +115,9 @@ export function playRun(params, icon) {
     let pick = h.classId ?? "mara";
     const grid = document.createElement("div");
     grid.className = "hero-picks";
-    const preview = document.createElement("p");
+    const preview = document.createElement("section");
+    preview.className = "starter-preview";
+    preview.setAttribute("aria-live", "polite");
     const select = document.createElement("select");
     select.setAttribute("aria-label", "Difficulty");
     const detail = document.createElement("p");
@@ -127,12 +129,24 @@ export function playRun(params, icon) {
       pick = id;
       for (const b of grid.children)
         b.setAttribute("aria-pressed", b.dataset.hero === pick);
-      preview.textContent = heroes[id].passive;
+      const hero = heroes[id];
+      preview.innerHTML =
+        `<h2>${hero.title} · ${hero.base} HP</h2><p>${hero.passive}</p>` +
+        roster[id].spells
+          .map((key) => {
+            const { name, cost, description } = spells[key];
+            const price = Object.entries(cost)
+              .map(([color, n]) => icon(color, 17) + n)
+              .join(" ");
+            return `<div class="starter"><strong>${name}</strong><span>${price}</span><p>${description}</p></div>`;
+          })
+          .join("");
     }
-    for (const [id, c] of Object.entries(heroes)) {
+    for (const id of Object.keys(heroes)) {
       const b = button("", () => choose(id));
       b.dataset.hero = id;
-      b.innerHTML = `<img alt="" src="${img(id + "-idle")}"><strong>${roster[id].name}</strong><span>${c.title} · ${c.base} HP</span><small>${roster[id].spells.map((k) => spells[k].name).join(" · ")}</small>`;
+      b.innerHTML = `<img alt="" src="${img(id + "-idle")}"><strong>${roster[id].name}</strong>`;
+      b.setAttribute("aria-label", roster[id].name + " · " + heroes[id].title);
       grid.append(b);
     }
     choose(pick);
@@ -226,12 +240,12 @@ export function playRun(params, icon) {
       line.textContent = summary().textContent;
       gear.textContent = "Character · " + points(h) + " pts";
     };
+    const chooser = button("", setup);
+    const current = h.classId ?? "mara";
+    chooser.innerHTML = `<img alt="" src="${img(current + "-idle")}"><span><strong>Choose champion</strong><small>${title} · ${modes[mode].name}</small></span><b aria-hidden="true">›</b>`;
     showMap(params, {
       ...run,
-      setup:
-        run.cycle === 1 && !run.path.length && !h.wins
-          ? button(title + " · " + modes[mode].name + " · Change", setup)
-          : null,
+      setup: run.cycle === 1 && !run.path.length && !h.wins ? chooser : null,
       gear,
       stats: line,
       enter: (id) => {

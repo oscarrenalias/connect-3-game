@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The first map now shows a Choose champion portrait. Compare starting costs, spell effects, HP and passives before confirming. Rhea and Orin each add eight class spells and four portrait states. Existing saves retain their champion and difficulty.
+
 - A deadlocked board now announces the reshuffle, flips tiles in a diagonal wave and records the reason in the battle log. Reduced motion displays a static notice.
 
 ### Gauntlet classes and difficulty

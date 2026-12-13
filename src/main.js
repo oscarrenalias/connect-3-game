@@ -67,8 +67,8 @@ function portrait(el, side, state) {
   const img = el.querySelector(".portrait");
   const path =
     "./art/" +
-    (side === "cael"
-      ? manifest.cael[state]
+    (["cael", "rhea", "orin"].includes(side)
+      ? manifest[side][state]
       : (manifest.enemies[side] ?? manifest.portraits[side][state]));
   if (img.getAttribute("src") !== path) img.setAttribute("src", path);
 }
@@ -84,11 +84,11 @@ function gallery() {
           "</div>",
       )
       .join("") +
-    [...manifest.portraits, manifest.cael]
+    [...manifest.portraits, manifest.cael, manifest.rhea, manifest.orin]
       .map(
         (group, i) =>
           "<h2>" +
-          (names[i] ?? "Cael") +
+          [...names, "Cael", "Rhea", "Orin"][i] +
           "</h2>" +
           Object.entries(group)
             .map(
@@ -262,7 +262,7 @@ async function duel(campaign) {
       ? names[casting.side] +
         " casts " +
         spell.name +
-        (spell.target === "skull"
+        (["skull", "gem"].includes(spell.target)
           ? " · tile " + (casting.target + 1)
           : spell.target === "row"
             ? " · row " + (casting.target + 1)
@@ -283,7 +283,9 @@ async function duel(campaign) {
                 ? "Select a row."
                 : spell.target === "skull"
                   ? "Select a skull."
-                  : ""))
+                  : spell.target === "gem"
+                    ? "Select a coloured mana gem."
+                    : ""))
         : s.phase === "over"
           ? "Duel ended"
           : "Match gems to charge abilities · Select one to inspect";
@@ -378,7 +380,10 @@ async function duel(campaign) {
             "aim",
             spells[focus.spell].target === "row"
               ? i >> 3 === j >> 3
-              : i === j && s.board[i] === "S",
+              : i === j &&
+                  (spells[focus.spell].target === "gem"
+                    ? "RBGY".includes(s.board[i])
+                    : s.board[i] === "S"),
           ),
         );
     };
@@ -756,7 +761,9 @@ async function duel(campaign) {
       cells.forEach((b, i) =>
         b.classList.toggle(
           "ai-target",
-          aim === "row" ? i >> 3 === target : aim === "skull" && i === target,
+          aim === "row"
+            ? i >> 3 === target
+            : ["skull", "gem"].includes(aim) && i === target,
         ),
       );
       if (s.actor && !single)

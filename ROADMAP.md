@@ -21,6 +21,7 @@
 | 4.1 | Play through a saved route, retry defeats, trade and rest, defeat the Hollow King and continue with all relics |
 | 4.2 | Compare full runs on three difficulties with the same seeds and report losses per foe |
 | 5.0 | Choose Mara or Cael before the first combat, retain the choice across ascents and use class-specific spells and portraits |
+| 5.1 | Preview starting spells under the portraits and play Rhea the Rogue or Orin the Necromancer |
 
 ## Next combat review
 

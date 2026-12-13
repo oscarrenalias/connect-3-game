@@ -63,3 +63,10 @@ A fresh first map accepts class and difficulty changes until departure. Missing 
 Mara retains 40 base HP and four-point Sorcery thresholds. Cael starts with 32 HP, gains one direct spell damage or healing per three Sorcery, and earns one additional blue mana per blue line before relic multiplication. Flux converts three green to three red and retains the turn. Bolt and Comet reward burning targets. Squall clears a row. Siphon, Comet, Ice Veil and Tempest unlock at levels 2, 4, 7 and 10. Only eligible, distinct class spells may replace the four main slots. Ashfall remains a relic spell.
 
 Gentle ensures at least three shield at battle start and restores 25% of maximum health after victory. Standard and Veteran restore 15%. Veteran adds one enemy direct spell damage. The Chalice adds ten percentage points on all modes. Recovery rounds up and caps at maximum HP. Retry starts with the same pre-fight health and a fresh board.
+
+The map offers a portrait chooser with the passive, HP and four starting spell descriptions and costs. Selecting a portrait only previews it until confirmation. Both new champions use four-point Sorcery thresholds and unlock spells at levels 2, 4, 7 and 10.
+
+- Rhea starts with 34 HP and Sting, Feint, Ambush and Veil. Poison adds two damage per matched skull line and enables conditional critical hits. Remedy, Sap, Expose and Flurry unlock in order.
+- Orin starts with 36 HP and Raise, Tithe, Drain and Bone Ward. Each matched skull line restores one HP up to maximum. Raise replaces one red, blue, green or yellow tile with an ordinary skull and resolves matches normally. HP costs bypass shields and cannot be lethal. Pyre, Pact, Hunger and Requiem unlock in order.
+
+Older saves need no migration. New replays using these champions require a build with their spell definitions.

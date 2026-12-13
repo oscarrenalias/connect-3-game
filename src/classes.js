@@ -22,6 +22,36 @@ export const heroes = {
       tempest: 10,
     },
   },
+  rhea: {
+    title: "Rogue",
+    passive: "Opportunist · Skull lines deal 2 more damage to poisoned foes.",
+    base: 34,
+    unlocks: {
+      sting: 1,
+      feint: 1,
+      ambush: 1,
+      veil: 1,
+      antidote: 2,
+      cripple: 4,
+      dispatch: 7,
+      flurry: 10,
+    },
+  },
+  orin: {
+    title: "Necromancer",
+    passive: "Soul harvest · Heal 1 HP per skull line.",
+    base: 36,
+    unlocks: {
+      raise: 1,
+      tithe: 1,
+      drain: 1,
+      ossuary: 1,
+      pyre: 2,
+      pact: 4,
+      hunger: 7,
+      requiem: 10,
+    },
+  },
 };
 export const heroClass = (h) => heroes[h.classId ?? "mara"];
 export const modes = {
