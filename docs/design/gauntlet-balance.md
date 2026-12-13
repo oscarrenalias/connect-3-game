@@ -20,3 +20,16 @@ Run `npm run balance -- 100` to replay seeds 0–99 for each combination. Both s
 Cael initially cleared 73 Standard routes without retries. Raising Bolt, Squall and Cinder costs and reducing Flux output brought this to 41. The first Veteran trial cut recovery to 10% and left one run per class unfinished. Returning to 15% with the enemy spell bonus retained let both finish all 100. The Hollow King still accounts for roughly two thirds of Standard retries. Keep the original Standard rules and check late-run HP and boss attempts during human playtesting.
 
 Orin initially cleared 67 Standard routes without retries. Increasing all four opening costs brought him to 34. Rhea is close to Mara on Standard but needs more retries. Check how often human players can exploit poison before changing those costs.
+
+## M5.1 cross-check
+
+Using the same strategy, run `simulate(seed, hero, "standard")` from `tools/runs.js` for each champion on seeds 100–199. All 400 reached ascent two. P90 is the 90th smallest retry count per 100 routes.
+
+| Champion | No retries | Total retries | Hollow King losses | Median retries | P90 retries |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mara | 28 | 334 | 235 | 1 | 9 |
+| Cael | 44 | 287 | 193 | 1 | 6 |
+| Rhea | 35 | 368 | 214 | 1.5 | 12 |
+| Orin | 40 | 216 | 156 | 1 | 5 |
+
+Across both Standard samples, Cael leads on clean clears (85/200). Orin needs the fewest retries (391/200 runs), and Rhea the most (727/200). Rhea's clean clears rise from 22 to 35 in the second sample, so a single clean-clear ranking hides how punishing her hardest routes are. The Hollow King accounts for 1,567 of 2,343 retries (67%). Review boss entry HP, poison uptime and how players spend skill points before changing costs. The AI uses only starting spells.

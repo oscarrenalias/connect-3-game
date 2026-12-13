@@ -23,6 +23,12 @@
 | 5.0 | Choose Mara or Cael before the first combat, retain the choice across ascents and use class-specific spells and portraits |
 | 5.1 | Preview starting spells under the portraits and play Rhea the Rogue or Orin the Necromancer |
 
-## Next combat review
+## M6 proposal · Gauntlet balance and defeat feedback
 
-Compare Quick and Standard with the classic 20 HP Warden. Review opening advantage and shield frequency before freezing balance. Equipment and campaign progression remain outside M2.
+The [four-class review](docs/design/gauntlet-balance.md) points to the Hollow King and repeat losses as the next priorities. Keep the current rules as the baseline.
+
+| Target | Exit condition |
+| --- | --- |
+| 6.0 | Compare all four champions on identical routes. Report median and P90 retries, boss entry HP, losses by encounter and spell usage. Separate seeds 0–99 from 100–199. |
+| 6.1 | Show what ended a fight and the next retry’s starting HP on defeat. Explain the Hollow King’s next Eclipse before it lands. Verify on desktop and phone, including reload and retry. |
+| 6.2 | Compare one balance change at a time against the baseline. Review difficult Rhea routes and boss losses with human playtests. Keep changes only if they reduce repeated losses without erasing class differences or reversing difficulty order. |
