@@ -1,5 +1,11 @@
 # The Warden’s Hall
 
+## Play the Gauntlet
+
+Choose **The Gauntlet** from the Hall or open [the run](https://renalias.net/connect-3-game/?run). Select the glowing swords. Between fights use **Character** to spend points, change spells and inspect relics. All relics are active. Camps heal 40% and elites grant relics. Watch the Hollow King’s Eclipse countdown.
+
+Progress saves locally after each action. Retry restores the pre-fight character on a fresh board. **End run** erases this Gauntlet only. Your original Hall character and the map preview remain independent. To reproduce a route on an empty slot, use `?run&seed=90`. A saved run takes priority.
+
 ## Map preview
 
 Open [The Gauntlet](https://renalias.net/connect-3-game/?map&seed=42) or append `?map` to the local game URL. Select the glowing swords, then choose illuminated destinations. Use Overview to inspect the whole route and Zoom in to follow your position. Restart keeps the map. Regenerate rolls a new seed. Copy the URL to share the layout or enter a seed from 0 to 4294967295 and choose Load. This simulated walk resets on refresh and leaves your saved game untouched.

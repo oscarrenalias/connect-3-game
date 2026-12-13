@@ -344,3 +344,26 @@ test("cathedral frames align with empty and full sockets and show the build", as
     await p.setViewportSize({ width: 390, height: 844 });
   }
 });
+test("Gauntlet touch navigation, isolated save and encounter art", async ({
+  page: p,
+}) => {
+  await p.goto("/?run&seed=90");
+  await p.locator(".available").tap();
+  await expect(p.locator("#cells button")).toHaveCount(64);
+  await expect(p.locator("article h3").last()).toHaveText("Boneguard");
+  await p
+    .locator(".portrait")
+    .last()
+    .evaluate((i) => i.decode());
+  await expect(p.locator("#board")).toBeInViewport({ ratio: 0.99 });
+  await p.locator(".relic-list").tap();
+  await expect(p.locator(".run-panel")).toContainText("Active relics");
+  await p.locator(".run-panel button").first().tap();
+  await p.locator("#restart").tap();
+  await p.locator("#leave").tap();
+  await p.getByText("The Gauntlet", { exact: true }).tap();
+  await expect(p.locator("#turn")).toHaveText("Turn 1");
+  expect(
+    await p.evaluate(() => localStorage.getItem("wardens-hall.v1")),
+  ).toBeNull();
+});

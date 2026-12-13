@@ -124,6 +124,16 @@ try {
   await page
     .locator(".atlas img")
     .evaluateAll((images) => Promise.all(images.map((i) => i.decode())));
+  const runUrl = new URL("?run&seed=90", base);
+  if (revision) runUrl.searchParams.set("build", revision);
+  await page.goto(runUrl.href);
+  await page.locator(".stop.available").click();
+  await expect(page.locator("article h3").last()).toHaveText("Boneguard");
+  await page
+    .locator(".portrait")
+    .last()
+    .evaluate((i) => i.decode());
+  await expect(page.locator("#cells button")).toHaveCount(64);
   assert.deepEqual(errors, []);
   console.log(
     "Preview passed",

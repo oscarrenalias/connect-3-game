@@ -130,7 +130,10 @@ function gallery() {
     true,
   );
 }
-if (params.has("map")) (await import("./map-view.js")).showMap(params);
+if (params.has("run") || params.get("adventure") === "gauntlet") {
+  const run = (await import("./run-view.js")).playRun(params);
+  if (run) await duel(run);
+} else if (params.has("map")) (await import("./map-view.js")).showMap(params);
 else if (params.has("gallery")) gallery();
 else if (params.has("adventure") || !params.size) {
   document.body.style.setProperty(
@@ -239,6 +242,14 @@ async function duel(campaign) {
             curse(s.fighters[0]) +
             " turns to avoid 8 damage. "
         : "";
+    const boss = s.fighters[1];
+    if (boss.eclipse)
+      $("#warning").textContent +=
+        " Eclipse · " +
+        (boss.hp * 2 <= boss.max ? 10 : 7) +
+        " damage in " +
+        boss.eclipse +
+        " enemy actions";
     $("#detail").textContent = casting
       ? names[casting.side] +
         " casts " +
@@ -382,14 +393,22 @@ async function duel(campaign) {
               ? "wounded"
               : "idle";
       p.classList.toggle("active", s.phase !== "over" && s.actor === i);
-      portrait(p, s.version >= 3 ? roster[f.id].portrait : i, state);
+      if (i && campaign?.picture)
+        p.querySelector(".portrait").src = campaign.picture;
+      else portrait(p, s.version >= 3 ? roster[f.id].portrait : i, state);
       p.dataset.state = state;
       names[i] = s.version >= 3 ? roster[f.id].name : ["Mara", "The Warden"][i];
+      if (i && campaign?.enemy) names[i] = campaign.enemy;
       if (s.version === 5 && !i) {
         if (campaign) names[i] = campaign.hero.name;
-        showRelics(p, f, +speed.value > 0);
+        if (campaign?.relicButton)
+          p.querySelector(".face").append(campaign.relicButton);
+        else showRelics(p, f, +speed.value > 0);
       } else p.querySelector(".trinkets")?.remove();
-      p.classList.toggle("new-face", !!manifest.enemies[f.id]);
+      p.classList.toggle(
+        "new-face",
+        !!manifest.enemies[f.id] || !!(i && campaign?.picture),
+      );
       book(p, f, i);
       p.querySelector("h3").title = s.version >= 3 ? roster[f.id].role : "";
       p.querySelector("h3").textContent = names[i];
@@ -978,6 +997,7 @@ async function duel(campaign) {
     $("#settings").append(snapshot);
     $("#leave").onclick = campaign.leave;
     $("#abandon").onclick = campaign.abandon;
+    if (campaign.enemy) $("#abandon").textContent = "End run";
     reset(campaign.state);
     return;
   }

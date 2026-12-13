@@ -47,3 +47,11 @@ Enumerate legal right and down swaps in row-major order. Prefer immediate lethal
 ## M4 map prototype
 
 The isolated `?map` route simulates movement only. Each unsigned 32-bit seed produces 17 steps, starting in the village and ending at the Hollow Throne. All routes have 10–11 ordinary combats, 2–3 elites, 1 boss, 1–3 merchants and 1–2 camps. A branch can trade a combat for an elite or merchant. The valley's two bridges provide shared junctions. Only immediate successors can be selected. The URL reproduces the layout, while refresh resets the walk. No combat, purchases, healing, rewards or save writes occur in this preview.
+
+## The Gauntlet · playable runs
+
+The Hall and `?run` open the same independent Gauntlet slot. A new paladin starts at level 1 with 40 HP. The seed fixes map geometry, encounters, inventory and board sequence. Save each settled action, purchase, point, spell change and transition. A failed battle awards nothing. Retry restores the same opening build and HP with a different board. End run clears only this slot after confirmation.
+
+Ordinary victories and elites award matched XP and gold plus 30 XP and 10 gold, each increased by the zero-based route step. Level gains increase both current and maximum HP. Recover 15% of maximum HP after victories, 25% with Pilgrim’s Chalice, and 40% at camps, rounded up and capped. Spend points and exchange spells on the map. All 19 unique relics activate immediately. Elites award one unowned relic while supplies last. Shops stock 3–5 unowned relics or the remainder, with no restocking after a purchase. See [the run rules](src/run.js) for costs and effects.
+
+The Death Knight has bonus skull damage. The Archlich opens with six green mana. Every third Hollow King action triggers Eclipse for 7 damage, increasing to 10 at half health. Victory opens a new ascent at full health with a new seed, retaining the entire build and gold. Enemies gain 7 HP and 4 Sorcery per ascent.

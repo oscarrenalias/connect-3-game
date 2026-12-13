@@ -108,7 +108,16 @@ export function heal(f, id, n) {
   }
 }
 export function mana(f, t, amount, lines) {
-  const id = t === "R" ? "inferno" : t === "B" ? "deep" : null;
+  const id =
+    t === "R"
+      ? "inferno"
+      : t === "B"
+        ? "deep"
+        : t === "G"
+          ? "leaf"
+          : t === "Y"
+            ? "sun"
+            : null;
   const total = amount + lines * Math.floor((f.stats?.[t] ?? 0) / 4);
   if (id && has(f, id)) {
     trigger(f, id);
@@ -122,6 +131,7 @@ export function strike(f, groups, board) {
     if (!"SE".includes(board[g[0]])) continue;
     extra += Math.floor(f.stats.might / 4);
     heal(f, "blood", 2);
+    if (has(f, "skull")) extra++;
     if (g.length >= 4 && has(f, "crown")) {
       trigger(f, "crown");
       extra += 3;
