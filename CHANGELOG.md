@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### The Gauntlet
+
+- Added a standalone seeded route preview under `?map`, including illustrated encounter markers, touch controls and a full-map view. No changes to saves, replays or combat rules.
+
 ### Cathedral HUD
 
 - Matched both portrait heights and placed two relic sockets over the paladin portrait. Added illustrated frames, a cathedral backdrop and dedicated sprites for all ten relics and five conditions.

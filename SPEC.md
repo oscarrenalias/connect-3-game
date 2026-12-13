@@ -43,3 +43,7 @@ Enumerate legal right and down swaps in row-major order. Prefer immediate lethal
 - Reject malformed imports without changing the current game. Allow unresolved test boards in a dedicated resolution phase.
 - A saved mid-cascade state resumes to identical events and final state. A replay from the same initial snapshot and accepted actions produces the same result with animations on or off.
 - Show victory or defeat, lock further moves and offer a rematch. No network request is required during play.
+
+## M4 map prototype
+
+The isolated `?map` route simulates movement only. Each unsigned 32-bit seed produces 17 steps, starting in the village and ending at the Hollow Throne. All routes have 10–11 ordinary combats, 2–3 elites, 1 boss, 1–3 merchants and 1–2 camps. A branch can trade a combat for an elite or merchant. The valley's two bridges provide shared junctions. Only immediate successors can be selected. The URL reproduces the layout, while refresh resets the walk. No combat, purchases, healing, rewards or save writes occur in this preview.

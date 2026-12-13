@@ -51,3 +51,7 @@ Keep transparent tile masters at 512 px square and unframed portrait masters at 
 ## Approved cathedral HUD
 
 Use the [cathedral composition](docs/concept/cathedral-hud.png) for combat. Warm brass frames the paladin and aged silver frames the opponent. Keep both portrait windows level. Inset permanent relics along the lower edge of the player portrait. Temporary conditions sit at the top on desktop and in a separate touch row on phones. The board and labels remain live. See [source artwork](assets/README.md) for packing details.
+
+## The Gauntlet preview
+
+The [map study](docs/concept/gauntlet.png) sets the direction for branching paths. Village fires give way to the Blackwood and cemetery, followed by the abbey and frozen pass. Reserve the eclipse for the keep. Use warm gold for the path taken, pulsing rings for choices, muted brass for later encounters and charcoal for inaccessible branches. Future encampment scenes should retain the tents, fire and moonlight with no playable character baked into the background.

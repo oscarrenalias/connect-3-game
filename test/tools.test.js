@@ -20,6 +20,18 @@ test("asset CLI builds deterministic padded textures and rejects invalid definit
     expect(run(spec)).toBe(0);
     expect(readFileSync(join(dir, "manifest.json"), "utf8")).toBe(first);
     const { insignia, hashes } = JSON.parse(first);
+    for (const name of ["combat", "elite", "merchant", "camp", "boss"]) {
+      const file = "node-" + name + ".webp";
+      expect(hashes[file]).toBeTruthy();
+      expect(await sharp(join(dir, file)).metadata()).toMatchObject({
+        width: 70,
+        height: 70,
+      });
+    }
+    expect(await sharp(join(dir, "gauntlet.webp")).metadata()).toMatchObject({
+      width: 1024,
+      height: 1536,
+    });
     expect(Object.keys(insignia)).toEqual(spec.insignia);
     for (const file of Object.values(insignia)) {
       expect(await sharp(join(dir, file)).metadata()).toMatchObject({

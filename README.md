@@ -1,5 +1,9 @@
 # The Warden’s Hall
 
+## Map preview
+
+Open [The Gauntlet](https://renalias.net/connect-3-game/?map&seed=42) or append `?map` to the local game URL. Select the glowing swords, then choose illuminated destinations. Use Overview to inspect the whole route and Zoom in to follow your position. Restart keeps the map. Regenerate rolls a new seed. Copy the URL to share the layout or enter a seed from 0 to 4294967295 and choose Load. This simulated walk resets on refresh and leaves your saved game untouched.
+
 A single-player, browser-only match-3 duel. Build a paladin and face five opponents, or play a standalone duel as Mara. There is no backend, account, remote font or runtime CDN. See [the rules](SPEC.md), [implementation notes](ARCHITECTURE.md) and [artwork](assets/README.md).
 
 ## Play
