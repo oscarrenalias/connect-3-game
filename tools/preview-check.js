@@ -116,6 +116,14 @@ try {
   await page
     .locator("#arena img")
     .evaluateAll((images) => Promise.all(images.map((img) => img.decode())));
+  const mapUrl = new URL("?map&seed=42", base);
+  if (revision) mapUrl.searchParams.set("build", revision);
+  await page.goto(mapUrl.href);
+  await page.locator(".stop.available").click();
+  await expect(page.locator(".journey")).toContainText("Step 1 / 17");
+  await page
+    .locator(".atlas img")
+    .evaluateAll((images) => Promise.all(images.map((i) => i.decode())));
   assert.deepEqual(errors, []);
   console.log(
     "Preview passed",

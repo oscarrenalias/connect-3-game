@@ -1,0 +1,370 @@
+body.mapping {
+  background:
+    linear-gradient(#080706b5, #060508ed),
+    var(--cathedral) center/cover;
+  display: block;
+}
+.mapping #app {
+  width: min(100%, 1170px);
+  height: 100dvh;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(310px, 29vw, 372px);
+  margin: auto;
+  box-shadow: 0 0 55px black;
+}
+.atlas {
+  position: relative;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #987644 #120f0b;
+  background: #080707bf;
+  isolation: isolate;
+}
+.terrain {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2/3;
+  min-height: max(100%, 1050px);
+  container-type: inline-size;
+  overflow: hidden;
+}
+.terrain .vista,
+.terrain svg,
+.embers,
+.stops {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vista {
+  filter: brightness(0.86);
+}
+.terrain svg {
+  fill: none;
+  stroke-linecap: round;
+  stroke: #201510;
+  stroke-width: 11;
+}
+.terrain path:nth-child(2) {
+  stroke: #dcc093;
+  stroke-width: 7;
+}
+.terrain path:last-child {
+  stroke: #695744;
+  stroke-width: 5;
+  stroke-dasharray: 3 1;
+}
+.terrain g.lit,
+.terrain g.walked {
+  filter: drop-shadow(0 0 6px #ff8400);
+}
+.terrain :is(.lit, .walked) path:nth-child(2) {
+  stroke: #ff970d;
+  stroke-width: 10;
+}
+.terrain :is(.lit, .walked) path:last-child {
+  stroke: #fff4ab;
+  stroke-width: 5;
+  stroke-dasharray: none;
+}
+.terrain .lost {
+  opacity: 0.42;
+}
+.terrain .stop {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(38px, 6.25cqw, 60px);
+  padding: 0;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #d5b483;
+  background: radial-gradient(#34261d, #120f0d 67%, #846645 69%, #100e0b 76%);
+  box-shadow:
+    0 2px 6px 2px black,
+    inset 0 0 0 2px #171109;
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  cursor: default;
+}
+.terrain .stop img {
+  width: 88%;
+  aspect-ratio: 1;
+  mix-blend-mode: screen;
+  clip-path: circle(49%);
+}
+.terrain .boss {
+  width: clamp(58px, 11cqw, 90px);
+  background: radial-gradient(#511311, #2c0705 63%, #a87324 65%, #140904 73%);
+  outline: 2px solid #c78e38;
+  outline-offset: 3px;
+  box-shadow: 0 0 24px #d21c06;
+}
+.terrain .stop.lost {
+  filter: grayscale(1) brightness(0.42);
+}
+.terrain .stop.passed {
+  border-color: gold;
+  box-shadow: 0 0 8px #ea8302;
+}
+.terrain .stop.available,
+.terrain .stop.current {
+  background: radial-gradient(#753315, #361200 62%, #ffb831 68%, #5a2e05 72%);
+  box-shadow:
+    0 0 5px 2px #ffcc69,
+    0 0 18px 5px #ff8200;
+  outline: 1px solid #ffe4a3;
+  outline-offset: 2px;
+}
+.terrain .stop.available {
+  cursor: pointer;
+  transition: scale 0.18s;
+  transform-origin: top left;
+}
+.terrain .stop.available:after {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid #ffe79e;
+  animation: beacon 1.8s infinite;
+}
+.terrain .stop.available:is(:hover, :focus-visible) {
+  scale: 1.13;
+  filter: brightness(1.35);
+}
+@keyframes beacon {
+  to {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+.embers {
+  background:
+    radial-gradient(circle, #ffc06d 1px, transparent 2px) 0 0/103px 139px,
+    radial-gradient(circle, #ffc06d 1px, transparent 2px) 16px 27px/143px 101px;
+  mask-image: linear-gradient(#000, transparent 19%, transparent 73%, #000);
+  animation: sparks 10s linear infinite;
+  opacity: 0.65;
+}
+@keyframes sparks {
+  to {
+    background-position:
+      0 -139px,
+      16px -74px;
+  }
+}
+.atlas.overview .terrain {
+  min-height: 0;
+  height: 100%;
+  width: min(100%, 76dvh);
+  margin: auto;
+}
+.overview .stop {
+  width: min(6.6cqw, 4.8dvh);
+}
+.overview .boss {
+  width: min(10cqw, 7dvh);
+}
+.mapping aside {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(10px, 2.4vh, 30px);
+  overflow: auto;
+  padding: clamp(18px, 2vw, 32px);
+  border-inline: 3px double #916d40;
+  background:
+    radial-gradient(ellipse at top, #352417cc, transparent 55%), #100e0bed;
+  box-shadow: inset 0 0 32px #000;
+}
+.mapping .mast,
+.journey {
+  text-align: center;
+}
+.mapping .mast {
+  margin-top: auto;
+}
+.mast img {
+  width: clamp(44px, 8vh, 92px);
+  filter: drop-shadow(0 0 12px #f3892440);
+}
+.mapping h1 {
+  font-size: clamp(20px, 1.8vw, 26px);
+  color: #ffe2ab;
+  margin: 5px 0;
+}
+.mapping small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.23em;
+  color: #daa75e;
+}
+.journey {
+  border-block: 1px solid #795836;
+  padding: 17px 0;
+  background: linear-gradient(90deg, transparent, #83501f26, transparent);
+}
+.journey h2 {
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  margin: 8px 0;
+}
+.journey p {
+  font-size: 14px;
+  color: #dac8aa;
+  margin: 0;
+}
+.guide div,
+.mapping form,
+.mapping label,
+.actions,
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.guide div {
+  border-bottom: 1px solid #ae824326;
+  padding: 2px 6px;
+}
+.guide img {
+  width: clamp(28px, 4.5vh, 48px);
+  mix-blend-mode: screen;
+  clip-path: circle(48%);
+}
+.guide b {
+  margin-left: auto;
+  font-weight: 400;
+  color: #d9aa67;
+}
+.mapping input {
+  width: 100%;
+  min-width: 0;
+  background: #0b0907;
+}
+.mapping label {
+  flex: 1;
+  min-width: 0;
+}
+.mapping button:not(.stop) {
+  background: linear-gradient(#382819, #130f0a);
+  font-size: 14px;
+  padding: 11px 6px;
+  flex: auto;
+}
+.mapping form button {
+  padding-inline: 18px !important;
+}
+.mapping #generate {
+  background: linear-gradient(#825319, #422608);
+  border-color: #d6a461;
+}
+.mapping button:not(.stop):hover {
+  filter: brightness(1.35);
+}
+.foot {
+  font-size: 12px;
+  justify-content: space-between;
+  color: #b29c7e;
+  margin-bottom: auto;
+}
+.foot a {
+  color: var(--gold);
+}
+@media (max-width: 760px) {
+  .mapping #app {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .mapping aside {
+    border: 0;
+    border-top: 3px double #b28244;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 9px 12px max(9px, env(safe-area-inset-bottom));
+    gap: 7px;
+    max-height: 48dvh;
+    justify-content: normal;
+    align-content: start;
+  }
+  .mapping .mast,
+  .foot,
+  .mapping form,
+  .actions,
+  .guide {
+    grid-column: span 2;
+  }
+  .mapping .mast {
+    display: none;
+  }
+  .journey {
+    grid-column: span 2;
+    border: 0;
+    padding: 2px;
+  }
+  .journey small {
+    letter-spacing: 0.09em;
+  }
+  .journey h2 {
+    font-size: 15px;
+    display: inline;
+    margin: 0 0 0 12px;
+  }
+  .journey p {
+    font-size: 13px;
+    margin: 4px 0;
+  }
+  .guide {
+    display: flex;
+    justify-content: space-between;
+  }
+  .guide div {
+    flex-direction: column;
+    gap: 0;
+    border: 0;
+    padding: 0;
+    font-size: 12px;
+    position: relative;
+    min-width: 42px;
+  }
+  .guide b {
+    position: absolute;
+    right: 0;
+    top: 0;
+    background: #130e0c;
+    padding: 1px;
+    border-radius: 4px;
+  }
+  .guide img {
+    width: 29px;
+  }
+  .mapping button:not(.stop),
+  .mapping input {
+    padding: 9px;
+  }
+  .terrain {
+    min-height: max(100%, 1000px);
+  }
+  .atlas.overview .terrain {
+    width: min(100%, 42dvh);
+  }
+  .overview .stop {
+    width: 6.5cqw;
+  }
+  .overview .boss {
+    width: 10cqw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .terrain .stop.available:after,
+  .embers {
+    animation: none;
+  }
+  .terrain .stop.available {
+    transition: none;
+  }
+}

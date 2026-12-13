@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase — M3 character progression and encounters.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
+**Current phase — M4 branching run prototype.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
 
 | Target | Exit condition |
 | --- | --- |
@@ -17,6 +17,7 @@
 | 2.0 | Both fighters cast four distinct abilities in the browser with AI previews, targeting, replay and automated coverage |
 | 2.1 | Buffs and debuffs are visible, inspectable and replayable on desktop and mobile |
 | 3.0 | Main menu, character progression, local saves, encounter selection, results, relics and spellbooks work across desktop and mobile |
+| 4.0 preview | Generate a reproducible branching map and simulate a complete route without changing the saved character |
 
 ## Next combat review
 

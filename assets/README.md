@@ -17,3 +17,7 @@ The owner approved the [HUD concept](../docs/concept/cathedral-hud.png) and insi
 - cathedral.png supplies the scene behind combat. frame.png provides transparent trim, cropped and scaled to a 720 px square for nine-slice borders. CSS desaturates enemy trim.
 - insignia.png contains four rows of four transparent cells. The row-major mapping in tools/art.json lists ten relics, five conditions and the empty socket. Keep IDs aligned with the sheet. The title sun uses the first medallion.
 - Run `npm run assets:build` to validate coverage, extract individual 144 px WebP marks and generate manifest hashes. Keep text, turn counts, spell costs and interaction targets live.
+
+## The Gauntlet
+
+The [map study](../docs/concept/gauntlet.png) and the separate landscape master `assets/gauntlet.png` are original OpenAI-generated illustrations for this project. The packer crops the five 70 px legend emblems from the study and packages the clean terrain separately. Preserve the 1024 × 1536 coordinate system and review the anchor positions when changing geography. Routes, state, glow and counts are rendered at runtime.

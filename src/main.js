@@ -130,7 +130,8 @@ function gallery() {
     true,
   );
 }
-if (params.has("gallery")) gallery();
+if (params.has("map")) (await import("./map-view.js")).showMap(params);
+else if (params.has("gallery")) gallery();
 else if (params.has("adventure") || !params.size) {
   document.body.style.setProperty(
     "--landscape",

@@ -148,6 +148,22 @@ files["sun.webp"] = await sharp(sheet)
   .resize(144, 144, { fit: "fill" })
   .webp({ quality: 94 })
   .toBuffer();
+files["gauntlet.webp"] = await sharp("assets/gauntlet.png")
+  .resize(1024, 1536)
+  .webp({ quality: 91 })
+  .toBuffer();
+for (const [key, x] of Object.entries({
+  combat: 106,
+  elite: 299,
+  merchant: 459,
+  camp: 674,
+  boss: 850,
+})) {
+  files["node-" + key + ".webp"] = await sharp("docs/concept/gauntlet.png")
+    .extract({ left: x - 35, top: 1398, width: 70, height: 70 })
+    .webp({ quality: 97 })
+    .toBuffer();
+}
 for (const [name, b] of Object.entries(files)) manifest.hashes[name] = hash(b);
 if (!process.argv.includes("--validate")) {
   await mkdir(out, { recursive: true });
