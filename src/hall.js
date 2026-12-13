@@ -110,6 +110,7 @@ export function hall(manifest, params, icon) {
  ${hero ? button("Continue", () => route(battle ? "battle" : "encounters"), "primary") + `<p>${hero.name} · Level ${hero.level}${battle ? " · In battle" : ""}</p>` + button("Character", () => sheet(), "", !!battle) : ""}
  ${bad ? '<p role="alert">Cannot read local save. Import a backup or create a new character.</p>' : ""}
  ${button("New character", create, hero ? "" : "primary")}
+ ${button("The Gauntlet", () => route("gauntlet"), "primary")}
  ${button("Standalone duel", () => (location.search = "duel"))}
  ${button("Manage save", manage, "quiet")}
  </div>`,

@@ -1,3 +1,4 @@
+import { treasures } from "../src/run.js";
 import { statuses } from "../src/status.js";
 import { relics } from "../src/relics.js";
 import sharp from "sharp";
@@ -22,6 +23,47 @@ const manifest = {
 };
 const files = {};
 const entries = [];
+const crop = async (file, key, left, top, width, height, size) => {
+  files[key + ".webp"] = await sharp("assets/" + file + ".png")
+    .extract({ left, top, width, height })
+    .resize(size)
+    .webp({ quality: 91 })
+    .toBuffer();
+};
+for (let i = 0; i < 9; i++) {
+  await crop(
+    "host",
+    "host-" + i,
+    (i % 3) * 418 + 4,
+    Math.floor(i / 3) * 418 + 4,
+    410,
+    410,
+    410,
+  );
+  const y = Math.floor(i / 3);
+  await crop(
+    "treasures",
+    "mark-" + Object.keys(treasures)[i],
+    (i % 3) * 418,
+    [0, 389, 786][y],
+    418,
+    [389, 397, 468][y],
+    144,
+  );
+}
+for (let i = 0; i < 6; i++)
+  await crop(
+    "lands",
+    "land-" + i,
+    (i % 2) * 792 + 9,
+    Math.floor(i / 2) * 324 + 10,
+    774,
+    267,
+    1024,
+  );
+await crop("stops", "camp", 445, 591, 570, 303, 820);
+await crop("stops", "merchant", 12, 87, 998, 209, 1024);
+await crop("stops", "throne", 8, 1045, 1008, 481, 1200);
 const ember = await readFile("assets/ember.png");
 manifest.emberHash = hash(ember);
 if (data.tiles.length !== 7 || new Set(data.tiles.map((x) => x[0])).size !== 7)

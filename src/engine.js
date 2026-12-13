@@ -494,6 +494,12 @@ export function step(prev) {
   if (s.depth && s.version >= 3) {
     if (s.extra) heal(caster, "ember", 3);
     if (caster.guardWait) caster.guardWait--;
+    if (caster.eclipse && --caster.eclipse === 0) {
+      const target = s.fighters[0];
+      hurt(target, caster.hp * 2 <= caster.max ? 10 : 7);
+      caster.eclipse = 3;
+      if (!target.hp) return finish(s, events, 1);
+    }
     tick(caster, "end", events);
     if (!caster.hp) return finish(s, events, 1 - s.actor);
   }

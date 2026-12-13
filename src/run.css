@@ -1,0 +1,113 @@
+.running:not(.mapping):not(.combat) {
+  background:
+    linear-gradient(#08060488, #080604ef),
+    var(--scene) center/cover;
+}
+.run-card,
+.run-panel {
+  width: min(94vw, 610px);
+  background: linear-gradient(#2c2118f7, #0e0b09fa);
+  border: 4px double #b89255;
+  color: #ffe7bd;
+  padding: clamp(12px, 3vw, 32px);
+  box-shadow: 0 12px 70px #000;
+  text-align: center;
+}
+.run-panel::backdrop {
+  background: #050404b8;
+}
+.run-panel select,
+.run-panel button,
+.run-card button {
+  max-width: 100%;
+  margin: 5px auto;
+  padding: 10px;
+}
+.run-panel select,
+.run-panel button {
+  display: block;
+  width: 100%;
+}
+.run-panel h2 {
+  margin-top: 20px;
+}
+.run-card h1 {
+  margin-bottom: 16px;
+}
+.run-line {
+  grid-column: 1/-1;
+  text-align: center;
+  color: #ffda8b;
+  font-size: 15px;
+  margin: 6px 0;
+}
+.stop-art {
+  width: 100%;
+  border: 1px solid #987442;
+}
+.treasure {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  border-top: 1px solid #7d613c;
+  margin: 8px 0;
+  padding-top: 8px;
+}
+.treasure img {
+  width: 48px;
+}
+.treasure span {
+  flex: 1;
+}
+.treasure small {
+  display: block;
+  color: #cebb99;
+}
+.relic-list {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  font-size: 13px;
+  padding: 4px;
+}
+.relic-list img {
+  width: 26px;
+}
+@media (max-width: 760px) {
+  .relic-list {
+    font-size: 10px;
+    padding: 3px;
+  }
+  .relic-list img {
+    display: none;
+  }
+  .mapping.running aside {
+    gap: 4px;
+  }
+}
+.running.combat .book:has(button:only-child) button {
+  grid-column: 1/-1;
+}
+.running.combat .book:has(button:nth-child(3):last-child) button:last-child {
+  grid-column: 1/-1;
+}
+@media (max-width: 760px) {
+  body.running.combat {
+    background-size:
+      cover,
+      auto 100%;
+    background-position:
+      center,
+      30% center;
+  }
+  .run-card {
+    padding: 14px;
+  }
+}

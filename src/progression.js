@@ -68,7 +68,7 @@ export function opponent(h, id) {
     difficulty: ["Normal", "Normal", "Hard", "Hard", "Severe"][i],
   };
 }
-export function encounter(h, id, seed) {
+export function encounter(h, id, seed, active = h.relics) {
   validate(h);
   const enemy = opponent(h, id);
   const s = equip(start(seed, hp(h), undefined, enemy.hp), ["mara", id]);
@@ -84,7 +84,7 @@ export function encounter(h, id, seed) {
       relics: [],
     });
   f.stats = { ...h.stats };
-  f.relics = h.relics.slice();
+  f.relics = active.slice();
   f.loadout = h.book.slice();
   if (has(f, "ash")) f.loadout.push("ash");
   if (has(f, "seal")) {
@@ -95,6 +95,8 @@ export function encounter(h, id, seed) {
     for (const t of "RBGY") f[t] = 3;
     trigger(f, "time");
   }
+  if (has(f, "prism")) for (const t of "RBGY") f[t] += 2;
+  if (has(f, "lamp")) f.R += 3;
   e.stats.sorcery = 4 * Math.floor((enemy.level - 1) / 5);
   e.stats.might = 4 * Math.floor((enemy.level - 1) / 7);
   const color = { witch: "G", revenant: "B", demon: "R", frost: "B" }[id];

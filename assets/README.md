@@ -21,3 +21,7 @@ The owner approved the [HUD concept](../docs/concept/cathedral-hud.png) and insi
 ## The Gauntlet
 
 The [map study](../docs/concept/gauntlet.png) and the separate landscape master `assets/gauntlet.png` are original OpenAI-generated illustrations for this project. The packer crops the five 70 px legend emblems from the study and packages the clean terrain separately. Preserve the 1024 × 1536 coordinate system and review the anchor positions when changing geography. Routes, state, glow and counts are rendered at runtime.
+
+### Run assets
+
+Original OpenAI-generated masters for the Gauntlet. lands.png holds the six approved battle paintings in two columns. stops.png supplies crops for the merchant, unoccupied camp and Hollow Throne. host.png contains three rows of three enemies in the order of the host array in src/run.js. treasures.png supplies the nine additional marks in the order of the treasures catalog. The packer crops the source sheets before writing individual WebP files. Prices, items, names and actions are live UI.

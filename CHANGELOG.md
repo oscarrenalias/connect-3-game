@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Playable ascents
+
+- Added a separately saved Gauntlet with real combat, persistent HP, camp recovery, shops, retries and successive ascents. Added six battle landscapes, nine enemies, a boss arena and nine additional relics. Existing adventure saves and duel rules remain compatible.
+
 ### The Gauntlet
 
 - Added a standalone seeded route preview under `?map`, including illustrated encounter markers, touch controls and a full-map view. No changes to saves, replays or combat rules.

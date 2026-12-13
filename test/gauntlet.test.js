@@ -58,3 +58,42 @@ test("every possible path is connected, ordered and within budget across 1000 ma
     walk(rows[0][0], [0, 0, 0, 0, 0], 0);
   }
 }, 20000);
+import { simulate } from "../tools/runs.js";
+import {
+  newRun,
+  enter,
+  items,
+  checkpoint,
+  proceed,
+  choices,
+  buy,
+} from "../src/run.js";
+import { act, decide, settle } from "../src/engine.js";
+test("play complete seeded runs through the final boss and into a new ascent", () => {
+  for (const seed of [0, 2, 17, 42, 90]) {
+    const report = simulate(seed);
+    expect(report.complete).toBe(true);
+    expect(report.battles).toBeGreaterThanOrEqual(13);
+    expect(report.relics).toBeGreaterThanOrEqual(2);
+  }
+}, 30000);
+test("all relics stack, exhausted pools stay empty and rewards settle once", () => {
+  const r = newRun(90);
+  r.hero.collection = Object.keys(items);
+  r.hero.relics = r.hero.collection.slice();
+  while (r.phase === "map") {
+    enter(r, choices(r)[0].id);
+    if (r.phase === "Merchant") break;
+    if (r.phase === "fight") {
+      let s = r.battle;
+      expect(s.fighters[0].relics).toEqual(Object.keys(items));
+      expect(s.fighters[0].R).toBe(8);
+      while (s.phase === "ready") s = settle(act(s, decide(s)).state).state;
+      checkpoint(r, s);
+      expect(() => checkpoint(r, s)).toThrow();
+    }
+    proceed(r);
+  }
+  expect(r.stock).toEqual([]);
+  expect(buy(r, 0)).toBe(false);
+});

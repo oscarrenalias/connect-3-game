@@ -9,7 +9,7 @@ function road(a, b) {
   const dy = (b.y - a.y) * 0.59;
   return `M${a.x} ${a.y} C${a.x + a.bend} ${a.y + dy} ${b.x + a.bend} ${b.y - dy} ${b.x} ${b.y}`;
 }
-export function showMap(params) {
+export function showMap(params, run) {
   document.title = "The Gauntlet · Map preview";
   document.body.classList.add("mapping");
   const root = document.querySelector("#app");
@@ -62,6 +62,7 @@ export function showMap(params) {
       btn.setAttribute("aria-label", btn.title);
       btn.onclick = (e) => {
         if (!available().includes(n)) return;
+        if (run) return run.enter(n.id);
         visited.push(n);
         refresh(true);
         if (e.detail === 0)
@@ -128,7 +129,9 @@ export function showMap(params) {
     follow(smooth);
   }
   function restart() {
-    visited = [];
+    visited = run
+      ? run.path.map((id, i) => rows[i].find((n) => n.id === id))
+      : [];
     refresh(false);
   }
   $("form").onsubmit = (e) => {
@@ -148,6 +151,17 @@ export function showMap(params) {
   window.addEventListener("resize", () => follow(false));
   if (matchMedia("(min-width: 900px) and (min-height: 700px)").matches)
     $("#zoom").click();
+  if (run) {
+    $("form").remove();
+    $("#generate").remove();
+    $("#reset-map").remove();
+    $(".mast small").textContent = "Ascent " + run.cycle;
+    $(".foot span").textContent = "Seed " + run.seed;
+    $(".actions").prepend(run.gear);
+    $(".journey").after(run.stats);
+    load(run.seed);
+    return;
+  }
   const value = Number(params.get("seed"));
   load(
     params.get("seed") &&
