@@ -339,6 +339,8 @@ body.combat {
 }
 @media (max-aspect-ratio: 6/5), (max-width: 760px) {
   body.combat {
+    /* Changing spell details below the board must not recenter the duel. */
+    align-items: start;
     background-size: cover;
   }
   .combat main {
@@ -365,13 +367,12 @@ body.combat {
     padding: 8px 3px;
   }
   #arena {
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: auto auto auto;
     gap: 0 10px;
   }
-  #arena article,
-  #arena article:has(.badge),
-  #arena:has(.badge) article:not(:has(.badge)) {
-    grid-row: 1/4;
+  #arena article {
+    grid-row: 1/3;
+    --effects-height: 34px;
     grid-template-rows: subgrid;
   }
   #arena article:first-child {
@@ -386,7 +387,42 @@ body.combat {
   }
   #arena .stats {
     grid-area: 1/2;
-    padding: 6px;
+    padding: 6px 4px var(--effects-height);
+  }
+  #arena .combat-resources {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font:
+      clamp(10px, 2.5vw, 14px) Georgia,
+      serif;
+    font-variant-numeric: tabular-nums;
+    margin: 4px 0 2px;
+  }
+  #arena .resources,
+  #arena .counters {
+    display: contents;
+  }
+  #arena .counters .stat:last-child {
+    display: none;
+  }
+  #arena .stat .icon {
+    width: clamp(11px, 3.2vw, 18px);
+    height: clamp(11px, 3.2vw, 18px);
+  }
+  #status {
+    padding-inline: 46px;
+  }
+  .battle-gold {
+    display: flex;
+    position: absolute;
+    top: 0;
+    right: 4px;
+    align-items: center;
+    gap: 2px;
+    color: #f4d18a;
+    height: clamp(34px, 5vh, 54px);
+    font-size: 12px;
   }
   #arena .stats h3 {
     font-size: clamp(10px, 2.5vw, 14px);
@@ -407,12 +443,39 @@ body.combat {
     --out: 4px;
   }
   #arena .conditions:not(:empty) {
-    grid-area: 2/1/3/3;
-    height: 48px;
+    /* Share the stats cell so effects never create another grid track. */
+    grid-area: 1/2;
+    align-self: end;
+    margin-inline: 4px;
+    min-width: 0;
+    height: var(--effects-height);
+    gap: 2px;
     z-index: 6;
   }
+  #arena .badge {
+    width: 31px;
+    min-width: 0;
+    height: 30px;
+  }
+  #arena .badge:before {
+    --trim: 6px;
+    --out: 0px;
+  }
+  #arena .badge img {
+    width: min(100%, 24px);
+    height: 24px;
+    margin: -2px 2px 0 0;
+  }
+  #arena .badge b {
+    min-width: 13px;
+    font-size: 10px;
+    line-height: 11px;
+    padding: 0 1px;
+    right: 0;
+    bottom: 0;
+  }
   #arena .book:not([hidden]) {
-    grid-area: 3/1/4/3;
+    grid-area: 2/1/3/3;
     gap: 4px;
     padding: 5px;
   }
@@ -438,7 +501,8 @@ body.combat {
     padding-top: 10px;
   }
   #play {
-    grid-area: 4/1/5/3;
+    grid-area: 3/1/4/3;
+    position: relative;
     margin-top: 12px;
   }
   #board:after {
@@ -532,7 +596,7 @@ body.combat {
   /* Budget the space below the HUD using the viewport with browser bars open. */
   #arena {
     height: calc(100svh - var(--crest) - var(--header-height) - 2 * var(--gap));
-    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
   }
   #play {
     display: grid;
@@ -540,7 +604,8 @@ body.combat {
     grid-template-columns: 100%;
     margin-top: var(--gap);
   }
-  #status {
+  #status,
+  .battle-gold {
     height: 26px;
   }
   #board {

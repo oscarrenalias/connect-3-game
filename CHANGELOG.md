@@ -4,6 +4,7 @@
 
 ### Combat feedback
 
+- Keep the mobile board fixed when effects change. Show mana and XP together, reserve space for timed icons below them and show battle gold beside the turn.
 - On portrait phones, Ashfall shares a row with Smite and Aegis. The board fits the space below active effects and spells with browser controls open.
 - Start the swap animation clock on the first rendered frame so slow devices still show the selection rings.
 - Lay on Hands explicitly cleanses all debuffs. Full-health cleanses now show feedback for poison and burn even without Grave Toll.

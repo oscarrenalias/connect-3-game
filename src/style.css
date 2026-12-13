@@ -650,15 +650,15 @@ article:last-child .rune {
   }
 }
 @media (max-aspect-ratio: 6/5), (max-width: 760px) {
-  #arena .stat .icon {
-    width: clamp(12px, 4vw, 18px);
-    height: clamp(12px, 4vw, 18px);
-  }
   #arena .price .icon {
     width: 1.45em;
     height: 1.45em;
   }
 }
+.combat-resources {
+  display: contents;
+}
+.battle-gold,
 .conditions:empty {
   display: none;
 }
@@ -767,23 +767,11 @@ article:last-child .rune {
     order: 0;
   }
   .conditions:not(:empty) {
-    grid-column: span 2;
     margin: 0;
-    height: 48px;
-    background: #100e10;
     border-top: 1px solid #483326;
   }
-  .badge:only-child {
-    width: calc(100% - 6px);
-    gap: 4px;
-    padding-right: 14px;
-  }
-  .badge:only-child .badge-name {
-    display: block;
-    font-size: 13px;
-  }
   .badge [role="tooltip"] {
-    width: min(224px, 75vw);
+    width: min(224px, 49vw);
     bottom: auto;
     top: calc(100% + 5px);
     left: -3px;
@@ -792,12 +780,6 @@ article:last-child .rune {
   article:last-child .badge [role="tooltip"] {
     left: auto;
     right: -3px;
-  }
-  #arena article:has(.badge) {
-    grid-template-rows: auto 48px auto;
-  }
-  #arena:has(.badge) article:not(:has(.badge)) {
-    grid-template-rows: 1fr auto;
   }
 }
 
