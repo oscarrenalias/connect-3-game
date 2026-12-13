@@ -1,3 +1,4 @@
+import { heroes } from "./classes.js";
 import {
   hasDebuff,
   shield,
@@ -23,7 +24,6 @@ import {
 } from "./abilities.js";
 import {
   relics,
-  unlocks,
   validStats,
   unique,
   trigger,
@@ -262,7 +262,7 @@ export function restore(raw) {
   if (s.version === 5) {
     const [hero, foe] = s.fighters;
     requireValid(
-      hero.id === "mara" &&
+      Object.hasOwn(heroes, hero.id) &&
         ["warden", "witch", "revenant", "demon", "frost"].includes(foe.id) &&
         integer(s.longest, 128) &&
         s.fighters.every(
@@ -278,7 +278,11 @@ export function restore(raw) {
         ) &&
         !foe.relics.length &&
         foe.loadout === undefined &&
-        unique(hero.loadout, [...Object.keys(unlocks), "ash"], 5) &&
+        unique(
+          hero.loadout,
+          [...Object.keys(heroes[hero.id].unlocks), "ash"],
+          5,
+        ) &&
         hero.loadout.length === (has(hero, "ash") ? 5 : 4) &&
         hero.loadout.includes("ash") === has(hero, "ash"),
     );

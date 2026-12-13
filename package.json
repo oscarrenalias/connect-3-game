@@ -15,6 +15,7 @@
     "test": "vitest run test/",
     "test:e2e": "playwright test",
     "test:ci": "npm run lint && vitest run test/ --reporter=default --reporter=junit --outputFile.junit=reports/unit.xml && npm run build && npm run test:e2e && node tools/required.js",
+    "balance": "node tools/balance.js",
     "simulate": "node tools/simulate.js"
   },
   "dependencies": {

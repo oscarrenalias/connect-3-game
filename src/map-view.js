@@ -159,6 +159,10 @@ export function showMap(params, run) {
     $(".foot span").textContent = "Seed " + run.seed;
     $(".actions").prepend(run.gear);
     $(".journey").after(run.stats);
+    if (run.setup) {
+      run.setup.className = "select-hero";
+      run.stats.before(run.setup);
+    }
     load(run.seed);
     return;
   }

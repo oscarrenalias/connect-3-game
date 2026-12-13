@@ -1,6 +1,7 @@
 import { showMap } from "./map-view.js";
 import {
   newRun,
+  configure,
   enter,
   buy,
   price,
@@ -11,8 +12,9 @@ import {
   equipSpell,
 } from "./run.js";
 import { hp, points, cost, cap } from "./progression.js";
-import { stats, unlocks } from "./relics.js";
-import { spells } from "./abilities.js";
+import { heroes, heroClass, modes } from "./classes.js";
+import { stats } from "./relics.js";
+import { spells, roster } from "./abilities.js";
 import "./run.css";
 const key = "gauntlet.v1";
 function button(label, fn, disabled = false) {
@@ -43,6 +45,8 @@ export function playRun(params, icon) {
     if (
       run.version !== 1 ||
       !Array.isArray(run.hero.relics) ||
+      !Object.hasOwn(heroes, run.hero.classId ?? "mara") ||
+      !Object.hasOwn(modes, run.difficulty ?? "standard") ||
       !["map", "fight", "Merchant", "Camp", "loss", "win"].includes(run.phase)
     )
       throw Error("Invalid run");
@@ -61,6 +65,8 @@ export function playRun(params, icon) {
     return;
   }
   const h = run.hero,
+    mode = run.difficulty ?? "standard",
+    { unlocks, title, passive } = heroClass(h),
     app = document.querySelector("#app");
   const leave = () => location.assign("./");
   function save() {
@@ -105,11 +111,55 @@ export function playRun(params, icon) {
     div.textContent = `Lv ${h.level} · ${run.hp}/${hp(h)} HP · ${h.gold} gold · ${h.relics.length} relics`;
     return div;
   }
+  function setup() {
+    let pick = h.classId ?? "mara";
+    const grid = document.createElement("div");
+    grid.className = "hero-picks";
+    const preview = document.createElement("p");
+    const select = document.createElement("select");
+    select.setAttribute("aria-label", "Difficulty");
+    const detail = document.createElement("p");
+    for (const [id, d] of Object.entries(modes))
+      select.add(new Option(d.name, id, false, id === mode));
+    select.onchange = () => (detail.textContent = modes[select.value].detail);
+    select.onchange();
+    function choose(id) {
+      pick = id;
+      for (const b of grid.children)
+        b.setAttribute("aria-pressed", b.dataset.hero === pick);
+      preview.textContent = heroes[id].passive;
+    }
+    for (const [id, c] of Object.entries(heroes)) {
+      const b = button("", () => choose(id));
+      b.dataset.hero = id;
+      b.innerHTML = `<img alt="" src="${img(id + "-idle")}"><strong>${roster[id].name}</strong><span>${c.title} · ${c.base} HP</span><small>${roster[id].spells.map((k) => spells[k].name).join(" · ")}</small>`;
+      grid.append(b);
+    }
+    choose(pick);
+    panel.innerHTML = "<h1>Choose your champion</h1>";
+    const label = document.createElement("label");
+    label.append("Difficulty", select);
+    panel.append(
+      grid,
+      preview,
+      label,
+      detail,
+      button("Confirm choices", () => {
+        configure(run, pick, select.value);
+        reload();
+      }),
+      button("Cancel", () => panel.close()),
+    );
+    panel.showModal();
+  }
   function sheet() {
     panel.replaceChildren(
       button("Close", () => panel.close()),
       summary(),
     );
+    const intro = document.createElement("p");
+    intro.textContent = title + " · " + modes[mode].name + " · " + passive;
+    panel.append(intro);
     if (run.phase === "map") {
       panel.insertAdjacentHTML(
         "beforeend",
@@ -118,7 +168,13 @@ export function playRun(params, icon) {
       for (const [k, [name, effect]] of Object.entries(stats)) {
         panel.append(
           button(
-            name + " " + h.stats[k] + " · " + effect,
+            name +
+              " " +
+              h.stats[k] +
+              " · " +
+              (k === "sorcery" && h.classId === "cael"
+                ? "+1 spell damage or healing every 3 points"
+                : effect),
             () => {
               invest(run, k);
               save();
@@ -129,6 +185,12 @@ export function playRun(params, icon) {
         );
       }
       panel.insertAdjacentHTML("beforeend", "<h2>Spellbook</h2>");
+      const next = Object.entries(unlocks).find(([, level]) => level > h.level);
+      if (next)
+        panel.insertAdjacentHTML(
+          "beforeend",
+          `<p>Level ${next[1]} · ${spells[next[0]].name} · ${spells[next[0]].description}</p>`,
+        );
       for (const [i, id] of h.book.entries()) {
         const select = document.createElement("select");
         select.setAttribute("aria-label", "Spell " + (i + 1));
@@ -166,6 +228,10 @@ export function playRun(params, icon) {
     };
     showMap(params, {
       ...run,
+      setup:
+        run.cycle === 1 && !run.path.length && !h.wins
+          ? button(title + " · " + modes[mode].name + " · Change", setup)
+          : null,
       gear,
       stats: line,
       enter: (id) => {

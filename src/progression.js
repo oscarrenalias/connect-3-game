@@ -1,3 +1,4 @@
+import { heroClass } from "./classes.js";
 import { equip, roster } from "./abilities.js";
 import { start, decide, act, settle } from "./engine.js";
 import {
@@ -13,11 +14,13 @@ import { grant } from "./status.js";
 export const encounters = ["warden", "witch", "revenant", "demon", "frost"];
 export const cap = 20;
 export const cost = (level) => 30 + 10 * (level - 1);
-export const hp = (h) => 40 + 2 * (h.level - 1 + h.stats.vitality);
+export const hp = (h) =>
+  heroClass(h).base + 2 * (h.level - 1 + h.stats.vitality);
 export const points = (h) =>
   3 * (h.level - 1) - Object.values(h.stats).reduce((a, b) => a + b, 0);
-export function newHero(name) {
+export function newHero(name, classId = "mara") {
   const hero = {
+    ...(classId === "cael" ? { classId } : {}),
     name: name.trim(),
     level: 1,
     xp: 0,
@@ -26,7 +29,7 @@ export function newHero(name) {
     stats: emptyStats(),
     collection: [],
     relics: [],
-    book: [...roster.mara.spells],
+    book: [...roster[classId].spells],
   };
   validate(hero);
   return hero;
@@ -49,7 +52,9 @@ function validate(h) {
     !unique(h.relics, h.collection, 2) ||
     !unique(
       h.book,
-      Object.keys(unlocks).filter((k) => unlocks[k] <= h.level),
+      Object.entries(heroClass(h).unlocks)
+        .filter(([, level]) => level <= h.level)
+        .map(([id]) => id),
       4,
     ) ||
     h.book.length !== 4
@@ -71,7 +76,10 @@ export function opponent(h, id) {
 export function encounter(h, id, seed, active = h.relics) {
   validate(h);
   const enemy = opponent(h, id);
-  const s = equip(start(seed, hp(h), undefined, enemy.hp), ["mara", id]);
+  const s = equip(start(seed, hp(h), undefined, enemy.hp), [
+    h.classId ?? "mara",
+    id,
+  ]);
   s.version = 5;
   s.longest = 0;
   const [f, e] = s.fighters;
@@ -140,6 +148,8 @@ export function readSave(raw) {
   const data = JSON.parse(raw);
   if (data.version !== 1) throw Error("Unknown save format");
   const { hero, battle } = data;
+  if (hero?.classId !== undefined)
+    throw Error("Gauntlet characters cannot be imported into the Hall");
   validate(hero);
   let state = null;
   if (battle !== null) {

@@ -118,7 +118,11 @@ export function mana(f, t, amount, lines) {
           : t === "Y"
             ? "sun"
             : null;
-  const total = amount + lines * Math.floor((f.stats?.[t] ?? 0) / 4);
+  const total =
+    amount +
+    lines *
+      (Math.floor((f.stats?.[t] ?? 0) / 4) +
+        (f.id === "cael" && t === "B" ? 1 : 0));
   if (id && has(f, id)) {
     trigger(f, id);
     return total * 2;

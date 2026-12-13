@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Gauntlet classes and difficulty
+
+- Choose a class and difficulty on the first map. Existing saves continue as Mara on Standard.
+- Added Cael, four portrait states, a blue mana passive and a spellbook with four starting spells and four unlocks.
+- Added Gentle and Veteran modes and full-route balance reports by class, difficulty and enemy.
+
 ### Combat feedback
 
 - Keep the mobile board fixed when effects change. Show mana and XP together, reserve space for timed icons below them and show battle gold beside the turn.
