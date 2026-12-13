@@ -425,7 +425,9 @@ test("Gauntlet touch navigation, isolated save and encounter art", async ({
     .evaluate((i) => i.decode());
   await expect(p.locator("#board")).toBeInViewport({ ratio: 0.99 });
   await p.locator(".relic-list").tap();
-  await expect(p.locator(".run-panel")).toContainText("Active relics");
+  await expect(p.getByRole("heading", { name: "Active relics" })).toBeVisible();
+  await expect(p.locator(".run-panel")).toContainText("Fortitude");
+  await expect(p.locator(".run-panel")).toContainText("Defeat elites");
   await p.locator(".run-panel button").first().tap();
   await p.locator("#restart").tap();
   await p.locator("#leave").tap();

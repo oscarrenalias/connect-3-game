@@ -174,7 +174,14 @@ export function playRun(params, icon) {
       button("Close", () => panel.close()),
       summary(),
     );
-    if (!h.relics.length) panel.append("No active relics.");
+    const intro = document.createElement("p");
+    intro.textContent =
+      title + " · " + modes[mode].name + " · " + heroClass(h).passive;
+    const heading = document.createElement("h2");
+    heading.textContent = "Active relics";
+    panel.append(intro, heading);
+    if (!h.relics.length)
+      panel.append("Defeat elites or visit merchants to collect relics.");
     for (const id of h.relics) panel.append(item(id));
     panel.showModal();
   }
