@@ -197,7 +197,12 @@ test("fixture recovery and gallery", async ({ page: p }) => {
         .locator("#samples > img")
         .evaluateAll((els) => els.filter((e) => e.naturalWidth).length),
     )
-    .toBe(8);
+    .toBe(12);
+  for (const state of ["idle", "hit", "wounded", "defeated"]) {
+    await expect(
+      p.locator('#samples > img[src$="cael-' + state + '.webp"]'),
+    ).toHaveAttribute("alt", state);
+  }
   await p.screenshot({ path: test.info().outputPath("gallery.png") });
 });
 test("complete a multi-turn touch duel and play back every action", async ({
