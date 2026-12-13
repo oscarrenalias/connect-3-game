@@ -18,6 +18,14 @@ function enemy(name, role, portrait, hp, guard, spells) {
   return { name, role, portrait, hp, guard, spells };
 }
 export const roster = {
+  cael: {
+    name: "Cael",
+    role: "Sorcerer of the Meridian",
+    portrait: "cael",
+    hp: 32,
+    guard: 0.6,
+    spells: ["bolt", "flux", "squall", "cinder"],
+  },
   witch: enemy("Plague Witch", "Poison and life drain", "witch", 38, 0.85, [
     "venom",
     "siphon",
@@ -85,6 +93,58 @@ function ability(
   return { name, icon, cost, description, effects, target, retain };
 }
 export const spells = {
+  bolt: ability(
+    "Bolt",
+    "ϟ",
+    { B: 5 },
+    "Deal 4 damage, or 7 if the enemy is burning.",
+    [{ hit: 4, burning: 7 }],
+  ),
+  flux: ability(
+    "Flux",
+    "✧",
+    { G: 3 },
+    "Convert 3 green mana to 3 red and keep your turn.",
+    [{ mana: { R: 3 } }],
+    "none",
+    true,
+  ),
+  squall: ability(
+    "Squall",
+    "❆",
+    { Y: 6, B: 3 },
+    "Clear a row for resources and skull damage.",
+    [{ row: true }],
+    "row",
+  ),
+  cinder: ability(
+    "Cinder",
+    "♨",
+    { R: 6 },
+    "Burn for 3 damage per turn for 2 turns.",
+    [{ status: "burn", duration: 2 }],
+  ),
+  leech: ability(
+    "Siphon",
+    "◑",
+    { G: 6 },
+    "Deal 4 damage and heal by HP drained.",
+    [{ hit: 4, drain: true }],
+  ),
+  comet: ability(
+    "Comet",
+    "☄",
+    { R: 6, B: 4 },
+    "Deal 10 damage, or 14 against a burning foe.",
+    [{ hit: 10, burning: 14 }],
+  ),
+  ice: ability(
+    "Ice Veil",
+    "◇",
+    { B: 4, Y: 3 },
+    "Cleanse all debuffs and restore 5 shield.",
+    [{ cleanse: true }, { shield: 5 }],
+  ),
   lance: ability("Sun Lance", "☼", { Y: 6, R: 3 }, "Deal 9 damage.", [
     { hit: 9 },
   ]),
@@ -266,6 +326,7 @@ export function blocked(s, id, side = s.actor) {
     full = f.hp === f.max && !hasDebuff(f);
   if (
     effects.some((e) => e.shield <= shield(f)) &&
+    !(effects.some((e) => e.cleanse) && hasDebuff(f)) &&
     (!healing || f.hp === f.max)
   )
     return "Shield full";
@@ -275,9 +336,11 @@ export function blocked(s, id, side = s.actor) {
   return side !== s.actor ? "Waiting for turn" : "";
 }
 export function power(effect, foe) {
+  if (effect.burning && count(foe, "burn")) return effect.burning;
   return effect.execute && foe.hp * 2 <= foe.max ? effect.execute : effect.hit;
 }
-export const potency = (f) => Math.floor((f.stats?.sorcery ?? 0) / 4);
+export const potency = (f) =>
+  Math.floor((f.stats?.sorcery ?? 0) / (f.id === "cael" ? 3 : 4));
 export function applyEffects(s, { spell, target }) {
   const caster = s.fighters[s.actor],
     foe = s.fighters[1 - s.actor];
@@ -288,6 +351,8 @@ export function applyEffects(s, { spell, target }) {
       if (e.drain) caster.hp = Math.min(caster.max, caster.hp + lost);
       if (!foe.hp) break;
     }
+    if (e.mana)
+      for (const [color, n] of Object.entries(e.mana)) caster[color] += n;
     if (e.heal)
       caster.hp = Math.min(caster.max, caster.hp + e.heal + potency(caster));
     if (e.cleanse) removeKind(caster, "debuff");

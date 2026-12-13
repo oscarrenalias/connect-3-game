@@ -25,3 +25,7 @@ The [map study](../docs/concept/gauntlet.png) and the separate landscape master 
 ### Run assets
 
 Original OpenAI-generated masters for the Gauntlet. lands.png holds the six approved battle paintings in two columns. stops.png supplies crops for the merchant, unoccupied camp and Hollow Throne. host.png contains three rows of three enemies in the order of the host array in src/run.js. treasures.png supplies the nine additional marks in the order of the treasures catalog. The packer crops the source sheets before writing individual WebP files. Prices, items, names and actions are live UI.
+
+## Cael
+
+Original OpenAI-generated character art, December 2026. The 1536 × 1024 WebP master uses a two-by-two grid with idle and hit on top, wounded and defeated below. The amber monocle and embroidered star charts distinguish the Sorcerer. The asset build crops each pose to 378 × 506 and hashes it in the manifest. Review all four at `?gallery`.

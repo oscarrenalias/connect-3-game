@@ -1,10 +1,12 @@
 import { generateMap } from "./gauntlet.js";
 import { newHero, encounter, hp, cost, cap, points } from "./progression.js";
-import { relics, unlocks } from "./relics.js";
+import { heroes, heroClass, modes } from "./classes.js";
+import { grant, shield } from "./status.js";
+import { relics } from "./relics.js";
 import { roster } from "./abilities.js";
 
 export const treasures = {
-  cup: ["Pilgrim’s Chalice", "Recover 25% instead of 15% after combat."],
+  cup: ["Pilgrim’s Chalice", "Recover an extra 10% of max HP after combat."],
   scarab: ["Golden Scarab", "Earn 50% more gold."],
   tome: ["Scholar’s Tome", "Earn 25% more XP."],
   leaf: ["Verdant Seal", "Double green mana from matches."],
@@ -50,6 +52,20 @@ export function newRun(seed, hero = newHero("Mara"), cycle = 1) {
     phase: "map",
     attempt: 0,
   };
+}
+export function configure(r, id, mode) {
+  if (
+    r.phase !== "map" ||
+    r.cycle !== 1 ||
+    r.path.length ||
+    r.hero.wins ||
+    !Object.hasOwn(heroes, id) ||
+    !Object.hasOwn(modes, mode)
+  )
+    throw Error("Invalid expedition setup");
+  r.hero = newHero(roster[id].name, id);
+  r.hp = hp(r.hero);
+  r.difficulty = mode;
 }
 export function choices(r) {
   let options = generateMap(r.seed)[0];
@@ -133,6 +149,8 @@ export function startFight(r) {
   );
   const [p, e] = s.fighters;
   p.hp = r.hp;
+  if (r.difficulty === "gentle" && shield(p) < 3) grant(p, "aegis", 3);
+  if (r.difficulty === "veteran") e.stats.sorcery += 4;
   const row = r.node.row,
     extra = r.cycle - 1;
   e.hp = e.max =
@@ -203,7 +221,12 @@ export function checkpoint(r, s) {
     f.hp +
       hp(h) -
       max +
-      Math.ceil(hp(h) * (h.relics.includes("cup") ? 0.25 : 0.15)),
+      Math.ceil(
+        (hp(h) *
+          (modes[r.difficulty ?? "standard"].recovery +
+            (h.relics.includes("cup") ? 10 : 0))) /
+          100,
+      ),
   );
   const drop = elite ? pool(r)[0] : null;
   if (drop) acquire(r, drop);
@@ -219,7 +242,7 @@ export function invest(r, key) {
 export function equipSpell(r, i, k) {
   if (
     r.phase === "map" &&
-    unlocks[k] <= r.hero.level &&
+    heroClass(r.hero).unlocks[k] <= r.hero.level &&
     !r.hero.book.includes(k) &&
     r.hero.book[i]
   )

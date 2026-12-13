@@ -55,3 +55,11 @@ The Hall and `?run` open the same independent Gauntlet slot. A new paladin start
 Ordinary victories and elites award matched XP and gold plus 30 XP and 10 gold, each increased by the zero-based route step. Level gains increase both current and maximum HP. Recover 15% of maximum HP after victories, 25% with Pilgrim’s Chalice, and 40% at camps, rounded up and capped. Spend points and exchange spells on the map. All 19 unique relics activate immediately. Elites award one unowned relic while supplies last. Shops stock 3–5 unowned relics or the remainder, with no restocking after a purchase. See [the run rules](src/run.js) for costs and effects.
 
 The Death Knight has bonus skull damage. The Archlich opens with six green mana. Every third Hollow King action triggers Eclipse for 7 damage, increasing to 10 at half health. Victory opens a new ascent at full health with a new seed, retaining the entire build and gold. Enemies gain 7 HP and 4 Sorcery per ascent.
+
+## Gauntlet 4.2 and 5.0
+
+A fresh first map accepts class and difficulty changes until departure. Missing fields mean Paladin and Standard. Save class on the hero and difficulty on the run. Both persist through retry, reload and ascent. The independent Hall character remains a Paladin.
+
+Mara retains 40 base HP and four-point Sorcery thresholds. Cael starts with 32 HP, gains one direct spell damage or healing per three Sorcery, and earns one additional blue mana per blue line before relic multiplication. Flux converts three green to three red and retains the turn. Bolt and Comet reward burning targets. Squall clears a row. Siphon, Comet, Ice Veil and Tempest unlock at levels 2, 4, 7 and 10. Only eligible, distinct class spells may replace the four main slots. Ashfall remains a relic spell.
+
+Gentle ensures at least three shield at battle start and restores 25% of maximum health after victory. Standard and Veteran restore 15%. Veteran adds one enemy direct spell damage. The Chalice adds ten percentage points on all modes. Recovery rounds up and caps at maximum HP. Retry starts with the same pre-fight health and a fresh board.

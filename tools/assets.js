@@ -126,6 +126,20 @@ for (const [id, rect] of data.people) {
   }
   manifest.portraits.push(map);
 }
+manifest.cael = {};
+for (const [i, state] of ["idle", "hit", "wounded", "defeated"].entries()) {
+  const name = "cael-" + state + ".webp";
+  files[name] = await sharp("assets/cael.webp")
+    .extract({
+      left: (i % 2) * 768 + 195,
+      top: Math.floor(i / 2) * 512 + 3,
+      width: 378,
+      height: 506,
+    })
+    .webp({ quality: 92 })
+    .toBuffer();
+  manifest.cael[state] = name;
+}
 files["hall.webp"] = await sharp("assets/hall.png")
   .resize(1600)
   .webp({ quality: 88 })

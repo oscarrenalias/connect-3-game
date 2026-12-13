@@ -1,5 +1,6 @@
 import {
   newRun,
+  configure,
   choices,
   enter,
   buy,
@@ -9,8 +10,10 @@ import {
 } from "../src/run.js";
 import { decide, act, settle } from "../src/engine.js";
 import { points } from "../src/progression.js";
-export function simulate(seed) {
+export function simulate(seed, hero = "mara", mode = "standard") {
   const r = newRun(seed);
+  configure(r, hero, mode);
+  const losses = {};
   let retries = 0,
     actions = 0,
     battles = 0;
@@ -30,6 +33,7 @@ export function simulate(seed) {
       }
       checkpoint(r, s);
       if (r.phase === "loss") {
+        losses[r.enemy] = (losses[r.enemy] ?? 0) + 1;
         retries++;
         proceed(r);
       }
@@ -40,6 +44,7 @@ export function simulate(seed) {
     seed,
     battles,
     retries,
+    losses,
     actions,
     relics: r.hero.relics.length,
     complete: r.cycle === 2,

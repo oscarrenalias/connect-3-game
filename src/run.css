@@ -206,3 +206,61 @@ dialog.spoils {
   background: linear-gradient(#62401c, #221406);
   border-color: #bd904f;
 }
+.mapping .select-hero {
+  grid-column: 1/-1;
+  color: #fadb99;
+  border: 1px solid #b78a43;
+}
+.hero-picks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.run-panel .hero-picks button {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+  align-items: center;
+  padding: 0 0 10px;
+  overflow: hidden;
+  background: #16120f;
+  border: 1px solid #765739;
+  gap: 5px;
+}
+.hero-picks img {
+  width: 100%;
+  height: clamp(100px, 24svh, 215px);
+  object-fit: cover;
+  object-position: 50% 26%;
+}
+.hero-picks strong {
+  color: #ffdc95;
+  font-size: 21px;
+}
+.hero-picks span {
+  font-size: clamp(13px, 3vw, 16px);
+}
+.hero-picks small {
+  padding-inline: 6px;
+  color: #cebb99;
+  font-size: 13px;
+  letter-spacing: normal;
+}
+.run-panel .hero-picks [aria-pressed="true"] {
+  border-color: #ffdc95;
+  box-shadow: 0 0 12px #bd873666;
+  background: #36271a;
+}
+.run-panel:has(.hero-picks) p {
+  margin: 8px auto 14px;
+  line-height: 1.3;
+  font-size: 15px;
+}
+.run-panel:has(.hero-picks) h1 {
+  font-size: clamp(15px, 4vw, 23px);
+}
+.run-panel:has(.hero-picks) select {
+  background: #171411;
+  color: #ffdc95;
+}

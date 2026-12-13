@@ -2,13 +2,21 @@
 
 ## Play the Gauntlet
 
-Choose **The Gauntlet** from the Hall or open [the run](https://renalias.net/connect-3-game/?run). Select the glowing swords. Between fights use **Character** to spend points, change spells and inspect relics. All relics are active. Camps heal 40% and elites grant relics. Watch the Hollow King’s Eclipse countdown.
+Choose **The Gauntlet** from the Hall or open [the run](https://renalias.net/connect-3-game/?run). Before your first fight, press **Paladin · Standard · Change** to choose Mara or Cael and a difficulty. Confirm, then select the glowing swords. You can also start directly as Mara on Standard. Between fights use **Character** to spend points, change spells and inspect relics. All relics are active. Camps heal 40% and elites grant relics. Watch the Hollow King’s Eclipse countdown.
 
 Progress saves locally after each action. Retry restores the pre-fight character on a fresh board. **End run** erases this Gauntlet only. Your original Hall character and the map preview remain independent. To reproduce a route on an empty slot, use `?run&seed=90`. A saved run takes priority.
 
 After 35 idle seconds on your turn, the board highlights two adjacent tiles. Swap them for the suggested move or choose your own. The hint looks for immediate skull damage first, then an extra turn, then another match. Any tap or key clears it.
 
 Victory shows the rewards above your level progress and current totals. **Active relics** counts everything equipped this run. Newly won relics appear separately. Shop purchases save immediately and update the remaining prices in place.
+
+## Gauntlet classes and difficulty
+
+Cael converts green mana into red with Flux and keeps the turn. Use Cinder to burn an enemy, then cast Bolt or Comet before the fire fades. His Conduit grants one more blue mana per blue line. Mara starts with eight more HP and can heal and cleanse immediately once she has enough mana.
+
+Gentle adds opening protection and faster recovery. Veteran makes enemy direct spells stronger. Class and difficulty stay with your run through retries and subsequent ascents. Existing saves use Mara on Standard.
+
+Run `npm run balance -- 100` for 100 routes per class and mode. See [the balance review](docs/design/gauntlet-balance.md) for results.
 
 ## Map preview
 

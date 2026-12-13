@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase — M4 playable Gauntlet.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
+**Current phase — M5 Gauntlet classes.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
 
 | Target | Exit condition |
 | --- | --- |
@@ -19,6 +19,8 @@
 | 3.0 | Main menu, character progression, local saves, encounter selection, results, relics and spellbooks work across desktop and mobile |
 | 4.0 preview | Generate a reproducible branching map and simulate a complete route without changing the saved character |
 | 4.1 | Play through a saved route, retry defeats, trade and rest, defeat the Hollow King and continue with all relics |
+| 4.2 | Compare full runs on three difficulties with the same seeds and report losses per foe |
+| 5.0 | Choose Mara or Cael before the first combat, retain the choice across ascents and use class-specific spells and portraits |
 
 ## Next combat review
 

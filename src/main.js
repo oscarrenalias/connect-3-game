@@ -66,7 +66,10 @@ function icon(t, size) {
 function portrait(el, side, state) {
   const img = el.querySelector(".portrait");
   const path =
-    "./art/" + (manifest.enemies[side] ?? manifest.portraits[side][state]);
+    "./art/" +
+    (side === "cael"
+      ? manifest.cael[state]
+      : (manifest.enemies[side] ?? manifest.portraits[side][state]));
   if (img.getAttribute("src") !== path) img.setAttribute("src", path);
 }
 function gallery() {
@@ -81,11 +84,11 @@ function gallery() {
           "</div>",
       )
       .join("") +
-    manifest.portraits
+    [...manifest.portraits, manifest.cael]
       .map(
         (group, i) =>
           "<h2>" +
-          names[i] +
+          (names[i] ?? "Cael") +
           "</h2>" +
           Object.entries(group)
             .map(
