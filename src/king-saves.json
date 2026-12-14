@@ -1,0 +1,221 @@
+{
+  "mara": {
+    "version": 1,
+    "seed": 90,
+    "hero": {
+      "name": "Mara",
+      "level": 8,
+      "xp": 91,
+      "gold": 138,
+      "wins": 12,
+      "stats": {
+        "vitality": 8,
+        "might": 13,
+        "sorcery": 0,
+        "R": 0,
+        "B": 0,
+        "G": 0,
+        "Y": 0
+      },
+      "collection": ["skull", "crown", "time", "sun", "prism"],
+      "relics": ["skull", "crown", "time", "sun", "prism"],
+      "book": ["smite", "aegis", "lay_hands", "judgment"]
+    },
+    "cycle": 1,
+    "hp": 65,
+    "path": [
+      "0-0",
+      "1-0",
+      "2-0",
+      "3-0",
+      "4-0",
+      "5-0",
+      "6-0",
+      "7-0",
+      "8-0",
+      "9-0",
+      "10-0",
+      "11-0",
+      "12-0",
+      "13-0",
+      "14-0",
+      "15-0"
+    ],
+    "phase": "fight",
+    "attempt": 0,
+    "difficulty": "standard",
+    "node": {
+      "id": "16-0",
+      "row": 16,
+      "type": "Boss",
+      "region": "The Hollow Throne"
+    },
+    "foe": 8,
+    "enemy": "Hollow King"
+  },
+  "cael": {
+    "version": 1,
+    "seed": 90,
+    "hero": {
+      "classId": "cael",
+      "name": "Cael",
+      "level": 8,
+      "xp": 77,
+      "gold": 192,
+      "wins": 12,
+      "stats": {
+        "vitality": 8,
+        "might": 13,
+        "sorcery": 0,
+        "R": 0,
+        "B": 0,
+        "G": 0,
+        "Y": 0
+      },
+      "collection": ["skull", "crown", "time", "scales"],
+      "relics": ["skull", "crown", "time", "scales"],
+      "book": ["bolt", "flux", "squall", "cinder"]
+    },
+    "cycle": 1,
+    "hp": 40,
+    "path": [
+      "0-0",
+      "1-0",
+      "2-0",
+      "3-0",
+      "4-0",
+      "5-0",
+      "6-0",
+      "7-0",
+      "8-0",
+      "9-0",
+      "10-0",
+      "11-0",
+      "12-0",
+      "13-0",
+      "14-0",
+      "15-0"
+    ],
+    "phase": "fight",
+    "attempt": 0,
+    "difficulty": "standard",
+    "node": {
+      "id": "16-0",
+      "row": 16,
+      "type": "Boss",
+      "region": "The Hollow Throne"
+    },
+    "foe": 8,
+    "enemy": "Hollow King"
+  },
+  "rhea": {
+    "version": 1,
+    "seed": 90,
+    "hero": {
+      "classId": "rhea",
+      "name": "Rhea",
+      "level": 8,
+      "xp": 66,
+      "gold": 179,
+      "wins": 12,
+      "stats": {
+        "vitality": 8,
+        "might": 13,
+        "sorcery": 0,
+        "R": 0,
+        "B": 0,
+        "G": 0,
+        "Y": 0
+      },
+      "collection": ["skull", "crown", "time", "scales"],
+      "relics": ["skull", "crown", "time", "scales"],
+      "book": ["sting", "feint", "ambush", "veil"]
+    },
+    "cycle": 1,
+    "hp": 35,
+    "path": [
+      "0-0",
+      "1-0",
+      "2-0",
+      "3-0",
+      "4-0",
+      "5-0",
+      "6-0",
+      "7-0",
+      "8-0",
+      "9-0",
+      "10-0",
+      "11-0",
+      "12-0",
+      "13-0",
+      "14-0",
+      "15-0"
+    ],
+    "phase": "fight",
+    "attempt": 0,
+    "difficulty": "standard",
+    "node": {
+      "id": "16-0",
+      "row": 16,
+      "type": "Boss",
+      "region": "The Hollow Throne"
+    },
+    "foe": 8,
+    "enemy": "Hollow King"
+  },
+  "orin": {
+    "version": 1,
+    "seed": 90,
+    "hero": {
+      "classId": "orin",
+      "name": "Orin",
+      "level": 8,
+      "xp": 63,
+      "gold": 182,
+      "wins": 12,
+      "stats": {
+        "vitality": 8,
+        "might": 13,
+        "sorcery": 0,
+        "R": 0,
+        "B": 0,
+        "G": 0,
+        "Y": 0
+      },
+      "collection": ["skull", "crown", "time", "scales"],
+      "relics": ["skull", "crown", "time", "scales"],
+      "book": ["raise", "tithe", "drain", "ossuary"]
+    },
+    "cycle": 1,
+    "hp": 52,
+    "path": [
+      "0-0",
+      "1-0",
+      "2-0",
+      "3-0",
+      "4-0",
+      "5-0",
+      "6-0",
+      "7-0",
+      "8-0",
+      "9-0",
+      "10-0",
+      "11-0",
+      "12-0",
+      "13-0",
+      "14-0",
+      "15-0"
+    ],
+    "phase": "fight",
+    "attempt": 0,
+    "difficulty": "standard",
+    "node": {
+      "id": "16-0",
+      "row": 16,
+      "type": "Boss",
+      "region": "The Hollow Throne"
+    },
+    "foe": 8,
+    "enemy": "Hollow King"
+  }
+}

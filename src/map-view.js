@@ -119,7 +119,7 @@ export function showMap(params, run) {
     }
     const done = !options.length;
     $(".journey").innerHTML =
-      `<small>Step ${visited.length} / ${rows.length}</small><h2>${done ? "Gauntlet complete" : (current ?? options[0]).region}</h2><p>${done ? "The Hollow Throne has fallen." : !current ? "Select the glowing swords to begin." : current.type + " cleared · " + (options.length > 1 ? "Choose a golden path." : "Follow the golden path.")}</p>`;
+      `<small>${run?.sandbox ? "Practice +" + (run.cycle - 1) + " · " : ""}Step ${visited.length} / ${rows.length}</small><h2>${done ? "Gauntlet complete" : (current ?? options[0]).region}</h2><p>${done ? "The Hollow Throne has fallen." : !current ? "Select the glowing swords to begin." : current.type + " cleared · " + (options.length > 1 ? "Choose a golden path." : "Follow the golden path.")}</p>`;
     root
       .querySelectorAll(".guide b")
       .forEach(
@@ -157,6 +157,11 @@ export function showMap(params, run) {
     $("#reset-map").remove();
     $(".mast small").textContent = "Ascent " + run.cycle;
     $(".foot span").textContent = "Seed " + run.seed;
+    if (run.sandbox) $(".mast h1").textContent = "Practice +" + (run.cycle - 1);
+    const saves = document.createElement("a");
+    saves.href = run.saves;
+    saves.textContent = "Gauntlet saves";
+    $(".foot").append(saves);
     $(".actions").prepend(run.gear);
     $(".journey").after(run.stats);
     if (run.setup) {

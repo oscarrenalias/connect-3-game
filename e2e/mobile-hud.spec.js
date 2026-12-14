@@ -520,3 +520,92 @@ for (const [width, height] of [
     });
   });
 }
+test("Manage save offers isolated practice and the King triggers Eclipse on the next action", async ({
+  page: p,
+}) => {
+  test.setTimeout(90000);
+  const hall = JSON.stringify({
+    version: 1,
+    hero: newHero("Elena"),
+    battle: null,
+  });
+  await p.goto("/");
+  await p.evaluate((raw) => localStorage.setItem("wardens-hall.v1", raw), hall);
+  await p.reload();
+  await p.getByText("Manage save", { exact: true }).tap();
+  await expect(p.getByLabel("Save JSON")).toHaveValue(hall);
+  await expect(p.locator("#hall")).toContainText(
+    "Gauntlet run is saved separately",
+  );
+  await p.getByLabel("Practice champion").selectOption("rhea");
+  await p.getByText("Full battle", { exact: true }).tap();
+  await expect(p.locator("article h3").first()).toHaveText("Rhea");
+  await expect(p.locator("article h3").last()).toHaveText("Hollow King");
+  await p.locator("#restart").tap();
+  await p.getByText("Watch Eclipse", { exact: true }).tap();
+  await expect(p.locator("#entries")).toContainText("Eclipse · 7 damage", {
+    timeout: 20000,
+  });
+  await p.goto("/?practice=eclipse");
+  await expect(p.locator("#entries")).toContainText("Eclipse · 10 damage", {
+    timeout: 20000,
+  });
+  await expect(p.locator(".eclipse-clock")).toHaveAttribute(
+    "data-remaining",
+    "3",
+    { timeout: 10000 },
+  );
+  for (const hero of ["cael", "orin"]) {
+    await p.goto("/?practice=eclipse&hero=" + hero + "&speed=0");
+    await expect(p.locator("#entries")).toContainText("Eclipse · 10 damage", {
+      timeout: 15000,
+    });
+  }
+  expect(await p.evaluate(() => localStorage.getItem("wardens-hall.v1"))).toBe(
+    hall,
+  );
+  expect(
+    await p.evaluate(() => localStorage.getItem("gauntlet.v1")),
+  ).toBeNull();
+});
+test("Playtest jumps to a later King and keeps the live run separate", async ({
+  page: p,
+}) => {
+  test.setTimeout(60000);
+  await p.goto("/");
+  await p.evaluate(() => localStorage.setItem("gauntlet.v1", "untouched"));
+  await p.getByText("Manage save", { exact: true }).click();
+  await p.getByText("Playtest", { exact: true }).click();
+  await p.getByLabel("Run +").fill("2");
+  await p.getByRole("combobox", { name: "Champion" }).selectOption("orin");
+  await p.getByLabel("Level", { exact: true }).fill("12");
+  await p.locator("summary").filter({ hasText: "Starting relics" }).click();
+  await p.locator('[value="ash"]').check();
+  await p.getByText("Start practice", { exact: true }).click();
+  await expect(p.locator(".eclipse-clock")).toHaveAttribute(
+    "data-remaining",
+    "3",
+  );
+  await expect(p.locator("h1").first()).toHaveText("Practice +2");
+  const run = await p.evaluate(() =>
+    JSON.parse(sessionStorage.getItem("practice.gauntlet.v1")),
+  );
+  expect(run.battle.fighters[1].hp).toBe(52);
+  expect(run.hero).toMatchObject({
+    level: 12,
+    classId: "orin",
+    relics: ["ash"],
+  });
+  await p.locator("#restart").click();
+  await p.getByText("Gauntlet saves", { exact: true }).click();
+  await expect(p.locator("#hall [role=status]")).toContainText("Hollow King");
+  await p.getByText("Playtest", { exact: true }).click();
+  await p.getByLabel("Run +").fill("1");
+  await p.getByLabel("Start on the map").check();
+  await p.getByText("Start practice", { exact: true }).click();
+  await expect(p.locator(".journey")).toContainText("Practice +1");
+  await expect(p.locator(".unspent")).toContainText("21 pts");
+  expect(await p.evaluate(() => localStorage.getItem("gauntlet.v1"))).toBe(
+    "untouched",
+  );
+});

@@ -142,7 +142,7 @@ export function hall(manifest, params, icon) {
   function manage() {
     actions.length = 0;
     screen(
-      `<div class="parchment narrow"><h2>Manage save</h2><p>One character is saved in this browser. Copy or download the save before changing devices.</p><label>Load a backup file<input type="file" accept=".json,application/json"></label><textarea aria-label="Save JSON" rows="7"></textarea><p role="alert"></p>${button(
+      `<div class="parchment narrow"><h2>Manage save</h2><nav class="save-links"><a href="?adventure=saves">Gauntlet saves</a><a href="?adventure=practice">Playtest</a></nav><h3>Hall save</h3><p>Import and download cover your Hall character and duel only. Your Gauntlet run is saved separately in this browser.</p><label>Load a backup file<input type="file" accept=".json,application/json"></label><textarea aria-label="Save JSON" rows="7"></textarea><p role="alert"></p>${button(
         "Download",
         () => {
           const a = document.createElement("a");
@@ -171,6 +171,21 @@ export function hall(manifest, params, icon) {
       )} ${button("Back", home, "quiet")}</div>`,
     );
     $("#hall .parchment").append($(".build-id").cloneNode(true));
+    const practice = document.createElement("div");
+    practice.className = "king-practice";
+    practice.innerHTML =
+      '<h3>Hollow King practice</h3><p>Try a level 8 champion without changing either save.</p><select aria-label="Practice champion"></select><div><a href="?practice=king">Full battle</a><a href="?practice=eclipse">Watch Eclipse</a></div>';
+    const pick = practice.querySelector("select");
+    for (const id of ["mara", "cael", "rhea", "orin"])
+      pick.add(new Option(roster[id].name, id));
+    pick.onchange = () => {
+      for (const a of practice.querySelectorAll("a")) {
+        const url = new URL(a.href);
+        url.searchParams.set("hero", pick.value);
+        a.href = url.href;
+      }
+    };
+    $("#hall .parchment").append(practice);
     $("#hall textarea").value = raw ?? "";
     $("#hall input").onchange = async (e) => {
       const file = e.target.files[0];
@@ -365,7 +380,13 @@ export function hall(manifest, params, icon) {
       },
     };
   }
-  if (!hero || battle) home();
+  if (page === "saves" || page === "practice") {
+    screen('<div class="parchment narrow"></div>');
+    import("./world-view.js").then(({ worlds }) =>
+      worlds($("#hall .parchment"), page === "practice"),
+    );
+  } else if (page === "manage") manage();
+  else if (!hero || battle) home();
   else if (page === "character") sheet();
   else if (page === "relics") sheet("Relics");
   else if (page === "encounters") choose();

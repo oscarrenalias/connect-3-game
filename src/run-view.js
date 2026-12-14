@@ -14,7 +14,7 @@ import { heroes, heroClass, modes } from "./classes.js";
 import { characterSheet, celebrate } from "./development.js";
 import { spells, roster } from "./abilities.js";
 import "./run.css";
-const key = "gauntlet.v1";
+import { liveKey, practiceKey, startKey } from "./world.js";
 function button(label, fn, disabled = false) {
   const el = document.createElement("button");
   el.textContent = label;
@@ -29,53 +29,66 @@ function item(id) {
   box.innerHTML = `<img alt="" src="${img("mark-" + id)}"><span>${items[id].name}<small>${items[id].effect}</small></span>`;
   return box;
 }
-export function playRun(params, icon) {
-  let raw = localStorage.getItem(key);
-  let run;
-  try {
-    run = raw
-      ? JSON.parse(raw)
-      : newRun(
-          params.has("seed")
-            ? Number(params.get("seed"))
-            : crypto.getRandomValues(new Uint32Array(1))[0],
-        );
-    if (
-      run.version !== 1 ||
-      !Array.isArray(run.hero.relics) ||
-      !Object.hasOwn(heroes, run.hero.classId ?? "mara") ||
-      !Object.hasOwn(modes, run.difficulty ?? "standard") ||
-      !["map", "fight", "Merchant", "Camp", "loss", "win"].includes(run.phase)
-    )
-      throw Error("Invalid run");
-  } catch {
-    const root = document.querySelector("#app");
-    root.replaceChildren(
-      "Unable to read this Gauntlet save. ",
-      button("Return to hall", () => location.assign("./")),
-      button("Reset Gauntlet", () => {
-        if (confirm("Discard unreadable Gauntlet progress?")) {
-          localStorage.removeItem(key);
-          location.reload();
-        }
-      }),
-    );
+export function playRun(params, icon, practiceRun = null) {
+  const practice = !!practiceRun;
+  const sandbox = params.get("practice") === "world",
+    storage = sandbox ? sessionStorage : localStorage,
+    key = sandbox ? practiceKey : liveKey;
+  const saves = "?adventure=saves" + (sandbox ? "&copy" : "");
+  if (sandbox && !storage.getItem(key)) {
+    location.replace("?adventure=practice");
     return;
+  }
+  let raw,
+    run = practiceRun;
+  if (!practice) {
+    raw = storage.getItem(key);
+    try {
+      run = raw
+        ? JSON.parse(raw)
+        : newRun(
+            params.has("seed")
+              ? Number(params.get("seed"))
+              : crypto.getRandomValues(new Uint32Array(1))[0],
+          );
+      if (
+        run.version !== 1 ||
+        !Array.isArray(run.hero.relics) ||
+        !Object.hasOwn(heroes, run.hero.classId ?? "mara") ||
+        !Object.hasOwn(modes, run.difficulty ?? "standard") ||
+        !["map", "fight", "Merchant", "Camp", "loss", "win"].includes(run.phase)
+      )
+        throw Error("Invalid run");
+    } catch {
+      const root = document.querySelector("#app");
+      root.replaceChildren(
+        "Unable to read this Gauntlet save. ",
+        button("Return to hall", () => location.assign("./")),
+        button("Reset Gauntlet", () => {
+          if (confirm("Discard unreadable Gauntlet progress?")) {
+            storage.removeItem(key);
+            location.reload();
+          }
+        }),
+      );
+      return;
+    }
   }
   const h = run.hero,
     mode = run.difficulty ?? "standard",
     { title } = heroClass(h),
     app = document.querySelector("#app");
-  const leave = () => location.assign("./");
+  const leave = () => location.assign(sandbox ? saves : "./");
   function save() {
-    if (localStorage.getItem(key) !== raw) {
+    if (practice) return;
+    if (storage.getItem(key) !== raw) {
       alert("This run changed in another tab. Reloading.");
       location.reload();
       throw Error("Stale run");
     }
     const data = JSON.stringify(run);
     try {
-      localStorage.setItem(key, data);
+      storage.setItem(key, data);
     } catch {
       alert("Could not save this run. Check available browser storage.");
       leave();
@@ -88,17 +101,25 @@ export function playRun(params, icon) {
     location.reload();
   }
   function end() {
+    if (practice) return location.reload();
+    if (sandbox) {
+      if (confirm("Reset this practice to its starting checkpoint?")) {
+        storage.setItem(key, storage.getItem(startKey));
+        location.reload();
+      }
+      return;
+    }
     if (
       confirm(
         "End this run and lose its progress? Your Hall character is unaffected.",
       )
     ) {
-      if (localStorage.getItem(key) === raw) localStorage.removeItem(key);
+      if (storage.getItem(key) === raw) storage.removeItem(key);
       leave();
     }
   }
   if (!raw) save();
-  document.title = "The Gauntlet";
+  document.title = sandbox ? "Gauntlet practice" : "The Gauntlet";
   document.body.classList.add("running");
   const panel = document.createElement("dialog");
   panel.className = "run-panel";
@@ -167,7 +188,18 @@ export function playRun(params, icon) {
     panel.showModal();
   }
   function sheet(finish) {
-    characterSheet({ panel, run, button, icon, item, img, save, end, finish });
+    characterSheet({
+      panel,
+      run,
+      button,
+      icon,
+      item,
+      img,
+      save,
+      end,
+      finish,
+      sandbox,
+    });
   }
   function relics() {
     panel.replaceChildren(
@@ -202,6 +234,8 @@ export function playRun(params, icon) {
     chooser.innerHTML = `<img alt="" src="${img(current + "-idle")}"><span><strong>Choose champion</strong><small>${title} · ${modes[mode].name}</small></span><b aria-hidden="true">›</b>`;
     showMap(params, {
       ...run,
+      sandbox,
+      saves,
       setup: run.cycle === 1 && !run.path.length && !h.wins ? chooser : null,
       gear,
       stats: line,
@@ -226,11 +260,18 @@ export function playRun(params, icon) {
       "--cathedral",
       'url("' + img(i < 0 ? "throne" : "land-" + i) + '")',
     );
-    document.querySelector("h1").textContent = region;
+    document.querySelector("h1").textContent = practice
+      ? "King practice"
+      : sandbox
+        ? "Practice +" + (run.cycle - 1)
+        : region;
     const relicButton = button("Relics · " + h.relics.length, relics);
     relicButton.className = "relic-list";
     if (h.relics.length) relicButton.prepend(item(h.relics.at(-1)).firstChild);
     return {
+      practice,
+      sandbox,
+      saves,
       hero: h,
       state: run.battle ?? run.finalBoard,
       resumeResult: run.finalBoard ? result : null,
@@ -238,6 +279,21 @@ export function playRun(params, icon) {
       picture: typeof run.foe === "number" ? img("host-" + run.foe) : null,
       relicButton,
       checkpoint: (s) => {
+        if (practice) {
+          if (s.phase === "over") {
+            const dialog = document.createElement("dialog");
+            dialog.className = "run-card spoils";
+            dialog.oncancel = (e) => e.preventDefault();
+            dialog.innerHTML = `<h1>${s.winner ? "Defeat" : "The King has fallen"}</h1><p>Practice · Turn ${s.turn} · Your saves are unchanged.</p>`;
+            dialog.append(
+              button("Restart practice", end),
+              button("Exit practice", leave),
+            );
+            document.body.append(dialog);
+            dialog.showModal();
+          }
+          return;
+        }
         checkpoint(run, s);
         save();
         if (run.phase !== "fight") result();
@@ -294,16 +350,19 @@ export function playRun(params, icon) {
     );
     advance.className = "advance";
     dialog.append(advance);
-    if (loss) dialog.append(button("End run", end));
+    if (sandbox) dialog.prepend("Practice +" + (run.cycle - 1));
+    if (loss)
+      dialog.append(button(sandbox ? "Reset practice" : "End run", end));
     else if (!leveled) {
       dialog.append(button("Character · " + points(h) + " pts", () => sheet()));
       panel.onclose = () => {
         dialog.querySelector(".totals span").textContent =
           run.hp + " / " + hp(h) + " HP";
-        dialog.lastElementChild.textContent =
+        advance.nextElementSibling.textContent =
           "Character · " + points(h) + " pts";
       };
     }
+    dialog.append(button("Gauntlet saves", () => location.assign(saves)));
     document.body.append(dialog);
     dialog.showModal();
     if (!loss && d.previous && d.previous.level < cap) {
@@ -330,6 +389,7 @@ export function playRun(params, icon) {
   app.className = "run-card";
   app.innerHTML = `<h1>${merchant ? "The Merchant" : "The Encampment"}</h1><img class="stop-art" alt="" src="${img(scene)}">`;
   const line = summary();
+  if (sandbox) app.prepend("Practice +" + (run.cycle - 1));
   app.append(line);
   if (merchant) {
     const offers = new Map();
@@ -372,4 +432,5 @@ export function playRun(params, icon) {
       reload();
     }),
   );
+  app.append(button("Gauntlet saves", () => location.assign(saves)));
 }
