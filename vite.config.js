@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 // Embed the checked-out revision in the document served with this bundle.
 const revision = process.env.GITHUB_SHA ?? "local";
@@ -7,6 +8,13 @@ export default defineConfig({
   plugins: [
     {
       name: "build-revision",
+      generateBundle() {
+        this.emitFile({
+          type: "asset",
+          fileName: "Spell-Gallery.html",
+          source: readFileSync("Spell-Gallery.html"),
+        });
+      },
       transformIndexHtml() {
         return [
           {

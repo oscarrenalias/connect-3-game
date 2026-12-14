@@ -274,3 +274,37 @@ test("Gauntlet download, isolated replay, reset, invalid file and confirmed rest
   await expect(p.locator("#turn")).toHaveText("Turn " + r.battle.turn);
   expect(await saved(p)).toEqual(r);
 });
+test("Gauntlet casts a live spell against the selected row and resumes the exact result", async ({
+  page: p,
+}) => {
+  const r = newRun(90);
+  enter(r, "0-0");
+  Object.assign(r.battle.fighters[0], { R: 6, Y: 3 });
+  const expected = settle(
+    act(r.battle, { spell: "judgment", target: 3 }).state,
+  ).state;
+  await p.goto("/");
+  await p.evaluate(
+    (run) => localStorage.setItem("gauntlet.v1", JSON.stringify(run)),
+    r,
+  );
+  await p.goto("/?run&delay=60000");
+  await p.locator('[data-spell="judgment"]').first().click();
+  await p.locator("#cells button").nth(24).click();
+  await expect(p.locator('.combat-art[data-effect="row"]')).toBeVisible();
+  await expect
+    .poll(
+      async () => {
+        const run = await saved(p);
+        return run.battle ?? run.finalBoard;
+      },
+      { timeout: 15000 },
+    )
+    .toEqual(expected);
+  await p.reload();
+  await expect(p.locator(".combat-art")).toBeHidden();
+  await expect(p.locator("#cells button")).toHaveCount(64);
+  expect((await saved(p)).battle ?? (await saved(p)).finalBoard).toEqual(
+    expected,
+  );
+});

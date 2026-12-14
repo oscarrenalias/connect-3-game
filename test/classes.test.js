@@ -86,6 +86,11 @@ test("balance CLI completes all four classes in all three modes", () => {
   expect(rows).toHaveLength(12);
   for (const r of rows) {
     expect(r.complete).toBe(1);
+    expect(r.floor).toBe(30);
+    expect(r.medianEntryHP).toBeGreaterThanOrEqual(30);
+    expect(r.median).toBe(r.p90);
+    expect(r.worst.seed).toBe(0);
+    expect(Object.keys(r.spells).length).toBeGreaterThan(0);
     expect(r.retries).toBe(Object.values(r.losses).reduce((a, b) => a + b, 0));
   }
 }, 30000);

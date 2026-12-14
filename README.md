@@ -6,7 +6,7 @@ Choose **The Gauntlet** from the Hall or open [the run](https://renalias.net/con
 
 Each level raises maximum health by 2 and earns 3 points. After victory, tap **Level up** to skip the XP animation or wait for the character screen. Use **+** and **−** to preview changes, open **Spellbook** to replace a spell, then **Confirm** to save. **Decide later** keeps the points available on the map. **Discard edits** drops only the current draft. All unlocked spells stay available.
 
-Progress saves locally after each action. Retry restores the pre-fight character on a fresh board. **End run** erases this Gauntlet only. Your original Hall character and the map preview remain independent. To reproduce a route on an empty slot, use `?run&seed=90`. A saved run takes priority.
+The Hollow King encounter raises entry health to at least 30 HP. Defeat shows the finishing effect and retry health. Progress saves locally after each action. Retry restores the pre-fight character on a fresh board. **End run** erases this Gauntlet only. Your original Hall character and the map preview remain independent. To reproduce a route on an empty slot, use `?run&seed=90`. A saved run takes priority.
 
 When no adjacent swap can create a match after a cascade, the board announces the reshuffle before flipping to a playable arrangement. The battle log records it even with motion disabled. The shuffle spends no additional turn.
 
@@ -22,7 +22,7 @@ Rhea the Rogue can follow Sting with Ambush for 9 damage. While poison lasts, ea
 
 Gentle adds opening protection and faster recovery. Veteran makes enemy direct spells stronger. Class and difficulty stay with your run through retries and subsequent ascents. Existing saves use Mara on Standard.
 
-Run `npm run balance -- 100` for 100 routes per class and mode. See [the balance review](docs/design/gauntlet-balance.md) for results.
+Run `npm run balance -- 200` for two 100-seed samples per class and mode. See the [M7 comparison](docs/design/m7-balance.md) for results.
 
 ## Map preview
 
@@ -100,3 +100,8 @@ A failed live check flags the run after publication. Inspect the smoke logs and 
 - Choose **Manage save → Gauntlet saves** or open **Gauntlet saves** from the map or battle menu. Download the last settled checkpoint, open a file or paste JSON. **Practice a copy** leaves both persistent saves alone. **Replace active run** asks for confirmation. Download your current run first if you want to keep it.
 - In [Playtest](https://renalias.net/connect-3-game/?adventure=practice), choose your champion, difficulty, run number (+0 is the first), seed, destination, level, gold and relics. To choose your own spells and attributes, start on the map. Practice survives reloads in the same tab. Download it before closing the tab or starting another session.
 - For a quick test choose [Full battle](https://renalias.net/connect-3-game/?practice=king) or [Watch Eclipse](https://renalias.net/connect-3-game/?practice=eclipse). Select a champion under **Manage save**. Reload these shortcuts to restart.
+
+
+## Spell effects
+
+Open [Spell Gallery](https://renalias.net/connect-3-game/Spell-Gallery.html) from **Manage save → Playtest** to compare spells, pause or scrub. Download the HTML for offline use. The gallery and combat share the renderer in `src/spell-stage.js` and the catalogue in `src/spell-art.js`. After changing those, regenerate the offline file using `npm run assets:build && node gallery/build.js`. Combat respects the speed selector and reduced motion.

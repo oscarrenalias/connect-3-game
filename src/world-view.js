@@ -12,7 +12,7 @@ import {
 
 export function worlds(root, builder) {
   root.innerHTML = `<h2>${builder ? "Playtest" : "Gauntlet saves"}</h2>
- <nav class="save-links"><a href="?adventure=manage">Hall save</a><a href="?adventure=${builder ? "saves" : "practice"}">${builder ? "Gauntlet saves" : "Playtest"}</a><a href="./">Main menu</a></nav>
+ <nav class="save-links"><a href="?adventure=manage">Hall save</a><a href="?adventure=${builder ? "saves" : "practice"}">${builder ? "Gauntlet saves" : "Playtest"}</a><a href="./Spell-Gallery.html">Spell Gallery</a><a href="./">Main menu</a></nav>
  <p>Practice stays in this tab. Download a checkpoint to keep it after closing the tab.</p>
  <div class="tools"></div><p role="alert"></p>`;
   const $ = (q) => root.querySelector(q),

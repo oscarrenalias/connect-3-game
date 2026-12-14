@@ -142,3 +142,10 @@ test("portrait effects stay anchored and Tithe leaves the board clear", async ({
     (await sample("Tithe", 700, [600, 130, 200, 190])).lit,
   ).toBeGreaterThan(800);
 });
+test("the built Playtest menu opens the gallery", async ({ page }) => {
+  await page.goto("/?adventure=practice");
+  await page.getByRole("link", { name: "Spell Gallery" }).click();
+  await expect(page.locator(".list button")).toHaveCount(24);
+  await page.getByRole("button", { name: "Burn", exact: true }).click();
+  await expect(page.locator("#title")).toHaveText("Burn");
+});

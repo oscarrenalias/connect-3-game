@@ -120,6 +120,8 @@ export function showMap(params, run) {
     const done = !options.length;
     $(".journey").innerHTML =
       `<small>${run?.sandbox ? "Practice +" + (run.cycle - 1) + " · " : ""}Step ${visited.length} / ${rows.length}</small><h2>${done ? "Gauntlet complete" : (current ?? options[0]).region}</h2><p>${done ? "The Hollow Throne has fallen." : !current ? "Select the glowing swords to begin." : current.type + " cleared · " + (options.length > 1 ? "Choose a golden path." : "Follow the golden path.")}</p>`;
+    if (run && options.some((n) => n.type === "Boss"))
+      $(".journey p").textContent = "Hollow King · Enter with at least 30 HP.";
     root
       .querySelectorAll(".guide b")
       .forEach(

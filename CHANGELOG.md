@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Combat uses the approved spell gallery effects, including portrait wards, burning and poison pools, shield breaks and targeted board magic. Open **Manage save → Playtest → Spell Gallery** to preview them.
+- New Gauntlet defeats show the finishing effect and the HP available on retry. Entering the Hollow King encounter grants a minimum of 30 HP. Existing fight checkpoints and replay rules are preserved.
+
 - Refined the offline gallery’s Burn, Poison Tick, Ice Veil, Bone Ward and Tithe animations after visual review (#108).
 
 - Added an offline spell gallery for design review (#108). Open Spell-Gallery.html directly to compare 24 effect presets and all 46 spell entries with Eclipse. Combat, saves and replay rules are unchanged.
