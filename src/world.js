@@ -1,4 +1,4 @@
-import { heroes, modes } from "./classes.js";
+import { heroes, modes, heroClass } from "./classes.js";
 import { restore } from "./engine.js";
 import { hp, points, validate } from "./progression.js";
 import { unique } from "./relics.js";
@@ -93,6 +93,17 @@ export function readWorld(raw) {
   check(
     nat(r.hp, hp(h)) && r.hp > 0 && Array.isArray(r.path) && r.path.length < 17,
   );
+  if (r.unseen !== undefined) {
+    const allowed = Object.entries(heroClass(h).unlocks)
+      .filter(([, n]) => n > 1 && n <= h.level)
+      .map(([k]) => k);
+    if (h.relics.includes("ash")) allowed.push("ash");
+    check(
+      r.unseen &&
+        unique(r.unseen.spells, allowed, allowed.length) &&
+        unique(r.unseen.relics, h.relics, h.relics.length),
+    );
+  }
   check(r.living === undefined || r.living === true);
   check(
     r.deal === undefined ||

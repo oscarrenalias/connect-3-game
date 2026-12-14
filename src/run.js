@@ -109,7 +109,26 @@ export function price(r, i) {
       (r.hero.relics.includes("scales") ? 0.75 : 1),
   );
 }
+// Keep notifications separate from the editable character and its draft.
+export function discoveries(r) {
+  if (r.unseen) return r.unseen;
+  const reward = r.phase === "win" ? r.reward : null;
+  const found = { spells: [], relics: [] };
+  if (reward?.previous) recordSpells(found, r.hero, reward.previous.level);
+  if (reward?.drop) recordRelic(found, reward.drop);
+  return found;
+}
+function recordSpells(found, h, previous) {
+  for (const [id, level] of Object.entries(heroClass(h).unlocks))
+    if (level > previous && level <= h.level && !found.spells.includes(id))
+      found.spells.push(id);
+}
+function recordRelic(found, id) {
+  if (!found.relics.includes(id)) found.relics.push(id);
+  if (id === "ash" && !found.spells.includes(id)) found.spells.push(id);
+}
 function acquire(r, id) {
+  recordRelic((r.unseen ??= discoveries(r)), id);
   r.hero.collection.push(id);
   r.hero.relics.push(id);
 }
@@ -227,6 +246,7 @@ export function proceed(r) {
   if (r.phase === "loss") return startFight(r);
   if (r.phase === "Camp")
     r.hp = Math.min(hp(r.hero), r.hp + Math.ceil(hp(r.hero) * 0.4));
+  if (r.phase === "win") r.unseen ??= discoveries(r);
   if (r.phase === "win" && r.node.type === "Boss")
     return Object.assign(r, newRun(seedOf(r, 811), r.hero, r.cycle + 1));
   if (["Merchant", "Camp", "win"].includes(r.phase)) advance(r);
@@ -281,6 +301,7 @@ export function checkpoint(r, s, cause = "") {
           100,
       ),
   );
+  recordSpells((r.unseen ??= discoveries(r)), h, previous.level);
   const drop = elite ? pool(r)[0] : null;
   if (drop) acquire(r, drop);
   r.reward = { previous, xp, gold, drop, heal: r.hp - f.hp };

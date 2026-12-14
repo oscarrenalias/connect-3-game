@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Character tabs now flag unseen spells and relics with NEW! Open each tab to review its newest items first. Attributes keeps the level summary, passive and stat controls.
 - The Living Gauntlet adds six regional foes, three minibosses, two new finales, elite traits, camp choices, and sixteen relics with new combinations. Tap counters to inspect enemy mechanics. Existing runs change over at the next ascent. Playtest seeds 90–92 cover all three bosses.
 
 - Ashfall drops smouldering fragments onto the target. Other fire spells keep their projectile.

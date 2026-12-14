@@ -73,7 +73,7 @@ test("a real Hall departure, fight, reward, upgrade and resume", async ({
   await p.getByLabel("Decrease Vitality").click();
   await expect(p.locator(".health")).toContainText("/42 HP");
   await p.getByLabel("Increase Vitality").click();
-  await p.getByText("Review spell").click();
+  await p.getByText("Spellbook", { exact: true }).click();
   await p.getByLabel("Equip Sun Lance").selectOption("0");
   expect((await saved(p)).hero).toEqual(won.hero);
   await p.getByText("Confirm", { exact: true }).click();
