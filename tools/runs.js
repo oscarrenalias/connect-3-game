@@ -10,10 +10,17 @@ import {
 } from "../src/run.js";
 import { decide, act, settle } from "../src/engine.js";
 import { points } from "../src/progression.js";
-export function simulate(seed, hero = "mara", mode = "standard") {
+export function simulate(
+  seed,
+  hero = "mara",
+  mode = "standard",
+  bossFloor = 30,
+) {
   const r = newRun(seed);
   configure(r, hero, mode);
-  const losses = {};
+  const losses = {},
+    spells = {};
+  let bossHP = null;
   let retries = 0,
     actions = 0,
     battles = 0;
@@ -21,7 +28,13 @@ export function simulate(seed, hero = "mara", mode = "standard") {
     while (points(r.hero))
       invest(r, r.hero.stats.vitality < 8 ? "vitality" : "might");
     const opts = choices(r);
+    const entry = r.hp;
     enter(r, opts[seed % opts.length].id);
+    if (r.node.type === "Boss") {
+      r.hp = Math.max(entry, bossFloor);
+      r.battle.fighters[0].hp = r.hp;
+      bossHP = r.hp;
+    }
     if (r.phase === "Merchant")
       for (let i = 0; i < r.stock.length; i++) buy(r, i);
     if (r.phase === "fight") battles++;
@@ -29,7 +42,10 @@ export function simulate(seed, hero = "mara", mode = "standard") {
       let s = r.battle;
       while (s.phase === "ready") {
         if (++actions > 5000) throw Error("Stalled " + seed);
-        s = settle(act(s, decide(s)).state).state;
+        const move = decide(s);
+        if (!s.actor && move.spell)
+          spells[move.spell] = (spells[move.spell] ?? 0) + 1;
+        s = settle(act(s, move).state).state;
       }
       checkpoint(r, s);
       if (r.phase === "loss") {
@@ -42,6 +58,8 @@ export function simulate(seed, hero = "mara", mode = "standard") {
   }
   return {
     seed,
+    bossHP,
+    spells,
     battles,
     retries,
     losses,

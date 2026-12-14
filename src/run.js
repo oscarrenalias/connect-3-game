@@ -133,10 +133,12 @@ export function enter(r, id) {
           ? 6
           : 7
         : enemies[seedOf(r, 100) % enemies.length];
+  if (type === "Boss") r.hp = Math.max(r.hp, 30);
   r.foe = foe;
   startFight(r);
 }
 export function startFight(r) {
+  delete r.defeat;
   const h = r.hero,
     foe = r.foe,
     custom = typeof foe === "number",
@@ -186,7 +188,7 @@ export function proceed(r) {
     return Object.assign(r, newRun(seedOf(r, 811), r.hero, r.cycle + 1));
   if (["Merchant", "Camp", "win"].includes(r.phase)) advance(r);
 }
-export function checkpoint(r, s) {
+export function checkpoint(r, s, cause = "") {
   if (r.phase !== "fight") throw Error("No battle");
   if (s.phase !== "over") {
     r.battle = s;
@@ -195,6 +197,7 @@ export function checkpoint(r, s) {
   r.finalBoard = s;
   delete r.battle;
   if (s.winner !== 0) {
+    if (cause) r.defeat = cause;
     r.phase = "loss";
     return;
   }

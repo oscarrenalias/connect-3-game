@@ -157,3 +157,34 @@ test("the King's first completed action advances the counter without damage from
     "2",
   );
 });
+for (const width of [390, 1280])
+  test(
+    "Hollow King entry, lethal Eclipse, reload and retry at " + width,
+    async ({ page: p }) => {
+      await p.setViewportSize({ width, height: 820 });
+      const r = newRun(90);
+      r.hp = 9;
+      r.path = Array.from({ length: 16 }, (_, i) => i + "-0");
+      await load(p, r, "&speed=0");
+      await expect(p.locator(".journey")).toContainText("30 HP");
+      await p.locator(".available").click();
+      await expect(p.locator("#cells button")).toHaveCount(64);
+      const fight = await saved(p);
+      expect(fight.hp).toBe(30);
+      expect(fight.battle.fighters[0].hp).toBe(30);
+      fight.battle.actor = 1;
+      fight.battle.fighters[1].eclipse = 1;
+      fight.battle.fighters[0].hp = 7;
+      await load(p, fight, "&speed=0");
+      const note = p.locator(".retry-health");
+      await expect(note).toContainText("Defeated by Eclipse · 7 damage");
+      await p.reload();
+      await expect(note).toContainText("Retry with 30 HP");
+      await expect(note).toContainText("Eclipse");
+      await p.getByText("Retry", { exact: true }).click();
+      await expect(p.locator("#cells button")).toHaveCount(64);
+      const retry = await saved(p);
+      expect(retry.battle.fighters[0].hp).toBe(30);
+      expect(retry.defeat).toBeUndefined();
+    },
+  );

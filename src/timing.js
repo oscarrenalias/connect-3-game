@@ -3,7 +3,7 @@ export const timing = Object.freeze({
   think: 700,
   hint: 35000,
   preview: 650,
-  cast: 540,
+  // Per-spell durations live alongside their visuals in spell-art.js.
   swap: 340,
   mana: 2300,
   award: 1250,

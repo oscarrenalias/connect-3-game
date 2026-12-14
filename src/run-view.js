@@ -278,13 +278,15 @@ export function playRun(params, icon, practiceRun = null) {
       enemy: run.enemy,
       picture: typeof run.foe === "number" ? img("host-" + run.foe) : null,
       relicButton,
-      checkpoint: (s) => {
+      checkpoint: (s, action, cause) => {
         if (practice) {
           if (s.phase === "over") {
             const dialog = document.createElement("dialog");
             dialog.className = "run-card spoils";
             dialog.oncancel = (e) => e.preventDefault();
             dialog.innerHTML = `<h1>${s.winner ? "Defeat" : "The King has fallen"}</h1><p>Practice · Turn ${s.turn} · Your saves are unchanged.</p>`;
+            if (s.winner && cause)
+              dialog.querySelector("p").prepend("Defeated by " + cause + " · ");
             dialog.append(
               button("Restart practice", end),
               button("Exit practice", leave),
@@ -294,7 +296,7 @@ export function playRun(params, icon, practiceRun = null) {
           }
           return;
         }
-        checkpoint(run, s);
+        checkpoint(run, s, cause);
         save();
         if (run.phase !== "fight") result();
       },
@@ -318,7 +320,7 @@ export function playRun(params, icon, practiceRun = null) {
     <div class="fallen-name"></div>
     ${
       loss
-        ? "<p>Retry with your starting health and a new board. No rewards earned.</p>"
+        ? `<p class="retry-health">Retry with ${run.hp} HP on a new board. No rewards earned.</p>`
         : `
     <div class="earnings"><span>${icon("P", 30)} +${d.xp}</span><span>${icon("C", 30)} +${d.gold}</span><span>+${d.heal} HP</span></div>`
     }
@@ -326,6 +328,10 @@ export function playRun(params, icon, practiceRun = null) {
     <div class="xp-count">${max ? "Maximum level" : icon("P", 21) + " " + h.xp + " / " + meter + " · " + (meter - h.xp) + " remaining"}</div>
     <div class="totals"><span>${run.hp} / ${hp(h)} HP</span><span>${icon("C", 22)} ${h.gold} total</span><span>Active relics · ${h.relics.length}</span></div>`;
     dialog.querySelector(".fallen-name").textContent = run.enemy;
+    if (loss && run.defeat)
+      dialog
+        .querySelector(".retry-health")
+        .prepend("Defeated by " + run.defeat + ". ");
     if (run.finalBoard) {
       const b = run.finalBoard;
       dialog

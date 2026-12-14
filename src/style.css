@@ -888,3 +888,32 @@ article:last-child .rune {
   font-size: 4.2cqw;
   letter-spacing: 0.055em;
 }
+.combat-art {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 45;
+  background: rgb(4 3 16 / calc(0.44 * var(--fade)));
+}
+.combat-art > div {
+  position: absolute;
+}
+.combat-art strong {
+  position: absolute;
+  bottom: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 7px 38px;
+  white-space: nowrap;
+  letter-spacing: 0.05em;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #080710ee 17% 83%,
+    transparent
+  );
+  color: #ffdf94;
+  font: small-caps clamp(18px, 2.1vw, 30px) Georgia;
+  opacity: var(--fade);
+}

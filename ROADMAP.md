@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase — M6 Gauntlet progression.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
+**Current phase — M7 Combat spectacle and balance.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
 
 | Target | Exit condition |
 | --- | --- |
@@ -34,12 +34,17 @@
 | 6.4 | Count down Eclipse at the Hollow King’s portrait. On the actual hit, render a 3D eclipse or a static reduced-motion notice. |
 | 6.5 | Export and restore Gauntlet checkpoints, practice a copy, jump to any reachable node on later runs and replay the Hollow King or Eclipse (#106). |
 
-## M7 proposal · Gauntlet balance and defeat feedback
-
-The [four-class review](docs/design/gauntlet-balance.md) points to the Hollow King and repeat losses as the next priorities. Keep the current rules as the baseline.
+## M7 · Combat spectacle and balance (#103, #108)
 
 | Target | Exit condition |
 | --- | --- |
-| 7.0 | Compare all four champions on identical routes. Report median and P90 retries, boss entry HP, losses by encounter and spell usage. Separate seeds 0–99 from 100–199. |
-| 7.1 | Show what ended a fight and the next retry’s starting HP on defeat. Use the M6 countdown to explain Eclipse losses. Verify on desktop and phone, including reload and retry. |
-| 7.2 | Compare one balance change at a time against the baseline. Review difficult Rhea routes and boss losses with human playtests. Keep changes only if they reduce repeated losses without erasing class differences or reversing difficulty order. |
+| 7.0 | Reproduce baseline and experimental results for all four champions and three modes on seeds 0–99 and 100–199. |
+| 7.1 | Name the final damage source and retry HP on defeat, including reload and Eclipse. |
+| 7.2 | Share a renderer between the approved gallery and combat. Open Spell Gallery from Playtest. |
+| 7.3 | Integrate fire, frost and lightning. |
+| 7.4 | Integrate holy, poison, darkness and life drain. |
+| 7.5 | Integrate physical attacks, healing and wards, including Ice Veil and Bone Ward. |
+| 7.6 | Target debuffs, mana, row clears and skull changes at the affected portrait or cells. |
+| 7.7 | Synchronize impact, shield breaks and feedback with combat resolution. |
+| 7.8 | Exercise phone layouts, speed controls, reduced motion, gallery playback and retry flows. |
+| 7.9 | Apply the approved minimum of 30 HP on boss entry. Compare repeat losses and difficulty order in the [M7 report](docs/design/m7-balance.md). |

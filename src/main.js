@@ -1,3 +1,5 @@
+import { combatArt, aftermath } from "./combat-art.js";
+import { defeatCause } from "./defeat.js";
 import { countdown } from "./eclipse.js";
 import { boardFeedback } from "./board-feedback.js";
 import { shield, curse } from "./status.js";
@@ -210,6 +212,7 @@ async function duel(campaign) {
     Number(speed.value)
       ? Number(params.get("delay") ?? timing.think) / Number(speed.value)
       : Number(params.get("delay") ?? timing.instantAI);
+  const art = combatArt(panels, cells, speed);
   const feedback = boardFeedback($("#board"), cells, speed);
   let bonusTurn = false;
   function clearCue() {
@@ -524,6 +527,7 @@ async function duel(campaign) {
   }
   function reset(state, newOpening = true) {
     epoch++;
+    art.stop();
     dismiss();
     casting = null;
     clearCue();
@@ -624,6 +628,7 @@ async function duel(campaign) {
     busy = true;
     resetHint();
     view();
+    let cause = "";
     while (s.phase === "resolve") {
       const before = s,
         r = step(s),
@@ -676,6 +681,12 @@ async function duel(campaign) {
           notice.remove();
           if (epoch !== stamp) return;
         } else setTimeout(() => notice.remove(), 1400);
+      }
+      if (r.state.phase === "over" && r.state.winner === 1)
+        cause = defeatCause(before, r.events);
+      for (const [name, actor] of aftermath(before, r.state, r.events)) {
+        await art.play(name, actor);
+        if (epoch !== stamp) return;
       }
       const lost = before.fighters.map((f, i) => f.hp - r.state.fighters[i].hp);
       if (
@@ -735,16 +746,17 @@ async function duel(campaign) {
       const effect = r.events.find((e) => e.type === "effect");
       if (effect && (effect.healed || effect.shield || effect.cleansed))
         showRestoration(effect);
-      if (victim >= 0 && +speed.value) {
-        const el = document.createElement("strong");
-        el.className = "damage";
-        el.textContent = "−" + lost[victim];
-        panels[victim].append(el);
-        el.animate(
-          [{ opacity: 1 }, { transform: "translateY(-42px)", opacity: 0 }],
-          timing.damage,
-        ).finished.then(() => el.remove());
-      }
+      for (const [side, amount] of lost.entries())
+        if (amount > 0 && +speed.value) {
+          const el = document.createElement("strong");
+          el.className = "damage";
+          el.textContent = "−" + amount;
+          panels[side].append(el);
+          el.animate(
+            [{ opacity: 1 }, { transform: "translateY(-42px)", opacity: 0 }],
+            timing.damage,
+          ).finished.then(() => el.remove());
+        }
       if (gain && !shuffle && s.phase !== "over")
         await animate(s.board, falling, timing.fall, stamp);
       if (epoch !== stamp) return;
@@ -755,7 +767,7 @@ async function duel(campaign) {
       if (campaign) {
         if (s.phase === "over")
           document.querySelectorAll("dialog[open]").forEach((d) => d.close());
-        campaign.checkpoint(s, recordStart);
+        campaign.checkpoint(s, recordStart, cause);
       }
       recordStart = null;
     }
@@ -825,18 +837,8 @@ async function duel(campaign) {
       lines: $("#entries").childElementCount,
     });
     recordStart = { ...action, actor: s.actor };
-    const supportive =
-      spell &&
-      spells[spell].effects.some(
-        (e) => e.heal || e.shield || e.drain || e.cleanse,
-      );
-    if (!supportive)
-      await animate(
-        s.board,
-        r.events,
-        spell ? timing.cast : timing.swap,
-        stamp,
-      );
+    if (spell) await art.play(spell, s.actor, target, s.board);
+    else await animate(s.board, r.events, timing.swap, stamp);
     if (stamp !== epoch) return;
     s = r.state;
     events.push(...r.events);
@@ -1073,6 +1075,7 @@ async function duel(campaign) {
     let h = history.pop();
     while (h.s.actor && history.length) h = history.pop();
     epoch++;
+    art.stop();
     dismiss();
     casting = null;
     clearCue();

@@ -80,6 +80,12 @@ export function readWorld(raw) {
   );
   const options = choices(r);
   check(options.length && !Array.isArray(r));
+  if (r.defeat !== undefined)
+    check(
+      r.phase === "loss" &&
+        typeof r.defeat === "string" &&
+        r.defeat.length <= 120,
+    );
   if (r.phase !== "fight") check(r.battle === undefined);
   if (!["win", "loss"].includes(r.phase)) check(r.finalBoard === undefined);
   if (r.phase === "map") return r;

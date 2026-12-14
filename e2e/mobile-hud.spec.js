@@ -609,3 +609,59 @@ test("Playtest jumps to a later King and keeps the live run separate", async ({
     "untouched",
   );
 });
+test("live spell, poison tick and shield break render in order without changing combat", async ({
+  page: p,
+}) => {
+  test.setTimeout(60000);
+  const s = encounter(newHero("Mara"), "warden", 2);
+  Object.assign(s.fighters[0], {
+    ...spells.smite.cost,
+    statuses: { poison: 1 },
+  });
+  s.fighters[1].statuses = { aegis: 2 };
+  await open(p, s);
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  await p.evaluate(() => {
+    window.cues = [];
+    const layer = document.querySelector(".combat-art");
+    new MutationObserver(() => {
+      if (layer.dataset.effect) window.cues.push(layer.dataset.effect);
+    }).observe(layer, { attributes: true, attributeFilter: ["data-effect"] });
+  });
+  await p.locator('[data-spell="smite"]').first().tap();
+  await p.locator("#cast").tap();
+  await expect(p.locator("#turn")).toHaveText("Turn 2", { timeout: 20000 });
+  expect(await p.evaluate(() => window.cues)).toEqual([
+    "holy",
+    "tick",
+    "break",
+  ]);
+  await expect(p.locator(".combat-art")).toBeHidden();
+  await expect(p.locator(".life span").first()).toHaveText("38 / 40");
+  expect(errors).toEqual([]);
+});
+test("Ashfall casts from the relic slot and deals six damage", async ({
+  page: p,
+}) => {
+  const r = newRun(90);
+  r.hero.wins = 1;
+  r.hero.collection = r.hero.relics = ["ash"];
+  enter(r, "0-0");
+  r.battle.fighters[0].R = 6;
+  await p.goto("/");
+  await p.evaluate(
+    (run) => localStorage.setItem("gauntlet.v1", JSON.stringify(run)),
+    r,
+  );
+  await p.goto("/?run&delay=60000");
+  await p.locator("[data-spell=ash]").tap();
+  await p.locator("#cast").tap();
+  await expect(p.locator('.combat-art[data-effect="ashfall"]')).toBeVisible();
+  await expect(p.locator("article").last().locator(".life span")).toHaveText(
+    "2 / 8",
+  );
+});

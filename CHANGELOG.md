@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Ashfall drops smouldering fragments onto the target. Other fire spells keep their projectile.
+
+- Combat uses the approved spell gallery effects, including portrait wards, burning and poison pools, shield breaks and targeted board magic. Open **Manage save → Playtest → Spell Gallery** to preview them.
+- New Gauntlet defeats show the finishing effect and the HP available on retry. Entering the Hollow King encounter grants a minimum of 30 HP. Existing fight checkpoints and replay rules are preserved.
+
+- Refined the offline gallery’s Burn, Poison Tick, Ice Veil, Bone Ward and Tithe animations after visual review (#108).
+
+- Added an offline spell gallery for design review (#108). Open Spell-Gallery.html directly to compare 25 effect presets and all 46 spell entries with Eclipse. Combat, saves and replay rules are unchanged.
+
 - Manage save now includes separate Gauntlet checkpoints and tab-only practice. Jump to a destination on run +0, +1, +2 or later, or try the Hollow King and Eclipse with any champion.
 
 - Gauntlet victories now highlight level gains, spell unlocks and point allocation. Review a draft before confirming, or spend points later on the map.
