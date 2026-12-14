@@ -439,6 +439,90 @@ void main(){
     }
   }
 
+  // Cinders accelerate through a slower curtain of tumbling ash. Each fragment
+  // has its own landing time so the spell reads as a shower, even when scrubbed.
+  function ashfall(x, t, fade) {
+    const coal = "#ff5c15";
+    c.save();
+    c.globalCompositeOperation = "source-over";
+    for (let i = 0; i < 18; i++) {
+      const drift = sin(i * 3 + t * 4);
+      glow(
+        x + drift * 1.36,
+        -3.35 + cos(i * 4 + t * 3) * 0.52 + 1.6 * t,
+        1.3,
+        i % 2 ? "#807975" : "#28212a",
+        fade * 0.6,
+      );
+    }
+    for (let i = 0; i < 88; i++) {
+      const q = clamp((t - 0.24 * rand(i)) * 1.28);
+      const xx = x + (rand(i + 110) - 0.5) * 3.46 + 0.22 * sin(t * 9 + i);
+      const yy = -4.15 + 1.9 * rand(i + 70) + q * (4.4 + rand(i + 62) * 1.6);
+      const size = 0.034 + 0.085 * rand(i + 300),
+        angle = i + t * 10;
+      line(
+        [
+          [xx, yy],
+          [xx + size * cos(angle), yy + size * sin(angle)],
+        ],
+        i % 3 ? "#c5b9ab" : "#554b4b",
+        size * 0.55,
+        fade * clamp((2.3 - yy) * 2),
+      );
+    }
+    c.restore();
+    for (let i = 0; i < 29; i++) {
+      const land = 0.49 + rand(i + 3) * 0.33;
+      const q = clamp(1 + (t - land) / 0.49);
+      if (!q) continue;
+      const u = (rand(i + 9) - 0.5) * 2.85;
+      const xx = x + u + 0.18 * (1 - q) * sin(i);
+      const floor = 0.3 + rand(i + 10) * 1.19;
+      const yy = -4.1 + (floor + 4.1) * q * q;
+      const a = fade * clamp(q * 7),
+        r = 0.045 + 0.105 * rand(i + 17);
+      if (q < 1) {
+        const trail = 0.18 + q * (0.42 + 0.86 * rand(i + 40));
+        for (let j = 0; j < 7; j++) {
+          const f = j / 7;
+          line(
+            [
+              [xx, yy - f * trail],
+              [xx, yy - (f + 1 / 7) * trail],
+            ],
+            j < 2 ? "#ffb240" : coal,
+            r * (1 - f),
+            a * (1 - f),
+          );
+        }
+        const m = mesh(
+          crystal,
+          xx,
+          yy,
+          rand(i) * 2,
+          r,
+          i % 3 ? "#ff7321" : "#a4451c",
+          a,
+        );
+        m.rotation.set(i + t * 9, t * 8, i);
+        glow(xx, yy, r * 3.7, coal, a);
+        glow(xx, yy, r * 1.6, "#fff4bf", a);
+      } else {
+        const f = clamp((t - land) / 0.21);
+        glow(xx, floor, 0.6, "#ff8626", 1 - f);
+        for (let j = -1; j <= 1; j++)
+          glow(
+            xx + j * f * 0.54,
+            floor - f * (0.8 + rand(i + j)) + f * f,
+            0.11,
+            "#ffbe56",
+            1 - f,
+          );
+      }
+    }
+    burst(x, 0.62, clamp((t - 0.67) / 0.33), coal, 0.78);
+  }
   function draw(t, current, actor, layout = {}) {
     flames.visible = false;
     used = 0;
@@ -500,10 +584,11 @@ void main(){
     if (
       target &&
       !support &&
-      !["burn", "tick", "toll"].includes(kind) &&
+      !["burn", "tick", "toll", "ashfall"].includes(kind) &&
       t < 0.34
     )
       glow(src, 0, 1.8, ink, sin((t / 0.34) * Math.PI) * 0.83);
+    if (kind === "ashfall") ashfall(dst, t, strength);
     if (["fire", "poison", "void"].includes(kind)) {
       const toxic = kind === "poison",
         r = (id === "comet" ? 1.1 : 0.8) * ease(t * 5) * (1 - ease(hit));

@@ -644,3 +644,24 @@ test("live spell, poison tick and shield break render in order without changing 
   await expect(p.locator(".life span").first()).toHaveText("38 / 40");
   expect(errors).toEqual([]);
 });
+test("Ashfall casts from the relic slot and deals six damage", async ({
+  page: p,
+}) => {
+  const r = newRun(90);
+  r.hero.wins = 1;
+  r.hero.collection = r.hero.relics = ["ash"];
+  enter(r, "0-0");
+  r.battle.fighters[0].R = 6;
+  await p.goto("/");
+  await p.evaluate(
+    (run) => localStorage.setItem("gauntlet.v1", JSON.stringify(run)),
+    r,
+  );
+  await p.goto("/?run&delay=60000");
+  await p.locator("[data-spell=ash]").tap();
+  await p.locator("#cast").tap();
+  await expect(p.locator('.combat-art[data-effect="ashfall"]')).toBeVisible();
+  await expect(p.locator("article").last().locator(".life span")).toHaveText(
+    "2 / 8",
+  );
+});

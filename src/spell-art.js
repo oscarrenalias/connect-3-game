@@ -10,6 +10,13 @@ export const groups = [
         "A molten core breaks into sparks at impact.",
       ],
       [
+        "ashfall",
+        "Ashfall",
+        "ff9143",
+        1050,
+        "Cinders rain down through drifting ash and burst over the target.",
+      ],
+      [
         "ice",
         "Glacial Strike",
         "60dfff",
@@ -210,7 +217,8 @@ const routes = {
   row: "requiem squall blizzard judgment",
   storm: "bolt tempest",
   flux: "flux",
-  fire: "cinder comet ash fire eruption",
+  fire: "cinder comet fire eruption",
+  ashfall: "ash",
   holy: "lance radiance smite",
   thorns: "spikes iron_spikes",
   crush: "crush",

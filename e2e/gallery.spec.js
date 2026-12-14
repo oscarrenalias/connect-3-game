@@ -17,7 +17,7 @@ test("standalone gallery renders every preset and spell offline", async ({
   await page.goto(url);
   await expect(page.locator("#problem")).toBeHidden();
   const list = page.locator(".list button");
-  for (const count of [24, 46]) {
+  for (const count of [25, 46]) {
     if (count === 46) await page.locator("#spells").click();
     await expect(list).toHaveCount(count);
     for (const button of await list.all()) {
@@ -145,7 +145,47 @@ test("portrait effects stay anchored and Tithe leaves the board clear", async ({
 test("the built Playtest menu opens the gallery", async ({ page }) => {
   await page.goto("/?adventure=practice");
   await page.getByRole("link", { name: "Spell Gallery" }).click();
-  await expect(page.locator(".list button")).toHaveCount(24);
+  await expect(page.locator(".list button")).toHaveCount(25);
   await page.getByRole("button", { name: "Burn", exact: true }).click();
   await expect(page.locator("#title")).toHaveText("Burn");
+});
+test("Ashfall descends over the target without crossing the board", async ({
+  page,
+}) => {
+  await page.goto(url);
+  await page.getByRole("button", { name: "Ashfall", exact: true }).click();
+  async function center(time) {
+    await page.locator("#time").fill(String(time));
+    return page
+      .locator("#stage canvas")
+      .last()
+      .evaluate((layer) => {
+        const ctx = layer.getContext("2d"),
+          { width: w, height: h } = layer;
+        const pixels = ctx.getImageData(0, 0, w, h).data;
+        let x = 0,
+          y = 0,
+          count = 0;
+        for (let i = 0; i < pixels.length; i += 4) {
+          if (
+            pixels[i] > 200 &&
+            pixels[i + 1] < 190 &&
+            pixels[i + 2] < 110 &&
+            pixels[i + 3] > 100
+          ) {
+            count++;
+            x += (i / 4) % w;
+            y += Math.floor(i / 4 / w);
+          }
+        }
+        return [x / count / w, y / count / h];
+      });
+  }
+  const early = await center(320),
+    late = await center(560);
+  expect(early[0]).toBeGreaterThan(0.76);
+  expect(late[0]).toBeGreaterThan(0.76);
+  expect(late[1] - early[1]).toBeGreaterThan(0.11);
+  await page.locator("#caster").selectOption("Hollow King");
+  expect((await center(450))[0]).toBeLessThan(0.24);
 });

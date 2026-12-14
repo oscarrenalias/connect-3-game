@@ -2,7 +2,7 @@
 
 Download **Spell-Gallery.html** from the repository root with GitHub’s **Download raw file** button. Open the saved file in a current desktop browser with WebGL 2 enabled. No server, npm installation or internet connection is needed to play it. The initial fireball is paused for inspection.
 
-Choose **Effects** for 24 reusable studies or **All spells** for 46 catalogue entries, including the legacy Iron Spikes. Selecting a button plays the preview. Switch the caster, loop, replay, pause, adjust speed or drag the timeline. **Compare Eclipse** loads the existing boss animation and **Back to spell** returns to the previous selection.
+Choose **Effects** for 25 reusable studies or **All spells** for 46 catalogue entries, including the legacy Iron Spikes. Selecting a button plays the preview. Switch the caster, loop, replay, pause, adjust speed or drag the timeline. **Compare Eclipse** loads the existing boss animation and **Back to spell** returns to the previous selection.
 
 The board is a fixed visual sample. Spell costs, combat outcomes, real-time status durations and save data are outside this review. A cleared row stays empty until the next preview. The Hollow King stands in for all enemies. The effects combine Three.js objects with a transparent 2D layer for trails, rings and lighting.
 
