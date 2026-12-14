@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase — M7 Combat spectacle and balance.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
+**Current phase — M8 The Living Gauntlet. Next up is M10 audio, followed by M9 character specialisations.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
 
 | Target | Exit condition |
 | --- | --- |
@@ -48,3 +48,20 @@
 | 7.7 | Synchronize impact, shield breaks and feedback with combat resolution. |
 | 7.8 | Exercise phone layouts, speed controls, reduced motion, gallery playback and retry flows. |
 | 7.9 | Apply the approved minimum of 30 HP on boss entry. Compare repeat losses and difficulty order in the [M7 report](docs/design/m7-balance.md). |
+
+## M8 · The Living Gauntlet ([#110](https://github.com/oscarrenalias/connect-3-game/issues/110))
+
+| Target | Exit condition |
+| --- | --- |
+| 8.1 | Six regional opponents with original portraits and distinct spell selections. |
+| 8.2 | Bell Keeper, Briar Queen and Cinder Lord have visible countdowns and signature 3D effects. |
+| 8.3 | Seed selects one of three final bosses. Players can clear nests or break ice. |
+| 8.4 | Optional camp encounters offer a shrine, treasure vault or wager. |
+| 8.5 | 35 stackable relics including complementary pairs. |
+| 8.6 | Elite traits are visible, inspectable and retained on retry. |
+| 8.7 | Ordinary foes acquire traits on +1. Bosses gain traits and elites gain armour from +2. |
+| 8.8 | [Multi-ascent simulation](docs/design/m8-balance.md), save round trips, mobile and desktop checks. |
+
+## Delivery order after M8
+
+Keep milestone numbers stable. **M10 sound effects, ambient music and combat audio** comes first. **M9 character specialisations, passive skills and build customisation** follows. Later proposals include M11 environments and M12 achievements, bestiary and collection tracking.

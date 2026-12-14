@@ -1,5 +1,5 @@
 import { heroes, modes } from "./classes.js";
-import { items } from "./run.js";
+import { items, host, finale } from "./run.js";
 import { roster } from "./abilities.js";
 import {
   buildWorld,
@@ -42,7 +42,7 @@ export function worlds(root, builder) {
        `<label><input type="checkbox" name="relic" value="${id}">${item.name}</label>`,
    )
    .join("")}</div></details>
- <p>Full health. The first eight points go to Vitality, then Might. Skipped encounters grant no rewards.</p>
+ <p>Finales by seed · 90 Hollow King · 91 Broodmother · 92 Frost Sovereign</p><p>Full health. The first eight points go to Vitality, then Might. Skipped encounters grant no rewards.</p>
  <label><input name="manual" type="checkbox">Start on the map with unspent points</label>
  <button class="primary">Start practice</button></form>`;
     const form = $("form"),
@@ -59,7 +59,7 @@ export function worlds(root, builder) {
       for (const n of destinations(f.seed.valueAsNumber))
         f.destination.add(
           new Option(
-            `${n.row + 1} · ${n.type === "Boss" ? "Hollow King" : n.type} · ${n.region} (${n.id})`,
+            `${n.row + 1} · ${n.type === "Boss" ? host[finale({ living: true, seed: f.seed.valueAsNumber })][0] : n.type} · ${n.region} (${n.id})`,
             n.id,
             false,
             n.id === selected,

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Living Gauntlet adds six regional foes, three minibosses, two new finales, elite traits, camp choices, and sixteen relics with new combinations. Tap counters to inspect enemy mechanics. Existing runs change over at the next ascent. Playtest seeds 90–92 cover all three bosses.
+
 - Ashfall drops smouldering fragments onto the target. Other fire spells keep their projectile.
 
 - Combat uses the approved spell gallery effects, including portrait wards, burning and poison pools, shield breaks and targeted board magic. Open **Manage save → Playtest → Spell Gallery** to preview them.

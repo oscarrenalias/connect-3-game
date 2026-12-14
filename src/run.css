@@ -4,6 +4,7 @@
     var(--scene) center/cover;
 }
 .run-card,
+.enemy-info,
 .run-panel {
   width: min(94vw, 610px);
   background: linear-gradient(#2c2118f7, #0e0b09fa);
@@ -13,11 +14,13 @@
   box-shadow: 0 12px 70px #000;
   text-align: center;
 }
+.enemy-info::backdrop,
 .run-panel::backdrop {
   background: #050404b8;
 }
 .run-panel select,
 .run-panel button,
+.enemy-info button,
 .run-card button {
   max-width: 100%;
   margin: 5px auto;
@@ -342,4 +345,85 @@ dialog.spoils {
 .run-panel:has(.hero-picks) > button:last-child {
   width: 36%;
   background: #15100b;
+}
+.crossroads {
+  border-block: 1px solid #9e733e;
+  background: linear-gradient(90deg, #33211699, #120e0c);
+  margin: 12px auto;
+  padding: 12px;
+  color: #f6dfb4;
+  display: flow-root;
+}
+.crossroads > img {
+  width: clamp(56px, 18%, 98px);
+  border: 1px solid #d6aa6a;
+  float: left;
+  margin-right: 10px;
+  border-radius: 48% 48% 6px 6px;
+}
+.crossroads h2,
+.crossroads p {
+  margin: 4px auto 10px;
+}
+.crossroads button {
+  margin: 4px 2px;
+}
+.elite-trait {
+  position: absolute;
+  top: 3%;
+  z-index: 5;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 6px;
+  border: 1px solid #f4bb70;
+  background: #351315eb;
+  color: #ffdf98;
+  font: bold clamp(10px, 1vw, 15px) Georgia;
+  border-radius: 6px;
+}
+#cells button[data-hazard="Frozen"] {
+  background:
+    linear-gradient(
+      125deg,
+      #d9ffffb8,
+      transparent 30%,
+      #7ae4ff47 62%,
+      #d3ffffbf
+    ),
+    linear-gradient(55deg, transparent 57%, #d4ffffaa 59%, transparent 62%);
+  box-shadow: inset 0 0 10px 3px #7ceaff;
+  outline: 2px solid #a6f1ff;
+  outline-offset: -3px;
+}
+#cells button[data-hazard="Nest"] {
+  background:
+    radial-gradient(
+      circle at 76% 74%,
+      #ffff98 2%,
+      #9afa28 7%,
+      #173911 10%,
+      transparent 13%
+    ),
+    radial-gradient(
+      circle at 62% 83%,
+      #dcff9e 3%,
+      #63db1b 7%,
+      #15330c 10%,
+      transparent 12%
+    );
+  box-shadow: inset 0 0 11px 3px #82f124;
+  outline: 2px solid #9fee4d;
+  outline-offset: -3px;
+  border-radius: 24%;
+}
+.enemy-info p {
+  line-height: 1.55;
+  margin: 1em auto;
+  color: #ffdfaa;
+}
+#arena .face button:is(.elite-trait, .eclipse-clock) {
+  pointer-events: auto;
+  cursor: pointer;
+  min-width: 0;
+  min-height: 0;
 }

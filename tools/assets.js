@@ -1,3 +1,4 @@
+import { heirlooms } from "../src/living.js";
 import { treasures } from "../src/run.js";
 import { statuses } from "../src/status.js";
 import { relics } from "../src/relics.js";
@@ -30,6 +31,28 @@ const crop = async (file, key, left, top, width, height, size) => {
     .webp({ quality: 91 })
     .toBuffer();
 };
+for (const [name, count, cols] of [
+  ["living", 12, 3],
+  ["heirlooms", 16, 4],
+]) {
+  const portraits = name === "living",
+    w = portraits ? 362 : 313,
+    ys = portraits ? [0, 362, 724, 1086, 1448] : [0, 292, 598, 900, 1254];
+  for (let i = 0; i < count; i++) {
+    const y = Math.floor(i / cols),
+      key = portraits ? "host-" + (9 + i) : "mark-" + Object.keys(heirlooms)[i];
+    files[key + ".webp"] = await sharp("assets/" + name + ".webp")
+      .extract({
+        left: (i % cols) * w + 3,
+        top: ys[y] + 3,
+        width: w - 6,
+        height: ys[y + 1] - ys[y] - 6,
+      })
+      .resize(portraits ? 356 : 144)
+      .webp({ quality: 91 })
+      .toBuffer();
+  }
+}
 for (let i = 0; i < 9; i++) {
   await crop(
     "host",

@@ -85,6 +85,8 @@ test("a real Hall departure, fight, reward, upgrade and resume", async ({
 });
 function fixture(type) {
   const r = newRun(90);
+  // This route must reproduce the bundled pre-M8 King save, including its stock and drops.
+  delete r.living;
   while (r.cycle === 1) {
     while (points(r.hero))
       invest(r, r.hero.stats.vitality < 8 ? "vitality" : "might");

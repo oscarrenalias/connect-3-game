@@ -1,5 +1,8 @@
 import { simulate } from "./runs.js";
 import { heroes, modes } from "../src/classes.js";
+const ascents = Number(process.argv[4] ?? 1);
+if (!Number.isSafeInteger(ascents) || ascents < 1)
+  throw Error("Invalid ascent count");
 const count = Number(process.argv[2] ?? 100),
   floor = Number(process.argv[3] ?? 30);
 if (
@@ -15,7 +18,7 @@ for (let start = 0; start < count; start += 100)
     for (const mode of Object.keys(modes)) {
       const runs = Array.from(
         { length: Math.min(count - start, 100) },
-        (_, i) => simulate(start + i, hero, mode, floor),
+        (_, i) => simulate(start + i, hero, mode, floor, ascents),
       );
       const totals = (field) => {
         const result = {};
@@ -34,6 +37,7 @@ for (let start = 0; start < count; start += 100)
       const worst = runs.reduce((a, b) => (a.retries >= b.retries ? a : b));
       console.log(
         JSON.stringify({
+          ascents,
           hero,
           mode,
           start,

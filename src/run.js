@@ -1,3 +1,5 @@
+import { thaw } from "./engine.js";
+import { awaken, spread, heirlooms } from "./living.js";
 import { generateMap } from "./gauntlet.js";
 import { newHero, encounter, hp, cost, cap, points } from "./progression.js";
 import { heroes, heroClass, modes } from "./classes.js";
@@ -19,6 +21,12 @@ export const treasures = {
 export const items = {
   ...relics,
   ...Object.fromEntries(
+    Object.entries(heirlooms).map(([id, [name, effect]]) => [
+      id,
+      { name, effect },
+    ]),
+  ),
+  ...Object.fromEntries(
     Object.entries(treasures).map(([id, [name, effect]]) => [
       id,
       { name, effect },
@@ -35,7 +43,19 @@ export const host = [
   ["Death Knight", "crush", "kindle", "ruin", "fire"],
   ["Archlich", "grave_toll", "venom", "siphon", "ruin"],
   ["Hollow King", "grave_toll", "eruption", "kindle", "ruin"],
+  ["Plague Doctor", "venom", "drain", "cripple"],
+  ["Ice Widow", "freeze", "blizzard", "sting"],
+  ["Ember Golem", "fire", "crush", "eruption"],
+  ["Wildwood", "venom", "ossuary", "ruin"],
+  ["Blind Oracle", "blight", "lance", "siphon"],
+  ["Dusk Guard", "kindle", "drain", "crush"],
+  ["Bell Keeper", "grave_toll", "crush", "ruin"],
+  ["Briar Queen", "sting", "drain", "blight"],
+  ["Cinder Lord", "fire", "eruption", "kindle", "crush"],
+  ["Broodmother", "venom", "ambush", "siphon", "ruin"],
+  ["Frost Sovereign", "freeze", "blizzard", "crush", "ruin"],
 ];
+export const finale = (r) => (r.living ? [8, 18, 19][r.seed % 3] : 8);
 export const seedOf = (r, salt = 0) => {
   let x = (r.seed + Math.imul(r.path.length + 1, 0x9e3779b9) + salt) >>> 0;
   x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
@@ -44,6 +64,7 @@ export const seedOf = (r, salt = 0) => {
 export function newRun(seed, hero = newHero("Mara"), cycle = 1) {
   return {
     version: 1,
+    living: true,
     seed: seed >>> 0,
     hero,
     cycle,
@@ -73,7 +94,9 @@ export function choices(r) {
   return options;
 }
 function pool(r) {
-  const a = Object.keys(items).filter((id) => !r.hero.relics.includes(id));
+  const a = Object.keys(items)
+    .filter((id) => r.living || !Object.hasOwn(heirlooms, id))
+    .filter((id) => !r.hero.relics.includes(id));
   for (let i = a.length - 1; i > 0; i--) {
     const j = seedOf(r, i) % (i + 1);
     [a[i], a[j]] = [a[j], a[i]];
@@ -125,13 +148,29 @@ export function enter(r, id) {
             : region.includes("Abbey")
               ? ["warden", 4, "witch"]
               : ["demon", "revenant", "warden"];
+  if (r.living && row >= 3)
+    enemies.push(
+      ...(region.includes("Blackwood")
+        ? [12, 9]
+        : region.includes("Cemetery")
+          ? [9, 14]
+          : region.includes("Pass")
+            ? [10, 14]
+            : region.includes("Abbey")
+              ? [13, 12]
+              : [11, 13]),
+    );
   const foe =
     type === "Boss"
-      ? 8
+      ? finale(r)
       : type === "Elite"
-        ? row < 8
-          ? 6
-          : 7
+        ? r.living
+          ? [6, 7, 15, 16, 17][
+              (r.seed + row + r.cycle + Number(id.split("-")[1])) % 5
+            ]
+          : row < 8
+            ? 6
+            : 7
         : enemies[seedOf(r, 100) % enemies.length];
   if (type === "Boss") r.hp = Math.max(r.hp, 30);
   r.foe = foe;
@@ -156,7 +195,7 @@ export function startFight(r) {
   const row = r.node.row,
     extra = r.cycle - 1;
   e.hp = e.max =
-    (foe === 8
+    (r.node.type === "Boss"
       ? 38
       : r.node.type === "Elite"
         ? 19 + row
@@ -169,6 +208,9 @@ export function startFight(r) {
   if (foe === 8) e.eclipse = 3;
   if (foe === 6) e.stats.might = 4;
   if (foe === 7) e.G = 6;
+  awaken(r, e);
+  spread(s);
+  thaw(s);
   r.enemy = custom ? host[foe][0] : roster[id].name;
   r.battle = s;
   r.phase = "fight";
@@ -178,6 +220,7 @@ function advance(r) {
   r.attempt = 0;
   r.phase = "map";
   delete r.stock;
+  delete r.deal;
 }
 export function proceed(r) {
   delete r.finalBoard;
@@ -205,12 +248,17 @@ export function checkpoint(r, s, cause = "") {
     f = s.fighters[0],
     max = hp(h),
     elite = r.node.type === "Elite";
-  const xp = Math.floor(
-    (f.P + 30 + r.node.row) * (h.relics.includes("tome") ? 1.25 : 1),
-  );
-  const gold = Math.floor(
-    (f.C + 10 + r.node.row) * (h.relics.includes("scarab") ? 1.5 : 1),
-  );
+  const owns = (id) => h.relics.includes(id);
+  const xp =
+    (owns("quill") ? (owns("tome") ? 10 : 5) : 0) +
+    Math.floor(
+      (f.P + 30 + r.node.row) * (h.relics.includes("tome") ? 1.25 : 1),
+    );
+  const gold =
+    (owns("die") ? (elite ? 18 : 6) : 0) +
+    Math.floor(
+      (f.C + 10 + r.node.row) * (h.relics.includes("scarab") ? 1.5 : 1),
+    );
   const previous = { level: h.level, xp: h.xp };
   h.xp += xp;
   h.gold += gold;
@@ -223,6 +271,7 @@ export function checkpoint(r, s, cause = "") {
   r.hp = Math.min(
     hp(h),
     f.hp +
+      (owns("horn") ? (owns("cup") ? 8 : 4) : 0) +
       hp(h) -
       max +
       Math.ceil(
@@ -251,4 +300,61 @@ export function equipSpell(r, i, k) {
     r.hero.book[i]
   )
     r.hero.book[i] = k;
+}
+
+export function offer(r) {
+  if (!r.living || r.phase !== "Camp" || r.deal) return null;
+  const roll = seedOf(r, 631);
+  const id = pool(r)[0];
+  if (roll % 3 === 0 && id)
+    return {
+      name: "Blood Shrine",
+      story: "The altar asks for a living offering.",
+      choices: [
+        ["Trade 8 HP for " + items[id].name, r.hp > 8],
+        ["Take 15 gold", true],
+      ],
+      id,
+    };
+  if (roll % 3 === 1 && id)
+    return {
+      name: "Sealed Vault",
+      story: "Only one lock will open.",
+      choices: [
+        ["Spend 35 gold for " + items[id].name, r.hero.gold >= 35],
+        ["Take 22 gold", true],
+      ],
+      id,
+    };
+  return {
+    name: "The Veiled Seer",
+    story: "One hand holds a coin. The other hides your fate.",
+    choices: [
+      ["Wager 10 gold · 50% chance of receiving 50", r.hero.gold >= 10],
+      ["Take 8 gold", true],
+    ],
+  };
+}
+export function bargain(r, i) {
+  const o = offer(r);
+  if (!o || ![0, 1].includes(i) || !o.choices[i][1]) return false;
+  if (!i && o.id) {
+    if (o.name === "Blood Shrine") r.hp -= 8;
+    else r.hero.gold -= 35;
+    acquire(r, o.id);
+    r.deal = items[o.id].name + " activated";
+  } else {
+    const n = i
+      ? o.id
+        ? o.name === "Blood Shrine"
+          ? 15
+          : 22
+        : 8
+      : seedOf(r, 901) % 2
+        ? 40
+        : -10;
+    r.hero.gold += n;
+    r.deal = (n > 0 ? "+" : "") + n + " gold";
+  }
+  return true;
 }

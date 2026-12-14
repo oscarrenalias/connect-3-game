@@ -1,3 +1,4 @@
+import { clearHazards, enemyAction } from "./living.js";
 import { heroes } from "./classes.js";
 import {
   hasDebuff,
@@ -153,7 +154,18 @@ export function moves(s) {
     }
     swap(b, a, c);
   }
+  const enemy = s.fighters?.[1];
+  if (enemy?.rite === 19 && enemy.marks?.length) {
+    const available = out.filter(
+      (m) => !enemy.marks.includes(m.a) && !enemy.marks.includes(m.c),
+    );
+    return available;
+  }
   return out;
+}
+export function thaw(s) {
+  const e = s.fighters[1];
+  if (e.rite === 19 && e.marks.length && !moves(s).length) e.marks = [];
 }
 export function choose(s) {
   return moves(s).reduce(
@@ -449,6 +461,7 @@ export function step(prev) {
     if (++s.depth > 128) throw Error("Cascade limit");
     const { removed, embers, damage } = blast(s.board, row ? [row] : groups),
       bonus = new Set(groups.filter((g) => g.length >= 5).flat());
+    clearHazards(s.fighters[1], removed);
     s.extra ||= groups.some((g) => g.length >= 4);
     const gain = {},
       actor = s.fighters[s.actor],
@@ -477,6 +490,8 @@ export function step(prev) {
         target,
         damage + (s.version === 5 ? strike(actor, groups, s.board, target) : 0),
       );
+      if (actor.trait === "Vampiric")
+        actor.hp = Math.min(actor.max, actor.hp + Math.min(2, lost));
       if (target.hp && count(target, "thorns")) hurt(actor, 2);
       gain.S = s.version >= 3 ? lost : damage;
     }
@@ -499,6 +514,11 @@ export function step(prev) {
   }
   if (s.depth && s.version >= 3) {
     if (s.extra) heal(caster, "ember", 3);
+    if (s.extra) heal(caster, "plume", has(caster, "ember") ? 4 : 2);
+    if (s.actor === 1 && (caster.trait || caster.rite)) {
+      enemyAction(s, events);
+      if (!s.fighters[0].hp) return finish(s, events, 1);
+    }
     if (caster.guardWait) caster.guardWait--;
     if (caster.eclipse && --caster.eclipse === 0) {
       const target = s.fighters[0];
@@ -510,6 +530,7 @@ export function step(prev) {
     tick(caster, "end", events);
     if (!caster.hp) return finish(s, events, 1 - s.actor);
   }
+  thaw(s);
   if (!moves(s).length) {
     const before = s.board.slice();
     shuffle(s);

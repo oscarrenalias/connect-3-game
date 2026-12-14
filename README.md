@@ -2,11 +2,13 @@
 
 ## Play the Gauntlet
 
+Use **Manage save → Playtest** with the last destination selected. Seeds **90**, **91** and **92** take you to the Hollow King, Broodmother and Frost Sovereign. Tap the counter or trait on the enemy portrait for details. Clear nests before Hatch, and match on or next to ice to unlock swaps. New runs and subsequent ascents include optional deals at camps. Your existing run keeps its current encounters until the next ascent.
+
 Choose **The Gauntlet** from the Hall or open [the run](https://renalias.net/connect-3-game/?run). Before your first fight, press **Choose champion** to preview each champion’s HP, passive and starting spells. Pick Mara, Cael, Rhea or Orin and a difficulty. Confirm, then select the glowing swords. You can also start directly as Mara on Standard. Between fights use **Character** to spend points, change spells and inspect relics. All relics are active. Camps heal 40% and elites grant relics. The Hollow King’s portrait counts down his actions until Eclipse. Every third action deals 7 damage before shields, rising to 10 at half health or below. Extra turns count.
 
 Each level raises maximum health by 2 and earns 3 points. After victory, tap **Level up** to skip the XP animation or wait for the character screen. Use **+** and **−** to preview changes, open **Spellbook** to replace a spell, then **Confirm** to save. **Decide later** keeps the points available on the map. **Discard edits** drops only the current draft. All unlocked spells stay available.
 
-The Hollow King encounter raises entry health to at least 30 HP. Defeat shows the finishing effect and retry health. Progress saves locally after each action. Retry restores the pre-fight character on a fresh board. **End run** erases this Gauntlet only. Your original Hall character and the map preview remain independent. To reproduce a route on an empty slot, use `?run&seed=90`. A saved run takes priority.
+Every final encounter raises entry health to at least 30 HP. Defeat shows the finishing effect and retry health. Progress saves locally after each action. Retry restores the pre-fight character on a fresh board. **End run** erases this Gauntlet only. Your original Hall character and the map preview remain independent. To reproduce a route on an empty slot, use `?run&seed=90`. A saved run takes priority.
 
 When no adjacent swap can create a match after a cascade, the board announces the reshuffle before flipping to a playable arrangement. The battle log records it even with motion disabled. The shuffle spends no additional turn.
 
@@ -22,7 +24,7 @@ Rhea the Rogue can follow Sting with Ambush for 9 damage. While poison lasts, ea
 
 Gentle adds opening protection and faster recovery. Veteran makes enemy direct spells stronger. Class and difficulty stay with your run through retries and subsequent ascents. Existing saves use Mara on Standard.
 
-Run `npm run balance -- 200` for two 100-seed samples per class and mode. See the [M7 comparison](docs/design/m7-balance.md) for results.
+Run `npm run balance -- 30 30 3` for the [M8 multi-ascent check](docs/design/m8-balance.md) or `npm run balance -- 200` for two 100-seed samples per class and mode. See the [M7 comparison](docs/design/m7-balance.md) for results.
 
 ## Map preview
 

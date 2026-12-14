@@ -88,3 +88,21 @@ Practice uses a tab-local starting checkpoint and current state. Refresh resumes
 Spells use shared visual presets with class-specific variants. Aim attacks between the actual portraits and align targeted casts to the chosen row or tile. Preserve the board during the cast. Use resolved events for status ticks, Eclipse, shield breaks, health and restoration. Playback uses the combat speed control. Off and reduced motion skip the animated spell layer. Cancelling an action invalidates its visual callbacks. Animation timing and cosmetic variations never consume simulation randomness.
 
 Before a new Hollow King battle, set current HP to at least 30. This applies to every difficulty and ascent. The retry baseline is the resulting HP. Loading an active or completed encounter never reapplies the floor. A new loss checkpoint may include a short defeat explanation. Legacy results still offer retry HP without inventing a finishing effect. Duel snapshot and replay formats are unchanged.
+
+## M8 · The Living Gauntlet
+
+New Gauntlet runs and new ascents set `living: true`. Missing flags keep the prior roster, shop pool, King and camps through the current ascent. The Hall stays independent. Established map geometry, retry, progression and reward rules still apply. The expanded run pool contains 35 unique relics. The four rings grant line bonuses before doubling. Named pairs and conditional bonuses appear in the shop, camp and character descriptions.
+
+The final destination uses seed modulo three in King, Broodmother, Frost Sovereign order. Each starts at 38 HP before ascent scaling. All retain the 30 HP player entry floor. Every third enemy action, including retained turns, triggers a signature after direct damage and before status ticks. Tap a portrait counter or trait to inspect it. Reduced motion keeps the notice and skips the 3D scene.
+
+| Foe | Signature |
+| --- | --- |
+| Bell Keeper | Toll drains up to two mana of each colour and deals three damage. |
+| Briar Queen | Briars deals three damage and grants a minimum of one shield. |
+| Cinder Lord | Caldera deals six damage and applies one action of burn. |
+| Broodmother | Four nests mark cells. Clearing one by either side destroys it. Hatch deals two damage per survivor, poisons for one action if at least three remain, then seeds four fresh nests. |
+| Frost Sovereign | Starts with five ice cells. Rime deals four damage and adds five more, capped at twelve. Neither side can swap locked cells. Clear on or orthogonally beside ice to thaw it. If no swap remains, thaw the board before checking for reshuffle. |
+
+Elites have one seeded trait. Vampiric heals up to two HP per damaging skull wave. Regenerating heals one per completed action. Explosive strikes for three once at the end of an action at half health or below. At +1 and beyond, every fourth regular combat row in a rotating schedule also gains a trait. At +2 and beyond, bosses have a trait and elites begin with shield equal to the ascent bonus, capped at five.
+
+Camps retain the 40% rest. Before resting, take at most one optional deal. The Blood Shrine exchanges eight nonlethal HP for a relic or pays 15 gold. The Sealed Vault exchanges 35 gold for a relic or pays 22 gold. The Veiled Seer offers eight gold or a ten-gold wager paying 50 on a seeded win. Empty relic pools fall back to the Seer. The choice saves immediately. Reopening the stop cannot reroll or reclaim it.

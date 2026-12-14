@@ -35,6 +35,21 @@ function checkBattle(r, expected) {
   check(
     r.foe === 8 ? nat(e.eclipse, 3) && e.eclipse > 0 : e.eclipse === undefined,
   );
+  for (const field of ["rite", "trait", "clock", "marks", "spent"])
+    check(p[field] === undefined);
+  check(e.rite === foe.rite && e.trait === foe.trait);
+  check(foe.clock ? nat(e.clock, 3) && e.clock > 0 : e.clock === undefined);
+  check(
+    e.spent === undefined || (foe.trait === "Explosive" && e.spent === true),
+  );
+  check(
+    foe.marks
+      ? Array.isArray(e.marks) &&
+          e.marks.length <= (e.rite === 18 ? 4 : 12) &&
+          new Set(e.marks).size === e.marks.length &&
+          e.marks.every((i) => nat(i, 63))
+      : e.marks === undefined,
+  );
   check(p.procs && typeof p.procs === "object" && !Array.isArray(p.procs));
   check(
     unique(p.relics, r.hero.relics, ids.length) &&
@@ -77,6 +92,14 @@ export function readWorld(raw) {
   );
   check(
     nat(r.hp, hp(h)) && r.hp > 0 && Array.isArray(r.path) && r.path.length < 17,
+  );
+  check(r.living === undefined || r.living === true);
+  check(
+    r.deal === undefined ||
+      (r.living &&
+        r.phase === "Camp" &&
+        typeof r.deal === "string" &&
+        r.deal.length < 100),
   );
   const options = choices(r);
   check(options.length && !Array.isArray(r));
