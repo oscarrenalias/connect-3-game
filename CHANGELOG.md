@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an offline spell gallery for design review (#108). Open Spell-Gallery.html directly to compare 24 effect presets and all 46 spell entries with Eclipse. Combat, saves and replay rules are unchanged.
+
 - Manage save now includes separate Gauntlet checkpoints and tab-only practice. Jump to a destination on run +0, +1, +2 or later, or try the Hollow King and Eclipse with any champion.
 
 - Gauntlet victories now highlight level gains, spell unlocks and point allocation. Review a draft before confirming, or spend points later on the map.

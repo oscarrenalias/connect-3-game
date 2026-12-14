@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Spell Gallery · The Warden’s Hall</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --gold: #e5bc7b;
+        --line: #534438;
+        --soft: #beb4a6;
+        --panel: #161618;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at 42% 0%, #30262a, #100f12 64%);
+        color: #fff1d2;
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        min-height: 100vh;
+      }
+      main {
+        width: min(1420px, 96%);
+        margin: auto;
+        padding: 20px 0;
+      }
+      header,
+      .row,
+      .controls,
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      .row {
+        justify-content: space-between;
+      }
+      header {
+        margin-bottom: 18px;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          normal clamp(24px, 2.4vw, 36px) Georgia,
+          serif;
+      }
+      h1 span {
+        color: var(--gold);
+        font-size: 0.77em;
+        margin-right: 10px;
+      }
+      h3,
+      small {
+        font: 600 11px/1.6 system-ui;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      h3 {
+        margin: 18px 0 7px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(325px, 28vw, 406px);
+        gap: 18px;
+        align-items: start;
+      }
+      section,
+      aside {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--panel);
+        overflow: hidden;
+      }
+      aside {
+        padding: 14px;
+        max-height: calc(100dvh - 112px);
+        overflow: auto;
+        scrollbar-color: #776149 #161618;
+      }
+      button,
+      select {
+        cursor: pointer;
+        background: linear-gradient(#2c292b, #201f22);
+        color: #f3e5d0;
+        border: 1px solid #494043;
+        border-radius: 5px;
+        font: inherit;
+        padding: 9px 12px;
+        min-height: 41px;
+      }
+      button:hover,
+      select:hover {
+        border-color: var(--gold);
+        color: white;
+      }
+      button[aria-pressed="true"],
+      .primary {
+        background: linear-gradient(#61432c, #38281e);
+        color: #ffdf9c;
+        border-color: #bc8d53;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #fff;
+      }
+      nav {
+        position: sticky;
+        top: -14px;
+        background: var(--panel);
+        z-index: 2;
+        gap: 6px;
+        padding: 8px 0;
+      }
+      nav button {
+        flex: 1;
+      }
+      .list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .list button {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-align: left;
+        padding: 8px;
+        font-size: 14px;
+      }
+      .list i {
+        display: inline-block;
+        background: var(--ink);
+        height: 8px;
+        width: 8px;
+        transform: rotate(45deg);
+        box-shadow: 0 0 9px var(--ink);
+        flex: none;
+        margin: 0 4px;
+      }
+      #stage {
+        position: relative;
+        isolation: isolate;
+        aspect-ratio: 16/8.8;
+        overflow: hidden;
+        background: center/cover #191723;
+      }
+      #stage:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, #09070a88, #08071255, #09070a88);
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        position: absolute;
+        width: 47%;
+        aspect-ratio: 1;
+        left: 26.5%;
+        top: 50%;
+        transform: translateY(-50%);
+        background: #100c0de8;
+        border: 3px double #c09863;
+        box-shadow:
+          0 0 0 5px #160e0e,
+          0 0 0 6px #9a764c,
+          0 0 50px #000;
+      }
+      #grid b {
+        background-size: 800% auto;
+        background-repeat: no-repeat;
+        box-shadow: inset 0 0 0 1px #71543d66;
+      }
+      .face {
+        position: absolute;
+        width: 20%;
+        top: 50%;
+        left: 12.5%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+      }
+      #foe {
+        left: 87.5%;
+      }
+      .face img {
+        display: block;
+        width: 100%;
+        aspect-ratio: 4/5;
+        object-fit: cover;
+        object-position: top;
+        border-radius: 48% 48% 12px 12px;
+        border: 3px double #c09863;
+        background: #0b0a10;
+        box-shadow: 0 0 32px #000;
+      }
+      .face span {
+        position: absolute;
+        top: 104%;
+        left: -10%;
+        width: 120%;
+        font: small-caps clamp(11px, 1.3vw, 20px) Georgia;
+        letter-spacing: 0.04em;
+        text-shadow: 0 1px 5px black;
+      }
+      #dim,
+      canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #dim {
+        background: #050414;
+        opacity: 0;
+      }
+      #caption {
+        position: absolute;
+        bottom: 3%;
+        left: 50%;
+        transform: translateX(-50%);
+        min-width: 40%;
+        text-align: center;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          #080710ee 18% 82%,
+          transparent
+        );
+        font: small-caps clamp(14px, 1.6vw, 24px) Georgia;
+        letter-spacing: 0.05em;
+        padding: 6px;
+        color: #ffdf94;
+        text-shadow: 0 1px 4px black;
+      }
+      .panel {
+        padding: 16px 20px;
+      }
+      .controls {
+        flex-wrap: wrap;
+        gap: 7px;
+      }
+      .controls label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: var(--soft);
+        margin: 0 5px;
+      }
+      input {
+        accent-color: #deb070;
+        cursor: pointer;
+      }
+      input[type="range"] {
+        width: 100%;
+        margin: 12px 0;
+        display: block;
+      }
+      output {
+        color: var(--soft);
+        font: 13px monospace;
+        white-space: nowrap;
+        margin-left: auto;
+      }
+      p {
+        color: var(--soft);
+        font-size: 14px;
+      }
+      #desc {
+        margin-top: 5px;
+      }
+      #title {
+        font-size: 26px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #problem {
+        position: absolute;
+        inset: 25% 5%;
+        background: #151314;
+        padding: 20px;
+        text-align: center;
+        z-index: 5;
+      }
+      @media (max-width: 950px) {
+        .grid {
+          display: block;
+        }
+        main {
+          padding-top: 10px;
+        }
+        aside {
+          max-height: none;
+          margin-top: 8px;
+          padding: 10px;
+        }
+        section {
+          position: sticky;
+          top: 0;
+          z-index: 4;
+          box-shadow: 0 5px 16px #0009;
+        }
+        nav {
+          position: static;
+          padding: 0;
+        }
+        header {
+          margin-bottom: 10px;
+        }
+        header small {
+          display: none;
+        }
+        header button {
+          font-size: 13px;
+        }
+        .panel {
+          padding: 9px;
+        }
+        .controls {
+          gap: 4px;
+        }
+        button,
+        select {
+          font-size: 13px;
+          padding: 6px;
+          min-height: 36px;
+        }
+        #title {
+          font-size: 20px;
+        }
+        output {
+          font-size: 11px;
+        }
+        #desc {
+          font-size: 12px;
+        }
+        #stage {
+          max-height: 48vh;
+          margin: auto;
+          width: auto;
+        }
+        .controls label {
+          font-size: 13px;
+          margin: 0;
+        }
+        input[type="range"] {
+          margin: 8px 0;
+        }
+      }
+      @media (max-height: 600px) {
+        section {
+          position: static;
+        }
+        #stage {
+          max-height: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <small>The Warden’s Hall &nbsp; / &nbsp; Combat studies</small>
+          <h1><span>✦</span>Spell Gallery</h1>
+        </div>
+        <button id="reference">Compare Eclipse</button>
+      </header>
+      <div class="grid">
+        <section>
+          <div id="stage">
+            <div id="grid"></div>
+            <div class="face" id="ally">
+              <img alt="Mara" /><span>Mara</span>
+            </div>
+            <div class="face" id="foe">
+              <img alt="Hollow King" /><span>Hollow King</span>
+            </div>
+            <div id="dim"></div>
+            <canvas></canvas>
+            <div id="caption" hidden></div>
+            <div id="problem" hidden>
+              WebGL 2 is unavailable. Open this file in a browser with hardware
+              acceleration enabled.
+            </div>
+          </div>
+          <div class="panel">
+            <div class="controls">
+              <button id="replay" class="primary">↻ Replay</button
+              ><button id="pause">Pause</button>
+              <select aria-label="Speed" id="speed">
+                <option value=".25">¼×</option>
+                <option value=".5">½×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.5">1½×</option>
+                <option value="2">2×</option>
+              </select>
+              <select id="caster" aria-label="Caster">
+                <option>Mara</option>
+                <option>Hollow King</option>
+                <option>Cael</option>
+                <option>Rhea</option>
+                <option>Orin</option>
+              </select>
+              <label><input id="loop" type="checkbox" />Loop</label
+              ><output></output>
+            </div>
+            <input
+              type="range"
+              min="0"
+              max="1000"
+              value="0"
+              aria-label="Animation timeline"
+              id="time"
+            />
+            <div class="row">
+              <h2 id="title"></h2>
+              <small id="family"></small>
+            </div>
+            <p id="desc"></p>
+          </div>
+        </section>
+        <aside>
+          <nav>
+            <button id="effects" aria-pressed="true">Effects</button
+            ><button id="spells" aria-pressed="false">All spells</button>
+          </nav>
+          <div id="library"></div>
+        </aside>
+      </div>
+    </main>
+    <!-- bundle -->
+  </body>
+</html>
