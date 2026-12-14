@@ -954,7 +954,7 @@ async function duel(campaign) {
   $("#quick").onclick = () => fresh(30);
   $("#retry").onclick = () => reset(opening);
   const rules = document.createElement("dialog");
-  rules.className = "run-panel enemy-info";
+  rules.className = "enemy-info";
   rules.setAttribute("aria-label", "Enemy mechanics");
   rules.innerHTML =
     '<h2></h2><p></p><form method="dialog"><button>Return to battle</button></form>';

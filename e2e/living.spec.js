@@ -124,6 +124,7 @@ test("Playtest chooses the seeded boss with ascent traits and paired relics", as
     const info = p.getByRole("dialog", { name: "Enemy mechanics" });
     await expect(info).toContainText("Ice locks swaps");
     await expect(info).toContainText("Explosive");
+    await expect(p.locator(".run-panel")).toHaveCount(1);
     await info.getByText("Return to battle").tap();
   }
   await p.locator(".relic-list").tap();

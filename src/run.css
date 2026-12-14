@@ -4,6 +4,7 @@
     var(--scene) center/cover;
 }
 .run-card,
+.enemy-info,
 .run-panel {
   width: min(94vw, 610px);
   background: linear-gradient(#2c2118f7, #0e0b09fa);
@@ -13,11 +14,13 @@
   box-shadow: 0 12px 70px #000;
   text-align: center;
 }
+.enemy-info::backdrop,
 .run-panel::backdrop {
   background: #050404b8;
 }
 .run-panel select,
 .run-panel button,
+.enemy-info button,
 .run-card button {
   max-width: 100%;
   margin: 5px auto;
