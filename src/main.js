@@ -1,5 +1,6 @@
 import { combatArt, aftermath } from "./combat-art.js";
 import { defeatCause } from "./defeat.js";
+import { signatures, traits } from "./living.js";
 import { countdown } from "./eclipse.js";
 import { boardFeedback } from "./board-feedback.js";
 import { shield, curse } from "./status.js";
@@ -264,6 +265,18 @@ async function duel(campaign) {
             " turns to avoid 8 damage. "
         : "";
     const boss = s.fighters[1];
+    if (boss.trait)
+      $("#warning").textContent +=
+        boss.trait + " · " + (boss.spent ? "Spent." : traits[boss.trait]) + " ";
+    if (boss.rite)
+      $("#warning").textContent +=
+        signatures[boss.rite][0] +
+        " in " +
+        boss.clock +
+        " enemy action" +
+        (boss.clock === 1 ? "" : "s") +
+        ". " +
+        signatures[boss.rite][2];
     if (boss.eclipse)
       $("#warning").textContent +=
         " Eclipse · " +
@@ -406,9 +419,20 @@ async function duel(campaign) {
     $("#board").classList.toggle("still", !+speed.value);
     frame(s.board);
     cells.forEach((b, i) => {
+      const enemy = s.fighters[1],
+        mark = enemy.marks?.includes(i)
+          ? enemy.rite === 19
+            ? "Frozen"
+            : "Nest"
+          : "";
+      if (mark) b.dataset.hazard = mark;
+      else delete b.dataset.hazard;
       b.dataset.tile = s.board[i];
       b.classList.toggle("selected", selected === i);
-      b.setAttribute("aria-label", labels[s.board[i]] + " " + (i + 1));
+      b.setAttribute(
+        "aria-label",
+        labels[s.board[i]] + " " + (i + 1) + (mark ? " · " + mark : ""),
+      );
     });
     panels.forEach((p, i) => {
       const f = s.fighters[i],
@@ -552,7 +576,14 @@ async function duel(campaign) {
     const swap = list.find((e) => e.type === "swap");
     // Start swaps and reshuffles on the first frame, even on a slow renderer.
     let begin =
-      swap || list.some((e) => e.type === "shuffle" || e.type === "eclipse")
+      swap ||
+      list.some(
+        (e) =>
+          e.type === "shuffle" ||
+          e.type === "eclipse" ||
+          e.type === "rite" ||
+          e.type === "burst",
+      )
         ? undefined
         : performance.now();
     return new Promise((done) => {
@@ -657,12 +688,16 @@ async function duel(campaign) {
           (r.events.some((e) => e.extra) ? " · Extra turn" : "");
         $("#entries").prepend(li);
       }
-      const eclipse = r.events.find((e) => e.type === "eclipse");
-      if (eclipse) {
+      for (const eclipse of r.events.filter((e) =>
+        ["eclipse", "rite", "burst"].includes(e.type),
+      )) {
+        const label =
+          eclipse.name ?? (eclipse.type === "burst" ? "Explosive" : "Eclipse");
         const line = document.createElement("li"),
           notice = document.createElement("div");
         line.textContent =
-          "Eclipse · " +
+          label +
+          " · " +
           eclipse.damage +
           " damage · " +
           eclipse.lost +
@@ -670,7 +705,7 @@ async function duel(campaign) {
         $("#entries").prepend(line);
         notice.className = "eclipse-strike";
         notice.setAttribute("role", "alert");
-        notice.textContent = "Eclipse · " + eclipse.damage + " damage";
+        notice.textContent = label + " · " + eclipse.damage + " damage";
         $("#board").append(notice);
         if (
           +speed.value &&
@@ -918,6 +953,24 @@ async function duel(campaign) {
   $("#full").onclick = () => fresh(classic ? 100 : roster.mara.hp);
   $("#quick").onclick = () => fresh(30);
   $("#retry").onclick = () => reset(opening);
+  const rules = document.createElement("dialog");
+  rules.className = "run-panel enemy-info";
+  rules.setAttribute("aria-label", "Enemy mechanics");
+  rules.innerHTML =
+    '<h2></h2><p></p><form method="dialog"><button>Return to battle</button></form>';
+  document.body.append(rules);
+  panels[1].addEventListener("click", (event) => {
+    if (
+      busy ||
+      s.phase !== "ready" ||
+      !event.target.closest(".elite-trait,.eclipse-clock")
+    )
+      return;
+    rules.querySelector("h2").textContent = names[1];
+    rules.querySelector("p").textContent = $("#warning").textContent;
+    rules.showModal();
+    clearTimeout(timer);
+  });
   $("#journal").onclick = () => $("#history").showModal();
   document.querySelectorAll("dialog").forEach((el) => {
     el.onclose = schedule;

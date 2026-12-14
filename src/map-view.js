@@ -1,3 +1,4 @@
+import { host, finale } from "./run.js";
 import { generateMap, types } from "./gauntlet.js";
 import "./map.css";
 
@@ -121,7 +122,15 @@ export function showMap(params, run) {
     $(".journey").innerHTML =
       `<small>${run?.sandbox ? "Practice +" + (run.cycle - 1) + " · " : ""}Step ${visited.length} / ${rows.length}</small><h2>${done ? "Gauntlet complete" : (current ?? options[0]).region}</h2><p>${done ? "The Hollow Throne has fallen." : !current ? "Select the glowing swords to begin." : current.type + " cleared · " + (options.length > 1 ? "Choose a golden path." : "Follow the golden path.")}</p>`;
     if (run && options.some((n) => n.type === "Boss"))
-      $(".journey p").textContent = "Hollow King · Enter with at least 30 HP.";
+      $(".journey p").textContent =
+        host[finale(run)][0] + " · Enter with at least 30 HP.";
+    else if (run?.living && run.cycle > 1 && !current)
+      $(".journey p").textContent =
+        run.cycle === 2
+          ? "Ascent +1 · Traits now appear in ordinary battles."
+          : "Ascent +" +
+            (run.cycle - 1) +
+            " · Armoured elites and boss traits.";
     root
       .querySelectorAll(".guide b")
       .forEach(

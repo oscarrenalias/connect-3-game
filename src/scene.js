@@ -1,3 +1,4 @@
+import { ritualScene } from "./rites.js";
 import { eclipseScene } from "./eclipse.js";
 import {
   WebGLRenderer,
@@ -52,7 +53,15 @@ export async function scene(canvas, manifest) {
   new ResizeObserver(resize).observe(canvas);
   resize();
   let eclipse;
+  const rituals = new Map();
   function frame(board, events = [], t = 1) {
+    const rite = events.find((e) => e.type === "rite" || e.type === "burst");
+    for (const hide of rituals.values()) hide();
+    if (rite) {
+      const id = rite.id ?? 17;
+      if (!rituals.has(id)) rituals.set(id, ritualScene(world, id));
+      rituals.get(id)(t, rite.marks);
+    }
     if (events.some((e) => e.type === "eclipse")) {
       eclipse ??= eclipseScene(world);
       eclipse(t);

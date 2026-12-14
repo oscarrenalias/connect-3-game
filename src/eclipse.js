@@ -1,3 +1,4 @@
+import { signatures, traits } from "./living.js";
 import {
   Group,
   Mesh,
@@ -106,15 +107,49 @@ export function eclipseScene(world) {
 
 export function countdown(face, king, damage) {
   let badge = face.querySelector(".eclipse-clock");
-  if (!king.eclipse || !king.hp) {
+  let tag = face.querySelector(".elite-trait");
+  if (king.trait && king.hp) {
+    if (!tag) {
+      tag = document.createElement("button");
+      tag.className = "elite-trait";
+      face.append(tag);
+    }
+    tag.textContent = king.spent ? "Spent" : king.trait;
+    tag.title = traits[king.trait];
+  } else tag?.remove();
+  if ((!king.eclipse && !king.clock) || !king.hp) {
     badge?.remove();
     return;
   }
   if (!badge) {
-    badge = document.createElement("div");
+    badge = document.createElement("button");
     badge.className = "eclipse-clock";
-    badge.setAttribute("role", "status");
+    badge.setAttribute("aria-haspopup", "dialog");
     face.append(badge);
+  }
+  if (Number.isInteger(king.clock) && Object.hasOwn(signatures, king.rite)) {
+    const [name, , detail] = signatures[king.rite];
+    badge.title =
+      name +
+      " in " +
+      king.clock +
+      (king.clock === 1 ? " enemy action. " : " enemy actions. ") +
+      detail;
+    badge.setAttribute("aria-label", badge.title);
+    badge.dataset.remaining = king.clock;
+    badge.innerHTML =
+      "<b>" +
+      king.clock +
+      "</b><span>" +
+      name +
+      "<small>" +
+      (king.rite === 18
+        ? (king.marks?.length ?? 0) * 2 + " dmg"
+        : king.clock === 1
+          ? "turn"
+          : "turns") +
+      "</small></span>";
+    return;
   }
   const n = king.eclipse;
   const text =

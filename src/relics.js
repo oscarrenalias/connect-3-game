@@ -118,6 +118,16 @@ export function mana(f, t, amount, lines) {
           : t === "Y"
             ? "sun"
             : null;
+  const ring = {
+    R: ["ruby", "azure"],
+    B: ["azure", "ruby"],
+    G: ["ivy", "halo"],
+    Y: ["halo", "ivy"],
+  }[t];
+  if (ring && lines && has(f, ring[0])) {
+    trigger(f, ring[0]);
+    amount += lines * (has(f, ring[1]) ? 2 : 1);
+  }
   const total =
     amount +
     lines *
@@ -137,6 +147,10 @@ export function strike(f, groups, board, foe) {
     if (f.id === "rhea" && foe.statuses.poison) extra += 2;
     if (f.id === "orin") f.hp = Math.min(f.max, f.hp + 1);
     heal(f, "blood", 2);
+    heal(f, "rose", has(f, "blood") ? 2 : 1);
+    if (has(f, "anvil") && f.statuses.aegis) extra++;
+    if (has(f, "vial") && foe.statuses.poison) extra += 2;
+    if (has(f, "beacon") && foe.statuses.burn) extra += 2;
     if (has(f, "skull")) extra++;
     if (g.length >= 4 && has(f, "crown")) {
       trigger(f, "crown");

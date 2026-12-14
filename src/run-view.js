@@ -1,6 +1,8 @@
 import { showMap } from "./map-view.js";
 import {
   newRun,
+  offer,
+  bargain,
   configure,
   enter,
   buy,
@@ -316,7 +318,7 @@ export function playRun(params, icon, practiceRun = null) {
     const meter = max ? 1 : cost(h.level);
     dialog.innerHTML = `
     <img class="crest" alt="" src="${img(loss ? "node-elite" : "sun")}">
-    <h1 id="verdict">${loss ? "Defeat" : boss ? "The King has fallen" : "Victory"}</h1>
+    <h1 id="verdict">${loss ? "Defeat" : boss ? (run.foe === 8 ? "The King has fallen" : "Throne conquered") : "Victory"}</h1>
     <div class="fallen-name"></div>
     ${
       loss
@@ -397,6 +399,34 @@ export function playRun(params, icon, practiceRun = null) {
   const line = summary();
   if (sandbox) app.prepend("Practice +" + (run.cycle - 1));
   app.append(line);
+  if (!merchant && run.living) {
+    const encounter = offer(run),
+      card = document.createElement("section");
+    card.className = "crossroads";
+    if (encounter) {
+      card.innerHTML =
+        '<img alt="" src="' +
+        img("host-20") +
+        '"><h2>' +
+        encounter.name +
+        "</h2><p>" +
+        encounter.story +
+        "</p>";
+      if (encounter.id) card.append(item(encounter.id));
+      encounter.choices.forEach(([label, enabled], i) =>
+        card.append(
+          button(
+            label,
+            () => {
+              if (bargain(run, i)) reload();
+            },
+            !enabled,
+          ),
+        ),
+      );
+    } else card.textContent = run.deal;
+    app.append(card);
+  }
   if (merchant) {
     const offers = new Map();
     const receipt = document.createElement("div");

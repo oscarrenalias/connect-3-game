@@ -105,6 +105,11 @@ export function encounter(h, id, seed, active = h.relics) {
   }
   if (has(f, "prism")) for (const t of "RBGY") f[t] += 2;
   if (has(f, "lamp")) f.R += 3;
+  if (has(f, "moon")) f.B += has(f, "dawn") ? 4 : 2;
+  if (has(f, "dial")) f.Y += has(f, "sun") ? 4 : 2;
+  if (has(f, "regalia")) f.G += Math.floor(active.length / 5);
+  if (has(f, "hide") && !has(f, "seal"))
+    grant(f, "aegis", has(f, "anvil") ? 5 : 3);
   e.stats.sorcery = 4 * Math.floor((enemy.level - 1) / 5);
   e.stats.might = 4 * Math.floor((enemy.level - 1) / 7);
   const color = { witch: "G", revenant: "B", demon: "R", frost: "B" }[id];
