@@ -1,5 +1,7 @@
+import { buildWorld } from "../src/world.js";
+
 import { test, expect } from "@playwright/test";
-import { newRun, enter, checkpoint, startFight } from "../src/run.js";
+import { items, newRun, enter, checkpoint, startFight } from "../src/run.js";
 import { act, decide, settle } from "../src/engine.js";
 test.describe.configure({ timeout: 60000 });
 const saved = (p) =>
@@ -36,7 +38,8 @@ test("XP crosses multiple levels and a refreshed draft never grants duplicate re
   await expect(p.locator(".level-gift")).toHaveText(
     "+6 max HP · +9 attribute points",
   );
-  await expect(p.getByText("Review spell")).toHaveCount(2);
+  await expect(p.locator(".folio .spell-card")).toHaveCount(0);
+  await expect(p.locator('[data-section="Spellbook"] .new-tag')).toBeVisible();
   await p.getByLabel("Increase Might").click();
   await p.reload();
   await expect(p.locator(".decision")).toContainText("9 points left", {
@@ -48,6 +51,8 @@ test("XP crosses multiple levels and a refreshed draft never grants duplicate re
   await p.getByLabel("Increase Might").click();
   await p.getByText("Relics", { exact: true }).click();
   await expect(p.locator(".folio")).toContainText("No active relics");
+  await p.getByText("Spellbook", { exact: true }).click();
+  await expect(p.locator(".folio .new-tag")).toHaveCount(2);
   await p.getByText("Cancel", { exact: true }).click();
   expect((await saved(p)).hero).toEqual(r.hero);
 });
@@ -186,5 +191,67 @@ for (const width of [390, 1280])
       const retry = await saved(p);
       expect(retry.battle.fighters[0].hp).toBe(30);
       expect(retry.defeat).toBeUndefined();
+    },
+  );
+for (const width of [390, 1280])
+  test(
+    "Rhea reviews Sap and a new relic independently at " + width,
+    async ({ page: p }) => {
+      await p.setViewportSize({ width, height: 800 });
+      const r = buildWorld({
+        seed: 91,
+        id: "4-1",
+        hero: "rhea",
+        level: 3,
+        gold: 10,
+        plus: 0,
+        mode: "standard",
+        relics: ["cup"],
+      });
+      const s = r.battle;
+      s.fighters[1].hp = 1;
+      s.fighters[0].P = 20;
+      s.fighters[0].R = 6;
+      checkpoint(
+        r,
+        settle(act(s, { spell: "ambush", target: null }).state).state,
+      );
+      expect(r.hero.level).toBe(4);
+      expect(r.reward.drop).toBeTruthy();
+      // Existing level-up checkpoints also need the badges on their first load.
+      delete r.unseen;
+      await load(p, r, "&speed=0");
+      const tab = (name) => p.locator('[data-section="' + name + '"]');
+      const tags = p.locator(".development nav .new-tag");
+      await expect(tags).toHaveCount(2);
+      for (const name of ["Spellbook", "Relics"])
+        await expect(tab(name).locator(".new-tag")).toBeInViewport();
+      await expect(
+        p.locator(".folio .spell-card,.folio .treasure"),
+      ).toHaveCount(0);
+      await expect(p.locator(".folio")).not.toContainText("Sap");
+      await p.getByLabel("Increase Might").click();
+      await tab("Spellbook").click();
+      await expect(
+        p.locator(".spell-card").filter({ hasText: "Sap" }).locator(".new-tag"),
+      ).toBeVisible();
+      await expect(tags).toHaveCount(1);
+      await expect(tab("Relics")).toContainText("NEW!");
+      await p.reload();
+      await expect(tags).toHaveCount(1);
+      await expect(tab("Relics")).toContainText("NEW!");
+      await p.getByText("Decide later").click();
+      await p.getByRole("button", { name: /Character · Spend/ }).click();
+      await tab("Relics").click();
+      await expect(p.locator(".folio .treasure").first()).toContainText(
+        items[r.reward.drop].name,
+      );
+      await expect(p.locator(".folio .treasure .new-tag")).toHaveCount(1);
+      await expect(tags).toHaveCount(0);
+      await p.getByText("Cancel", { exact: true }).click();
+      await p.reload();
+      await p.getByRole("button", { name: /Character · Spend/ }).click();
+      await expect(tags).toHaveCount(0);
+      expect((await saved(p)).hero).toEqual(r.hero);
     },
   );

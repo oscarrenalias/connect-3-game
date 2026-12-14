@@ -2,7 +2,7 @@ import { hp, points, cost, cap } from "./progression.js";
 import { heroClass } from "./classes.js";
 import { stats } from "./relics.js";
 import { spells, roster } from "./abilities.js";
-import { invest, equipSpell } from "./run.js";
+import { invest, equipSpell, discoveries } from "./run.js";
 import "./development.css";
 
 export function characterSheet({
@@ -22,9 +22,15 @@ export function characterSheet({
     { title, unlocks, passive } = heroClass(h);
   const old = finish && run.reward?.previous;
   const levels = old ? h.level - old.level : 0;
-  const fresh = Object.keys(unlocks).filter(
-    (k) => levels && unlocks[k] > old.level && unlocks[k] <= h.level,
-  );
+  const pending = discoveries(run);
+  const fresh = [...pending.spells],
+    drops = [...pending.relics];
+  function badge() {
+    const tag = document.createElement("b");
+    tag.className = "new-tag";
+    tag.textContent = "NEW!";
+    return tag;
+  }
   // Only the draft is editable. The live run stays at its saved checkpoint.
   const draft = { phase: "map", hero: structuredClone(h), hp: run.hp };
   const hero = draft.hero;
@@ -49,22 +55,16 @@ export function characterSheet({
   }
   function attributes() {
     if (levels) {
-      const { xp, gold, heal, drop } = run.reward;
+      const { xp, gold, heal } = run.reward;
       content.insertAdjacentHTML(
         "beforeend",
         `<div class="won-summary">+${xp} XP · +${gold} gold · +${heal} HP recovered</div>`,
       );
-      if (drop) content.append("New relic activated", item(drop));
+
       content.insertAdjacentHTML(
         "beforeend",
         `<div class="level-gift">+${levels * 2} max HP · +${levels * 3} attribute points</div>`,
       );
-    }
-    for (const k of fresh) {
-      const card = spellCard(k);
-      card.prepend("New spell · ");
-      card.append(button("Review spell", () => show("Spellbook")));
-      content.append(card);
     }
     const note = document.createElement("p");
     note.textContent = passive;
@@ -116,21 +116,25 @@ export function characterSheet({
     heading.textContent =
       "Choose a spell, then select the slot it will replace. Confirm to save.";
     content.append(heading);
-    for (const k of [...new Set([...fresh, ...Object.keys(unlocks)])]) {
+    const list = new Set([...fresh, ...Object.keys(unlocks)]);
+    if (h.relics.includes("ash")) list.add("ash");
+    for (const k of list) {
       const card = spellCard(k),
         slot = hero.book.indexOf(k),
         locked = unlocks[k] > hero.level;
       const tag = document.createElement("small");
       tag.textContent =
-        (fresh.includes(k) ? "New · " : "") +
-        (locked
-          ? "Unlocks at level " + unlocks[k]
-          : slot >= 0
-            ? "Equipped · Slot " + (slot + 1)
-            : "Available");
+        k === "ash"
+          ? "Relic spell · Grimoire of Ash"
+          : locked
+            ? "Unlocks at level " + unlocks[k]
+            : slot >= 0
+              ? "Equipped · Slot " + (slot + 1)
+              : "Available";
+      if (fresh.includes(k)) tag.prepend(badge());
       card.prepend(tag);
       card.classList.toggle("locked", locked);
-      if (!locked && slot < 0) {
+      if (k !== "ash" && !locked && slot < 0) {
         const select = document.createElement("select");
         select.setAttribute("aria-label", "Equip " + spells[k].name);
         select.add(new Option("Equip in slot…", ""));
@@ -152,8 +156,16 @@ export function characterSheet({
   }
   function show(tab, focus) {
     const y = focus ? content.scrollTop : 0;
-    for (const el of nav.children)
-      el.setAttribute("aria-pressed", el.textContent === tab);
+    for (const el of nav.children) {
+      const selected = el.dataset.section === tab;
+      el.setAttribute("aria-pressed", selected);
+      if (selected && el.querySelector(".new-tag")) {
+        const key = tab === "Spellbook" ? "spells" : "relics";
+        run.unseen = { ...pending, ...run.unseen, [key]: [] };
+        save();
+        el.querySelector(".new-tag").remove();
+      }
+    }
     panel.querySelector(".health").textContent =
       draft.hp +
       "/" +
@@ -166,7 +178,12 @@ export function characterSheet({
     else if (!h.relics.length)
       content.textContent =
         "No active relics. Defeat elites or visit merchants to collect them.";
-    else content.append(...h.relics.map(item));
+    else
+      for (const k of new Set([...drops, ...h.relics])) {
+        const card = item(k);
+        if (drops.includes(k)) card.querySelector("span").prepend(badge());
+        content.append(card);
+      }
     content.scrollTop = y;
     foot.querySelector("strong").textContent =
       points(hero) + (points(hero) === 1 ? " point left" : " points left");
@@ -180,8 +197,19 @@ export function characterSheet({
     );
     if (target && !target.disabled) target.focus({ preventScroll: true });
   }
-  for (const name of ["Attributes", "Spellbook", "Relics"])
-    nav.append(button(name, () => show(name)));
+  for (const [name, flag] of [
+    ["Attributes", false],
+    ["Spellbook", fresh.length],
+    ["Relics", drops.length],
+  ]) {
+    const el = button("", () => show(name));
+    el.dataset.section = name;
+    const label = document.createElement("span");
+    label.textContent = name;
+    el.append(label);
+    if (flag) el.append(badge());
+    nav.append(el);
+  }
   const count = document.createElement("strong");
   count.setAttribute("aria-live", "polite");
   foot.append(

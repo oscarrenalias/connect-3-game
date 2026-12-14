@@ -6,6 +6,8 @@ Use **Manage save → Playtest** with the last destination selected. Seeds **90*
 
 Choose **The Gauntlet** from the Hall or open [the run](https://renalias.net/connect-3-game/?run). Before your first fight, press **Choose champion** to preview each champion’s HP, passive and starting spells. Pick Mara, Cael, Rhea or Orin and a difficulty. Confirm, then select the glowing swords. You can also start directly as Mara on Standard. Between fights use **Character** to spend points, change spells and inspect relics. All relics are active. Camps heal 40% and elites grant relics. The Hollow King’s portrait counts down his actions until Eclipse. Every third action deals 7 damage before shields, rising to 10 at half health or below. Extra turns count.
 
+Look for **NEW!** on Spellbook and Relics. Each badge clears when you open its tab. New items are listed first.
+
 Each level raises maximum health by 2 and earns 3 points. After victory, tap **Level up** to skip the XP animation or wait for the character screen. Use **+** and **−** to preview changes, open **Spellbook** to replace a spell, then **Confirm** to save. **Decide later** keeps the points available on the map. **Discard edits** drops only the current draft. All unlocked spells stay available.
 
 Every final encounter raises entry health to at least 30 HP. Defeat shows the finishing effect and retry health. Progress saves locally after each action. Retry restores the pre-fight character on a fresh board. **End run** erases this Gauntlet only. Your original Hall character and the map preview remain independent. To reproduce a route on an empty slot, use `?run&seed=90`. A saved run takes priority.

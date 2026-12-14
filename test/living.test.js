@@ -3,6 +3,7 @@ import { act, decide, moves, settle, thaw } from "../src/engine.js";
 import {
   items,
   bargain,
+  buy,
   offer,
   checkpoint,
   proceed,
@@ -150,3 +151,15 @@ test("balance CLI plays through +2 for every class and difficulty", () => {
   for (const row of rows)
     expect(row).toMatchObject({ complete: 1, ascents: 3 });
 }, 30000);
+test("relic and spell notices persist through camp, shop, and save validation", () => {
+  const camp = world(90, "10-0");
+  expect(bargain(camp, 0)).toBe(true);
+  expect(round(camp).unseen.relics).toEqual(camp.hero.relics);
+  const shop = world(90, "2-0");
+  expect(shop.phase).toBe("Merchant");
+  shop.stock = ["ash"];
+  expect(buy(shop, 0)).toBe(true);
+  expect(round(shop).unseen).toEqual({ spells: ["ash"], relics: ["ash"] });
+  shop.unseen.spells.push("cripple");
+  expect(() => round(shop)).toThrow();
+});

@@ -106,3 +106,7 @@ The final destination uses seed modulo three in King, Broodmother, Frost Soverei
 Elites have one seeded trait. Vampiric heals up to two HP per damaging skull wave. Regenerating heals one per completed action. Explosive strikes for three once at the end of an action at half health or below. At +1 and beyond, every fourth regular combat row in a rotating schedule also gains a trait. At +2 and beyond, bosses have a trait and elites begin with shield equal to the ascent bonus, capped at five.
 
 Camps retain the 40% rest. Before resting, take at most one optional deal. The Blood Shrine exchanges eight nonlethal HP for a relic or pays 15 gold. The Sealed Vault exchanges 35 gold for a relic or pays 22 gold. The Veiled Seer offers eight gold or a ten-gold wager paying 50 on a seeded win. Empty relic pools fall back to the Seer. The choice saves immediately. Reopening the stop cannot reroll or reclaim it.
+
+### M8 character notifications (#112)
+
+The Attributes tab omits spell and relic previews. NEW! appears on each character tab with unread rewards, and on the corresponding cards at the top of the list during review. Opening a tab acknowledges only that category. Changes to stats and equipped spells still require confirmation. Notifications persist across reload, skipped development, and ascent. Class unlocks, elite drops, purchases, camp rewards and the automatic Ashfall spell are included. Starting kits and playtest equipment begin as seen. Checkpoints without notification data infer new items from an outstanding victory when possible.
