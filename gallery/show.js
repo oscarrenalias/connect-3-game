@@ -146,14 +146,14 @@ const groups = [
         "burn",
         "Burn",
         "ff7628",
-        600,
+        880,
         "Flames flare under the target on a damage tick.",
       ],
       [
         "tick",
         "Poison tick",
         "aee953",
-        520,
+        900,
         "Venom bubbles up when poison deals damage.",
       ],
       [
@@ -565,7 +565,220 @@ function ward(x, t, col, spikes = false, broken = false) {
 }
 const skull = new Image();
 skull.src = art.tiles;
+// The base sits at the portrait's lower edge. Noise travels upward through
+// narrowing columns so the flames curl continuously during slow playback.
+const flames = new T.Mesh(
+  new T.PlaneGeometry(3.92, 3.8),
+  new T.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { phase: { value: 0 }, fade: { value: 0 } },
+    vertexShader: `varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader: `
+varying vec2 v;
+uniform float phase,fade;
+float hash(vec2 p){vec3 a=fract(vec3(p.xyx)*.1031);a+=dot(a,a.yzx+33.33);return fract((a.x+a.y)*a.z);}
+float noise(vec2 p){
+ vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(a),hash(a+vec2(1,0)),f.x),mix(hash(a+vec2(0,1)),hash(a+1.),f.x),f.y);
+}
+void main(){
+ float h=v.y,x=2.*v.x-1.;
+ vec2 p=vec2(6.*x,3.6*h-phase*5.);
+ float wind=noise(p*.68+vec2(0.,phase*1.6))-.5;
+ p.x+=wind*(.6+3.*h)+.24*sin(12.*h-phase*8.);
+ float n=.56*noise(p)+.26*noise(p*2.15)+.12*noise(p*4.4)+.06*noise(p*8.);
+ float edge=abs(x+wind*h*.32);
+ float f=.48+1.6*(n-.5)-h-.33*edge*edge-.7*smoothstep(.64,1.,edge);
+ float a=smoothstep(-.095,.055,f)*smoothstep(0.,.05,h)*(1.-smoothstep(.85,1.,h))*(1.-smoothstep(.85,1.,abs(x)));
+ vec3 col=mix(vec3(.8,.046,.006),vec3(1.,.44,.01),smoothstep(-.03,.22,f));
+ col=mix(col,vec3(1.,.98,.63),smoothstep(.22,.62,f+.12*(1.-h)));
+ gl_FragColor=vec4(col,a*fade);
+}`,
+  }),
+);
+world.add(flames);
+function poolTick(x, t, a, fire) {
+  const ink = fire ? "#ff670f" : "#aeff27";
+  c.save();
+  c.translate(x, 2.02);
+  c.scale(0.65 + 0.35 * a, 1);
+  glow(0, -0.52, 2, ink, a * 0.4);
+  c.globalCompositeOperation = "source-over";
+  c.globalAlpha = a;
+  const g = c.createLinearGradient(0, -0.23, 0, 0.26);
+  g.addColorStop(0, fire ? "#c82800" : "#275504");
+  g.addColorStop(0.52, fire ? "#fff392" : "#dcff69");
+  g.addColorStop(0.79, fire ? "#ff8205" : "#77bf08");
+  g.addColorStop(1, fire ? "#a92000" : "#172e05");
+  c.fillStyle = g;
+  c.strokeStyle = ink;
+  c.lineWidth = 0.035;
+  c.beginPath();
+  for (let j = 0; j <= 96; j++) {
+    const u = (tau * j) / 96,
+      r = 1 + 0.049 * sin(7 * u + 5 * t) + 0.042 * sin(11 * u - 8 * t);
+    c.lineTo(1.69 * r * cos(u), 0.246 * r * sin(u));
+  }
+  c.closePath();
+  c.fill();
+  c.stroke();
+  if (fire) {
+    flames.visible = true;
+    flames.position.set(x, -0.22, 1);
+    flames.material.uniforms.phase.value = t;
+    flames.material.uniforms.fade.value = a;
+    c.globalCompositeOperation = "lighter";
+    for (let i = 0; i < 31; i++) {
+      const h = (rand(i) + t * (0.94 + 0.5 * rand(i + 9))) % 1;
+      const xx = (rand(i + 36) - 0.5) * 2.9 + 0.17 * sin(10 * h + i);
+      glow(xx, -h * 3.35, 0.055 + rand(i + 3) * 0.06, "#ff9b20", a * (1 - h));
+      line(
+        [
+          [xx, -h * 3.35],
+          [xx - 0.02, -h * 3.35 + 0.09],
+        ],
+        "#ffe69a",
+        0.019,
+        a * (1 - h),
+      );
+    }
+  } else {
+    for (let i = 0; i < 25; i++) {
+      const h = (rand(i + 5) + t * (0.7 + rand(i) * 0.56)) % 1;
+      const xx = (rand(i + 35) - 0.5) * 2.96 + 0.095 * sin(h * 10 + i),
+        yy = 0.04 - h * h * (1.15 + rand(i + 9) * 2.24);
+      const r = (0.075 + rand(i + 18) * 0.15) * ease(h * 6);
+      if (h > 0.87) {
+        circle(xx, yy, r * 1.36, ink, a * (1 - h) * 6, 0.023);
+        continue;
+      }
+      const b = c.createRadialGradient(
+        xx - r * 0.34,
+        yy - r * 0.45,
+        0.01,
+        xx,
+        yy,
+        r,
+      );
+      b.addColorStop(0, "#ffffff");
+      b.addColorStop(0.19, "#eaff85");
+      b.addColorStop(0.45, "#96ed12");
+      b.addColorStop(0.81, "#315808");
+      b.addColorStop(1, "#cdff48");
+      c.globalAlpha = a;
+      c.fillStyle = b;
+      c.beginPath();
+      c.arc(xx, yy, r, 0, tau);
+      c.fill();
+      circle(xx, yy, r, ink, 0.88 * a, 0.017);
+    }
+  }
+  c.restore();
+}
+function iceVeil(x, t, a) {
+  for (let i = 0; i < 17; i++) {
+    const h = (rand(i) + t * 0.78) % 1,
+      xx = x + (rand(i + 47) - 0.5) * 3.1 + 0.18 * sin(i + 6 * t),
+      yy = h * 4.5 - 2.25;
+    const size = 0.14 + rand(i + 5) * 0.24,
+      opacity = a * clamp(6 * Math.min(h, 1 - h));
+    c.save();
+    c.translate(xx, yy);
+    c.rotate(i + t * (i % 2 ? 1 : -1) * 1.5);
+    glow(0, 0, size * 1.7, "#42caff", opacity * 0.58);
+    c.scale(size, size);
+    for (let k = 0; k < 6; k++) {
+      c.rotate(tau / 6);
+      line(
+        [
+          [0, 0],
+          [0, 1],
+        ],
+        "#f4ffff",
+        0.102,
+        opacity,
+      );
+      line(
+        [
+          [-0.28, 0.8],
+          [0, 0.51],
+          [0.28, 0.8],
+        ],
+        "#b2f6ff",
+        0.095,
+        opacity,
+      );
+    }
+    c.restore();
+  }
+}
+function boneWard(x, t, a) {
+  const u = ease(t * 2.5);
+  for (let i = 0; i < 10; i++) {
+    const angle = (tau * i) / 10 + t * 0.54;
+    const r = 1.61 + (1 - u) * 0.74;
+    c.save();
+    c.translate(x + cos(angle) * r, sin(angle) * r);
+    c.rotate(angle + Math.PI / 2 + (1 - u) * 1.2);
+    c.scale(0.74 + 0.26 * u, 0.88 + 0.12 * u);
+    c.globalCompositeOperation = "source-over";
+    const bone = c.createLinearGradient(0, -0.16, 0, 0.16);
+    bone.addColorStop(0, "#ac8050");
+    bone.addColorStop(0.36, "#fffde3");
+    bone.addColorStop(0.6, "#efdfb1");
+    bone.addColorStop(1, "#836648");
+    c.fillStyle = bone;
+    c.strokeStyle = "#39271d";
+    c.lineWidth = 0.032;
+    c.globalAlpha = a;
+    c.beginPath();
+    c.moveTo(-0.32, -0.087);
+    for (let j = 0; j < 2; j++) {
+      c.quadraticCurveTo(0, -0.025, 0.32, -0.087);
+      c.bezierCurveTo(0.36, -0.245, 0.58, -0.16, 0.485, 0);
+      c.bezierCurveTo(0.58, 0.16, 0.36, 0.245, 0.32, 0.087);
+      c.rotate(Math.PI);
+    }
+    c.closePath();
+    c.fill();
+    c.stroke();
+    c.restore();
+  }
+}
+function tithe(src, dst, t, ink) {
+  // Pay at the caster's feet, then open a second sigil under the victim.
+  const q = clamp(t / 0.49),
+    impact = clamp((t - 0.43) / 0.57);
+  if (q < 1) {
+    seal(src, 1.31, 1.06 * (1 - q * q), ink, sin(Math.PI * q), q * 2, true);
+    for (let i = 0; i < 18; i++) {
+      const u = i * 2.4 + q * 2,
+        r = 1.48 * (1 - q);
+      const x = src + cos(u) * r,
+        y = 1.31 + sin(u) * r;
+      glow(x, y, 0.23, ink, 1 - q);
+      mesh(crystal, x, y, 1, 0.095 * sin(q * Math.PI), ink).scale.y *= 1.6;
+    }
+    glow(src, 1.31, 1.22, ink, sin(Math.PI * q));
+  }
+  if (impact > 0) {
+    const a = sin(impact * Math.PI);
+    seal(dst, 0.61, 1.42 * ease(impact * 2), ink, a, -impact * 1.6, true);
+    for (let i = -2; i <= 2; i++) {
+      const h = (2.88 - abs(i) * 0.54) * a,
+        xx = dst + i * 0.53;
+      const m = mesh(crystal, xx, 1.87 - h / 2, 1, 0.18 * a, ink, a);
+      m.scale.y = h / 2;
+      m.rotation.z = -i * 0.13;
+      glow(xx, 1.87 - h, 0.6, ink, a);
+    }
+    burst(dst, 0.4, clamp((impact - 0.28) / 0.72), ink, 0.84);
+  }
+}
+
 function draw(t) {
+  flames.visible = false;
   used = 0;
   orb.visible = false;
   for (const m of pool) m.visible = false;
@@ -615,6 +828,8 @@ function draw(t) {
   const dim = $("#dim");
   dim.style.opacity = kind === "eclipse" ? 0 : strength * 0.54;
   for (const el of [$("#ally"), $("#foe")]) {
+    el.querySelector("span").style.top =
+      kind === "tick" || kind === "burn" ? "116%" : "";
     const onTarget = target !== 0 && (el.id === "ally") === target < 0;
     el.style.zIndex = onTarget && support ? "1" : "0";
     el.style.filter = onTarget
@@ -831,12 +1046,13 @@ function draw(t) {
     kind === "clean" ||
     ["antidote", "lay_hands", "veil", "ice", "radiance", "requiem"].includes(id)
   ) {
-    const green = kind === "heal" ? "#77ffb4" : "#ffe9ae";
+    const green =
+      id === "ice" ? "#87dcff" : kind === "heal" ? "#77ffb4" : "#ffe9ae";
     if (kind === "clean" || (id && id !== "benediction")) {
       seal(src, 0, 1.4 + t, "#b24be8", clamp(1 - t * 2.7), t, true);
       burst(src, 0, clamp((t - 0.26) * 1.55), green, 0.89, true);
     }
-    for (let i = 0; i < 48; i++) {
+    for (let i = 0; i < (id === "ice" ? 9 : 48); i++) {
       const h = (rand(i) + t * 0.83) % 1,
         u = i * 2.4 + t * 5;
       const xx = src + cos(u) * (1.36 + 0.32 * sin(h * Math.PI)),
@@ -847,7 +1063,7 @@ function draw(t) {
           [xx, yy],
           [xx, yy + 0.26],
         ],
-        "#edffcf",
+        id === "ice" ? "#a5eaff" : "#edffcf",
         0.024,
         strength,
       );
@@ -889,27 +1105,12 @@ function draw(t) {
     if (kind === "toll")
       burst(dst, 0, clamp((t - 0.47) / 0.53), ink, 1.3, true);
   }
-  if (kind === "tick" || kind === "burn") {
-    for (let i = 0; i < 42; i++) {
-      const h = (rand(i) + t) % 1,
-        xx = dst + sin(i * 4) * 1.47 + 0.13 * cos(h * 12),
-        yy = 1.94 - h * 3.48,
-        r = 0.14 + rand(i + 2) * 0.28;
-      glow(xx, yy, r * 1.9, ink, strength * (1 - h));
-      if (kind === "tick") circle(xx, yy, r * 0.61, ink, (1 - h) * strength);
-      else
-        line(
-          [
-            [xx, yy],
-            [xx + 0.1, yy - 0.47],
-          ],
-          "#ffb141",
-          0.05,
-          strength * (1 - h),
-        );
-    }
-  }
-  if (
+  if (kind === "tick" || kind === "burn")
+    poolTick(dst, t, strength, kind === "burn");
+  if (id === "ice") iceVeil(src, t, strength);
+  if (id === "ossuary") boneWard(src, t, strength);
+  if (id === "tithe") tithe(src, dst, t, ink);
+  else if (
     kind === "freeze" ||
     kind === "flux" ||
     kind === "blood" ||
@@ -940,15 +1141,6 @@ function draw(t) {
       );
       glow(xx, yy, 0.44, co, strength * 0.76);
     }
-    if (id === "tithe")
-      ray(
-        [
-          [src, 0],
-          [src + dir * 12 * ease((t - 0.34) * 3), 0],
-        ],
-        ink,
-        0.17 * strength,
-      );
     if (id === "pact") glow(src, 0, 2, "#7abaff", strength * t);
   }
   if (kind === "row") {

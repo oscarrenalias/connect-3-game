@@ -82,3 +82,63 @@ test("gallery supports mobile playback, reverse casts and loop", async ({
     ),
   ).toBe(true);
 });
+test("portrait effects stay anchored and Tithe leaves the board clear", async ({
+  page,
+  context,
+}) => {
+  await context.setOffline(true);
+  await page.setViewportSize({ width: 1320, height: 840 });
+  await page.goto(url);
+  // Sample both transparent layers without counting the dimmed backdrop or artwork.
+  async function sample(name, ms, region) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await page.locator("#time").fill(String(ms));
+    return page
+      .locator("#stage canvas")
+      .evaluateAll((layers, [left, top, w, h]) => {
+        const scratch = document.createElement("canvas");
+        scratch.width = 800;
+        scratch.height = 440;
+        const ctx = scratch.getContext("2d");
+        for (const layer of layers) ctx.drawImage(layer, 0, 0, 800, 440);
+        const data = ctx.getImageData(left, top, w, h).data;
+        let lit = 0,
+          warm = 0,
+          lime = 0,
+          white = 0,
+          ivory = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i],
+            g = data[i + 1],
+            b = data[i + 2];
+          if (data[i + 3] < 135) continue;
+          lit++;
+          if (r > 195 && g < 170 && b < 95) warm++;
+          if (g > 150 && g > r + 15 && b < 120) lime++;
+          if (b > 235 && g > 230 && r > 190) white++;
+          if (r > 180 && g > 135 && r > b + 35) ivory++;
+        }
+        return { lit, warm, lime, white, ivory };
+      }, region);
+  }
+  const pool = [620, 320, 160, 12];
+  expect((await sample("Burn", 510, pool)).warm).toBeGreaterThan(200);
+  expect((await sample("Burn", 510, [620, 218, 160, 92])).warm).toBeGreaterThan(
+    400,
+  );
+  expect((await sample("Poison tick", 480, pool)).lime).toBeGreaterThan(180);
+  expect(
+    (await sample("Poison tick", 480, [620, 230, 160, 78])).lime,
+  ).toBeGreaterThan(90);
+  await page.locator("#spells").click();
+  const hero = [0, 125, 200, 190];
+  expect((await sample("Ice Veil", 550, hero)).white).toBeGreaterThan(500);
+  expect((await sample("Bone Ward", 500, hero)).ivory).toBeGreaterThan(1200);
+  expect((await sample("Tithe", 270, [20, 245, 160, 85])).warm).toBeGreaterThan(
+    50,
+  );
+  expect((await sample("Tithe", 700, [290, 140, 220, 160])).lit).toBe(0);
+  expect(
+    (await sample("Tithe", 700, [600, 130, 200, 190])).lit,
+  ).toBeGreaterThan(800);
+});

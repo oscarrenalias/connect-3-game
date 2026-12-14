@@ -10,4 +10,4 @@ The board is a fixed visual sample. Spell costs, combat outcomes, real-time stat
 
 From the repository root run `npm ci`, `npm run assets:build` and `node gallery/build.js` to regenerate the single-file preview. The build bundles the existing champion portraits, boss, cathedral, tile art, ability descriptions, Eclipse scene and Three.js license. The preview has no dependency on the game at runtime.
 
-Run `npx playwright test e2e/gallery.spec.js` with Chromium installed. Both tests load the actual HTML from disk with networking disabled. No runtime game files, production entry points or deployment settings change.
+Run `npx playwright test e2e/gallery.spec.js` with Chromium installed. All tests load the actual HTML from disk with networking disabled. No runtime game files, production entry points or deployment settings change.

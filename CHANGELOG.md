@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Refined the offline gallery’s Burn, Poison Tick, Ice Veil, Bone Ward and Tithe animations after visual review (#108).
+
 - Added an offline spell gallery for design review (#108). Open Spell-Gallery.html directly to compare 24 effect presets and all 46 spell entries with Eclipse. Combat, saves and replay rules are unchanged.
 
 - Manage save now includes separate Gauntlet checkpoints and tab-only practice. Jump to a destination on run +0, +1, +2 or later, or try the Hollow King and Eclipse with any champion.
