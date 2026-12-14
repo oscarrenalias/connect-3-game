@@ -1,3 +1,4 @@
+import { practiceFight } from "../src/king-practice.js";
 import { test, expect } from "@playwright/test";
 import { decide, act, settle } from "../src/engine.js";
 import {
@@ -170,4 +171,106 @@ test("an unreadable run offers explicit recovery", async ({ page: p }) => {
   p.once("dialog", (d) => d.accept());
   await p.getByText("Reset Gauntlet").click();
   await expect(p.locator(".available")).toHaveCount(1);
+});
+for (const hero of ["mara", "cael"])
+  test(
+    "isolated King practice plays to result and restarts for " + hero,
+    async ({ page: p }) => {
+      test.setTimeout(90000);
+      const r = practiceFight(new URLSearchParams({ hero, practice: "king" }));
+      if (hero === "mara") expect(r.battle).toEqual(fixture("Boss").battle);
+      const original = fixture("Camp");
+      await p.goto("/");
+      await p.evaluate(
+        (run) => localStorage.setItem("gauntlet.v1", JSON.stringify(run)),
+        original,
+      );
+      await p.goto("/?practice=king&hero=" + hero + "&speed=0&delay=0");
+      await expect(p.locator(".eclipse-clock")).toHaveAttribute(
+        "data-remaining",
+        "3",
+      );
+      await fight(p, r.battle);
+      await expect(p.locator(".spoils")).toContainText(
+        "Your saves are unchanged",
+      );
+      await p
+        .getByText("Restart practice", { exact: true })
+        .filter({ visible: true })
+        .click();
+      await expect(p.locator("#turn")).toHaveText("Turn 1");
+      await p.locator("#restart").click();
+      await p.getByText("Exit practice").click();
+      await expect(p.getByText("The Gauntlet", { exact: true })).toBeVisible();
+      expect(await saved(p)).toEqual(original);
+      expect(
+        await p.evaluate(() => localStorage.getItem("wardens-hall.v1")),
+      ).toBeNull();
+    },
+  );
+test("Gauntlet download, isolated replay, reset, invalid file and confirmed restore", async ({
+  page: p,
+}) => {
+  test.setTimeout(90000);
+  const r = newRun(90);
+  enter(r, "0-0");
+  do {
+    checkpoint(r, settle(act(r.battle, decide(r.battle)).state).state);
+  } while (r.battle.actor);
+  await p.goto("/");
+  await p.evaluate(
+    (run) => localStorage.setItem("gauntlet.v1", JSON.stringify(run)),
+    r,
+  );
+  await p.getByText("Manage save", { exact: true }).click();
+  await p.getByText("Gauntlet saves", { exact: true }).click();
+  const download = p.waitForEvent("download");
+  await p.getByText("Download checkpoint").click();
+  const path = await (await download).path();
+  await p.getByText("Practice a copy").click();
+  await expect(p.locator("#turn")).toHaveText("Turn " + r.battle.turn);
+  const practice = () =>
+    p.evaluate(() =>
+      JSON.parse(sessionStorage.getItem("practice.gauntlet.v1")),
+    );
+  expect(await practice()).toEqual(r);
+  await p.goto("/?practice=world&speed=0&delay=0");
+  await fight(p, r.battle);
+  await p.getByText("Decide later").click();
+  await p.locator(".foot").getByText("Gauntlet saves").click();
+  await expect(p.locator("#hall [role=status]")).toContainText("map");
+  await p.getByText("Practice start").click();
+  await p.getByText("Practice a copy").click();
+  await expect(p.locator("#turn")).toHaveText("Turn " + r.battle.turn);
+  await p.reload();
+  await expect(p.locator("#turn")).toHaveText("Turn " + r.battle.turn);
+  expect(await practice()).toEqual(r);
+  await p.locator("#restart").click();
+  p.once("dialog", (d) => d.accept());
+  await p.getByText("Reset practice").click();
+  await expect(p.locator("#settings")).not.toBeVisible();
+  await expect(p.locator("#turn")).toHaveText("Turn " + r.battle.turn);
+  expect(await saved(p)).toEqual(r);
+  const other = newRun(7);
+  await p.evaluate(
+    (run) => localStorage.setItem("gauntlet.v1", JSON.stringify(run)),
+    other,
+  );
+  await p.goto("/?adventure=saves");
+  await p.getByLabel("Gauntlet JSON").fill(JSON.stringify({ ...r, cycle: -1 }));
+  const replace = p.getByText("Replace active run");
+  await replace.click();
+  await expect(p.locator("#hall [role=alert]")).toContainText("valid");
+  expect(await saved(p)).toEqual(other);
+  await p.getByLabel("Open checkpoint").setInputFiles(path);
+  await expect(p.locator("#hall [role=status]")).toContainText(
+    "Turn " + r.battle.turn,
+  );
+  p.once("dialog", (d) => d.dismiss());
+  await replace.click();
+  expect(await saved(p)).toEqual(other);
+  p.once("dialog", (d) => d.accept());
+  await replace.click();
+  await expect(p.locator("#turn")).toHaveText("Turn " + r.battle.turn);
+  expect(await saved(p)).toEqual(r);
 });

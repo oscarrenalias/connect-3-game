@@ -136,7 +136,15 @@ function gallery() {
     true,
   );
 }
-if (params.has("run") || params.get("adventure") === "gauntlet") {
+if (["king", "eclipse"].includes(params.get("practice"))) {
+  const { practiceFight } = await import("./king-practice.js");
+  const { playRun } = await import("./run-view.js");
+  await duel(playRun(params, icon, practiceFight(params)));
+} else if (
+  params.get("practice") === "world" ||
+  params.has("run") ||
+  params.get("adventure") === "gauntlet"
+) {
   const run = (await import("./run-view.js")).playRun(params, icon);
   if (run) await duel(run);
 } else if (params.has("map")) (await import("./map-view.js")).showMap(params);
@@ -1104,6 +1112,33 @@ async function duel(campaign) {
     $("#leave").onclick = campaign.leave;
     $("#abandon").onclick = campaign.abandon;
     if (campaign.enemy) $("#abandon").textContent = "End run";
+    if (campaign.enemy && !campaign.practice) {
+      const link = document.createElement("a");
+      link.href = campaign.saves;
+      link.textContent = "Gauntlet saves";
+      $("#settings").append(link);
+      if (campaign.sandbox) {
+        $("#settings h2").textContent = "Gauntlet practice";
+        $("#settings p").textContent = "Practice progress stays in this tab.";
+        $("#leave").textContent = "Exit practice";
+        $("#abandon").textContent = "Reset practice";
+      }
+    }
+    if (campaign.practice) {
+      $("#settings h2").textContent = "Hollow King practice";
+      $("#settings p").textContent =
+        "Level 8 · Standard · Progress is not saved. Reload to restart.";
+      $("#leave").textContent = "Exit practice";
+      $("#abandon").textContent = "Restart practice";
+      const other = document.createElement("button");
+      const preview = params.get("practice") === "eclipse";
+      other.textContent = preview ? "Full battle" : "Watch Eclipse";
+      other.onclick = () => {
+        params.set("practice", preview ? "king" : "eclipse");
+        location.search = params.toString();
+      };
+      $("#abandon").after(other);
+    }
     reset(campaign.state);
     campaign.resumeResult?.();
     return;

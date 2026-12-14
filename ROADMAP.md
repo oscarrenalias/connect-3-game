@@ -32,6 +32,7 @@
 | 6.2 | Review new spell costs and effects, replace a slot or retain the current book. |
 | 6.3 | Inspect all active relics in the shared character sheet. |
 | 6.4 | Count down Eclipse at the Hollow King’s portrait. On the actual hit, render a 3D eclipse or a static reduced-motion notice. |
+| 6.5 | Export and restore Gauntlet checkpoints, practice a copy, jump to any reachable node on later runs and replay the Hollow King or Eclipse (#106). |
 
 ## M7 proposal · Gauntlet balance and defeat feedback
 

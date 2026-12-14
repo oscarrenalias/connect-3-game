@@ -94,3 +94,9 @@ node tools/preview-check.js https://renalias.net/connect-3-game/ "$(git rev-pars
 ```
 
 A failed live check flags the run after publication. Inspect the smoke logs and the downloadable playable-preview artifact. For a transient failure, rerun the failed job. To roll back a bad release, revert the offending change in a PR and merge the tested revert into main. Confirm the new revision and smoke result in Actions.
+
+## Practice and Gauntlet backups
+
+- Choose **Manage save → Gauntlet saves** or open **Gauntlet saves** from the map or battle menu. Download the last settled checkpoint, open a file or paste JSON. **Practice a copy** leaves both persistent saves alone. **Replace active run** asks for confirmation. Download your current run first if you want to keep it.
+- In [Playtest](https://renalias.net/connect-3-game/?adventure=practice), choose your champion, difficulty, run number (+0 is the first), seed, destination, level, gold and relics. To choose your own spells and attributes, start on the map. Practice survives reloads in the same tab. Download it before closing the tab or starting another session.
+- For a quick test choose [Full battle](https://renalias.net/connect-3-game/?practice=king) or [Watch Eclipse](https://renalias.net/connect-3-game/?practice=eclipse). Select a champion under **Manage save**. Reload these shortcuts to restart.

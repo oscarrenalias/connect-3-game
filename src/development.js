@@ -14,6 +14,7 @@ export function characterSheet({
   img,
   save,
   end,
+  sandbox,
   finish,
 }) {
   const h = run.hero,
@@ -30,7 +31,7 @@ export function characterSheet({
   panel.className = "run-panel development";
   panel.setAttribute("aria-label", "Character development");
   panel.innerHTML = `<div class="identity"><img alt="" src="${img(id + "-idle")}"><div>
-    <small>${levels ? "Level up! " + old.level + " → " + h.level : "Level " + h.level + " · " + title}</small>
+    <small>${sandbox ? "Practice · " : ""}${levels ? "Level up! " + old.level + " → " + h.level : "Level " + h.level + " · " + title}</small>
     <h2>${roster[id].name}${levels ? " · " + title : ""}</h2>
     <div class="health"></div></div></div>
     <nav aria-label="Character sections"></nav><div class="folio"></div><div class="decision"></div>`;
@@ -107,7 +108,8 @@ export function characterSheet({
       }
       content.append(row);
     }
-    if (run.phase === "map") content.append(button("End run", end));
+    if (run.phase === "map")
+      content.append(button(sandbox ? "Reset practice" : "End run", end));
   }
   function book() {
     const heading = document.createElement("p");

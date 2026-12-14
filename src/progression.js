@@ -34,7 +34,7 @@ export function newHero(name, classId = "mara") {
   validate(hero);
   return hero;
 }
-function validate(h) {
+export function validate(h) {
   const nat = (n) => Number.isSafeInteger(n) && n >= 0 && n <= 1e9;
   if (
     typeof h.name !== "string" ||
@@ -146,7 +146,8 @@ export function rewards(hero, s) {
 // Store only player choices and the initial seed. Rebuild AI turns with the same rules.
 export function readSave(raw) {
   const data = JSON.parse(raw);
-  if (data.version !== 1) throw Error("Unknown save format");
+  if (data.version !== 1 || "path" in data || "cycle" in data)
+    throw Error("Unknown save format");
   const { hero, battle } = data;
   if (hero?.classId !== undefined)
     throw Error("Gauntlet characters cannot be imported into the Hall");
