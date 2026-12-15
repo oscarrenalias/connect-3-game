@@ -1,3 +1,4 @@
+import { audioControls, hallMusic } from "./audio.js";
 import { host, finale } from "./run.js";
 import { generateMap, types } from "./gauntlet.js";
 import "./map.css";
@@ -163,6 +164,7 @@ export function showMap(params, run) {
   if (matchMedia("(min-width: 900px) and (min-height: 700px)").matches)
     $("#zoom").click();
   if (run) {
+    hallMusic(true);
     $("form").remove();
     $("#generate").remove();
     $("#reset-map").remove();
@@ -172,7 +174,7 @@ export function showMap(params, run) {
     const saves = document.createElement("a");
     saves.href = run.saves;
     saves.textContent = "Gauntlet saves";
-    $(".foot").append(saves);
+    $(".foot").append(saves, audioControls());
     $(".actions").prepend(run.gear);
     $(".journey").after(run.stats);
     if (run.setup) {

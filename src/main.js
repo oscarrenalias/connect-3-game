@@ -1,3 +1,9 @@
+import {
+  armAudio,
+  audioControls,
+  clearBoardAudio,
+  playBoardCue,
+} from "./audio.js";
 import { combatArt, aftermath } from "./combat-art.js";
 import { defeatCause } from "./defeat.js";
 import { signatures, traits } from "./living.js";
@@ -162,6 +168,8 @@ else if (params.has("adventure") || !params.size) {
   if (campaign) await duel(campaign);
 } else await duel();
 async function duel(campaign) {
+  armAudio();
+  let boardExtra = false;
   document.body.classList.add("combat");
   const classic = params.has("classic");
   if (classic) {
@@ -620,6 +628,8 @@ async function duel(campaign) {
   }
   function reset(state, newOpening = true) {
     epoch++;
+    clearBoardAudio();
+    boardExtra = false;
     art.stop();
     dismiss();
     casting = null;
@@ -734,6 +744,16 @@ async function duel(campaign) {
         r = step(s),
         reward = r.events.find((e) => e.type === "reward"),
         gain = reward?.gain;
+      const match = r.events.find((event) => event.type === "match");
+      if (match?.groups.length) {
+        playBoardCue("match", match.depth);
+        boardExtra ||= match.groups.some((group) => group.length >= 4);
+      }
+      if (
+        boardExtra &&
+        r.events.some((event) => event.type === "turn" && event.extra)
+      )
+        playBoardCue("extra");
       feedback.wave(r.events, before.actor);
       bonusTurn = r.events.some((e) => e.type === "turn" && e.extra);
       if (gain) {
@@ -952,8 +972,12 @@ async function duel(campaign) {
       lines: $("#entries").childElementCount,
     });
     recordStart = { ...action, actor: s.actor };
+    boardExtra = false;
     if (spell) await art.play(spell, s.actor, target, s.board);
-    else await animate(s.board, r.events, timing.swap, stamp);
+    else {
+      playBoardCue("swap");
+      await animate(s.board, r.events, timing.swap, stamp);
+    }
     if (stamp !== epoch) return;
     s = r.state;
     events.push(...r.events);
@@ -1209,6 +1233,8 @@ async function duel(campaign) {
     let h = history.pop();
     while (h.s.actor && history.length) h = history.pop();
     epoch++;
+    clearBoardAudio();
+    boardExtra = false;
     art.stop();
     dismiss();
     casting = null;
@@ -1239,6 +1265,7 @@ async function duel(campaign) {
     $("#settings").innerHTML =
       '<form method="dialog"><button class="close">×</button></form><h2>Encounter</h2><p>Progress saves after each action.</p><button id="leave">Save and exit</button> <button id="abandon">Abandon</button><p></p>';
     $("#settings p:last-child").append(speed.parentElement);
+    $("#settings").append(audioControls());
     const snapshot = document.createElement("details");
     snapshot.innerHTML =
       '<summary>Duel snapshot</summary><textarea readonly aria-label="Duel snapshot"></textarea>';
@@ -1280,6 +1307,7 @@ async function duel(campaign) {
     campaign.resumeResult?.();
     return;
   }
+  $("#settings").append(audioControls());
   $("#settings").insertAdjacentHTML("beforeend", ' <a href="./">Main menu</a>');
   try {
     const game = scenario(

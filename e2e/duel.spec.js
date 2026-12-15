@@ -251,7 +251,7 @@ test("AI executes an extra turn and yields control exactly once", async ({
   expect(s.turn).toBeGreaterThan(3);
   await check(p, s);
   await p.click("#debug");
-  await p.locator("summary").click();
+  await p.getByText("Legal moves & events", { exact: true }).click();
   await expect(p.locator("#inspect")).toContainText("score");
   await p.click("#undo");
   await check(p, start(9));

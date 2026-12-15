@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added board sounds for accepted swaps, natural match waves and extra turns. The Hall theme plays on the main menu and Gauntlet map. Audio controls save music and effects levels and mute.
+
 - Removed the turn counter and permanent swap instructions below the board. The active fighter, extra turns and encounter warnings remain visible.
 
 - Combat spells now show costs, effects and availability beside the spell. Click once to cast, tap twice on touchscreens or choose a highlighted target. Enemy spells can be inspected. Saves, replays and combat rules are unchanged.

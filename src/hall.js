@@ -1,3 +1,4 @@
+import { audioControls, hallMusic } from "./audio.js";
 import { roster, spells } from "./abilities.js";
 import { relics, stats, unlocks } from "./relics.js";
 import {
@@ -91,6 +92,7 @@ export function hall(manifest, params, icon) {
     if (b) actions[b.dataset.run]();
   };
   function screen(html, mode = "page") {
+    hallMusic(mode === "title-screen");
     root.hidden = false;
     root.className = mode;
     root.innerHTML = html;
@@ -116,6 +118,7 @@ export function hall(manifest, params, icon) {
  </div>`,
       "title-screen",
     );
+    root.querySelector(".title-panel").append(audioControls());
   }
   function create() {
     actions.length = 0;

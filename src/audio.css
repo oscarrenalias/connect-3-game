@@ -1,0 +1,29 @@
+.audio-controls {
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+
+.audio-controls summary {
+  cursor: pointer;
+}
+
+.audio-controls label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.audio-controls label:last-child {
+  justify-content: flex-start;
+}
+
+.audio-controls input[type="range"] {
+  width: min(7rem, 42%);
+  padding: 0;
+}
+
+.audio-controls input[type="checkbox"] {
+  width: auto;
+}

@@ -36,6 +36,8 @@ A single-player, browser-only match-3 duel. Build a paladin and face five oppone
 
 ## Play
 
+Open **Audio** on the Hall menu, Gauntlet map or in the duel menu to adjust music and sound effects. The Hall theme starts after a browser interaction on the menu and map. Swaps, natural matches, cascades and earned extra turns have board cues. The mixer is saved in this browser.
+
 Use a current WebGL 2 browser. [Play online](https://renalias.net/connect-3-game/) or download a build. In GitHub Actions open a successful **Duel checks** run, download **playable-preview**, extract it and serve that folder as static files. For example, run `python3 -m http.server 8080 --bind 127.0.0.1` inside the extracted folder and open http://127.0.0.1:8080. Direct file URLs cannot load the manifest. No application server or Node runtime is needed to play.
 
 - Find the short build ID under **Manage save** or **Battle log**. The HTML head contains the full commit in `meta[name="build-revision"]`. Local builds show `local` unless you supply `GITHUB_SHA`.
