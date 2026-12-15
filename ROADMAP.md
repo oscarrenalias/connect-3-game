@@ -68,7 +68,7 @@ Inspect both spellbooks in combat. Cast directly with a mouse or keyboard, confi
 
 ## M10 Audio
 
-**First deliverable — standalone audio gallery.** Follow the spell gallery approach. Let the player audition individual effects and music loops before integrating them into the game.
+**First deliverable — standalone audio gallery.** Follow the spell gallery approach. Let the player audition individual effects and music loops before integrating them into the game. The [audio direction](docs/design/m10-audio.md) records the first listening pass.
 
 | Target | Exit condition |
 | --- | --- |

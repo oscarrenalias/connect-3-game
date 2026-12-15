@@ -8,6 +8,7 @@ export default defineConfig({
     "classes.spec.js",
     "development.spec.js",
     "living.spec.js",
+    "audio-sampler.spec.js",
   ],
   outputDir: "test-results/webkit",
   reporter: [["list"], ["junit", { outputFile: "reports/webkit.xml" }]],
