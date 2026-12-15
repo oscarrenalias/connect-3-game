@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current phase — M8 The Living Gauntlet. Next up is M10 audio, followed by M9 character specialisations.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
+**M8 The Living Gauntlet is complete. Next up is [M10 Audio](#m10-audio), followed by M9 character specialisations.** See [Oath and Ash](docs/design/m2-abilities.md) and [M2 tasks](https://github.com/oscarrenalias/connect-3-game/issues?q=label%3Amilestone-2). The owner approved the neutral portraits and seven designs on 12 December. The revised HUD leaves the optional action area collapsed. See [the M1 issues](https://github.com/oscarrenalias/connect-3-game/milestone/1) for current status.
 
 | Target | Exit condition |
 | --- | --- |
@@ -65,6 +65,21 @@
 ## M8 combat polish (#114)
 
 Inspect both spellbooks in combat. Cast directly with a mouse or keyboard, confirm by tapping the same spell on touchscreens and select board targets without a separate confirmation.
+
+## M10 Audio
+
+**First deliverable — standalone audio gallery.** Follow the spell gallery approach. Let the player audition individual effects and music loops before integrating them into the game.
+
+| Target | Exit condition |
+| --- | --- |
+| 10.1 | Build the audio engine with volume controls and mute settings that persist across sessions. |
+| 10.2 | Give tile swaps, matches, cascades and extra turns distinct sounds. |
+| 10.3 | Synchronise spell sounds with the existing 3D casting and impact effects. |
+| 10.4 | Make damage, healing, shields and status effects recognisable by sound. |
+| 10.5 | Give boss mechanics signature sounds, starting with the Hollow King’s Eclipse. |
+| 10.6 | Provide ambient music for menus, exploration and combat. |
+| 10.7 | Add distinct cues for victory, defeat, levelling up and rewards. |
+| 10.8 | Verify mobile playback, mixing and performance on desktop and mobile, including during long cascades and overlapping effects. |
 
 ## Delivery order after M8
 
