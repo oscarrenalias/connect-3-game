@@ -568,10 +568,10 @@ async function duel(campaign) {
     if (status.textContent !== label) status.textContent = label;
     status.classList.toggle("bonus", bonusTurn && !over);
     $("#arena").dataset.side = over ? "over" : s.actor ? "enemy" : "player";
-    $("#turn").textContent = "Turn " + s.turn;
     $("#result").hidden = !!campaign || s.phase !== "over";
     $("#board").dataset.phase = busy ? "busy" : s.phase;
     $("#board").dataset.actor = s.actor;
+    $("#board").dataset.turn = s.turn;
   }
   let hintTimer;
   function resetHint() {

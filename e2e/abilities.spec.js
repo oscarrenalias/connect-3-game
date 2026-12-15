@@ -17,7 +17,10 @@ async function check(p, s) {
     "data-actor",
     String(s.actor),
   );
-  await expect(p.locator("#turn")).toHaveText("Turn " + s.turn);
+  await expect(p.locator("#board")).toHaveAttribute(
+    "data-turn",
+    String(s.turn),
+  );
   await expect(p.locator(".life span")).toHaveText(
     s.fighters.map((f) => f.hp + " / " + f.max),
   );
@@ -104,7 +107,7 @@ for (const spell of ["ruin", "siphon", "kindle", "grave_toll"]) {
       await expect(cell(p, action.target)).toHaveClass(/ai-target/);
     await cell(p, 0).click();
     await expect(cell(p, 0)).not.toHaveClass(/selected/);
-    await expect(p.locator("#turn")).toHaveText("Turn 2");
+    await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
     const end = settle(act(s, action).state).state;
     expect(await exported(p)).toEqual(end);
     await check(p, end);
@@ -224,7 +227,7 @@ test("portrait badge pulses on application and supports mouse and keyboard inspe
   await expect(tip).toBeVisible();
   await p.keyboard.press("Escape");
   await expect(tip).toBeHidden();
-  await expect(p.locator("#turn")).toHaveText("Turn 2");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
 });
 
 test("mouse on a touch laptop inspects both books and casts in one click", async ({

@@ -18,7 +18,10 @@ async function fight(p, s) {
   while (s.phase === "ready") {
     const a = decide(s);
     if (!s.actor) {
-      await expect(p.locator("#turn")).toHaveText("Turn " + s.turn);
+      await expect(p.locator("#board")).toHaveAttribute(
+        "data-turn",
+        String(s.turn),
+      );
       await expect(p.locator("#status")).toContainText("Your turn");
       if (a.spell) {
         await p
@@ -199,7 +202,7 @@ for (const hero of ["mara", "cael"])
         .getByText("Restart practice", { exact: true })
         .filter({ visible: true })
         .click();
-      await expect(p.locator("#turn")).toHaveText("Turn 1");
+      await expect(p.locator("#board")).toHaveAttribute("data-turn", "1");
       await p.locator("#restart").click();
       await p.getByText("Exit practice").click();
       await expect(p.getByText("The Gauntlet", { exact: true })).toBeVisible();
@@ -229,7 +232,10 @@ test("Gauntlet download, isolated replay, reset, invalid file and confirmed rest
   await p.getByText("Download checkpoint").click();
   const path = await (await download).path();
   await p.getByText("Practice a copy").click();
-  await expect(p.locator("#turn")).toHaveText("Turn " + r.battle.turn);
+  await expect(p.locator("#board")).toHaveAttribute(
+    "data-turn",
+    String(r.battle.turn),
+  );
   const practice = () =>
     p.evaluate(() =>
       JSON.parse(sessionStorage.getItem("practice.gauntlet.v1")),
@@ -242,15 +248,24 @@ test("Gauntlet download, isolated replay, reset, invalid file and confirmed rest
   await expect(p.locator("#hall [role=status]")).toContainText("map");
   await p.getByText("Practice start").click();
   await p.getByText("Practice a copy").click();
-  await expect(p.locator("#turn")).toHaveText("Turn " + r.battle.turn);
+  await expect(p.locator("#board")).toHaveAttribute(
+    "data-turn",
+    String(r.battle.turn),
+  );
   await p.reload();
-  await expect(p.locator("#turn")).toHaveText("Turn " + r.battle.turn);
+  await expect(p.locator("#board")).toHaveAttribute(
+    "data-turn",
+    String(r.battle.turn),
+  );
   expect(await practice()).toEqual(r);
   await p.locator("#restart").click();
   p.once("dialog", (d) => d.accept());
   await p.getByText("Reset practice").click();
   await expect(p.locator("#settings")).not.toBeVisible();
-  await expect(p.locator("#turn")).toHaveText("Turn " + r.battle.turn);
+  await expect(p.locator("#board")).toHaveAttribute(
+    "data-turn",
+    String(r.battle.turn),
+  );
   expect(await saved(p)).toEqual(r);
   const other = newRun(7);
   await p.evaluate(
@@ -272,7 +287,10 @@ test("Gauntlet download, isolated replay, reset, invalid file and confirmed rest
   expect(await saved(p)).toEqual(other);
   p.once("dialog", (d) => d.accept());
   await replace.click();
-  await expect(p.locator("#turn")).toHaveText("Turn " + r.battle.turn);
+  await expect(p.locator("#board")).toHaveAttribute(
+    "data-turn",
+    String(r.battle.turn),
+  );
   expect(await saved(p)).toEqual(r);
 });
 test("Gauntlet casts a live spell against the selected row and resumes the exact result", async ({

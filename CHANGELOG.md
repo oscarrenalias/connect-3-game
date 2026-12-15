@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removed the turn counter and permanent swap instructions below the board. The active fighter, extra turns and encounter warnings remain visible.
+
 - Combat spells now show costs, effects and availability beside the spell. Click once to cast, tap twice on touchscreens or choose a highlighted target. Enemy spells can be inspected. Saves, replays and combat rules are unchanged.
 
 - Character tabs now flag unseen spells and relics with NEW! Open each tab to review its newest items first. Attributes keeps the level summary, passive and stat controls.

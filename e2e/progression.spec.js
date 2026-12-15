@@ -27,7 +27,7 @@ test("create, resume, win, spend, equip and protect progress from standalone pla
   await create(p, 48);
   await p.locator(".warden").click();
   await swap(p, 12, 20);
-  await expect(p.locator("#turn")).toHaveText("Turn 2");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
   const tiles = () =>
     p
       .locator("#cells button")
@@ -39,7 +39,7 @@ test("create, resume, win, spend, equip and protect progress from standalone pla
   await button(p, "Save and exit").click();
   await expect(p.locator("#hall")).toContainText("In battle");
   await button(p, "Continue").click();
-  await expect(p.locator("#turn")).toHaveText("Turn 2");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
   expect(await tiles()).toBe(before);
   await swap(p, 59, 60);
   await expect(p.locator(".victory")).toBeVisible();
@@ -110,7 +110,10 @@ test("poison, defeat retains matches, rematch starts fresh, reload cannot pay tw
     [17, 26, 34],
     [19, 24, 25],
   ]) {
-    await expect(p.locator("#turn")).toHaveText("Turn " + turn);
+    await expect(p.locator("#board")).toHaveAttribute(
+      "data-turn",
+      String(turn),
+    );
     if (turn === 3) {
       const drop = p.locator("[data-status=poison]");
       await expect(drop).toHaveAccessibleName("Poison, 3 turns remaining");
@@ -132,7 +135,7 @@ test("poison, defeat retains matches, rematch starts fresh, reload cannot pay tw
   await expect(p.locator(".loot")).toHaveCount(0);
   await expect(p.locator(".outcome")).toContainText("6 / 30 XP · 3 gold");
   await button(p, "Rematch").click();
-  await expect(p.locator("#turn")).toHaveText("Turn 1");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "1");
   await p.reload();
   await button(p, "Menu").click();
   p.once("dialog", (d) => d.accept());
@@ -157,7 +160,7 @@ test("relic spell, two slots, personal counter, active battle reload and cast", 
     p.locator("article").first().locator(".book button"),
   ).toHaveCount(5);
   await swap(p, 43, 44);
-  await expect(p.locator("#turn")).toHaveText("Turn 2");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
   await p.goto("/?adventure=battle&speed=0&delay=0");
   await expect(p.locator("[data-spell=ash]")).toHaveClass(/charged/);
   await p.locator("[data-spell=ash]").click();
@@ -179,7 +182,7 @@ test("corrupt save recovery and unlocked spell damage", async ({ page: p }) => {
   await load(p, h, 2, 0);
   await p.locator(".warden").click();
   await swap(p, 12, 13);
-  await expect(p.locator("#turn")).toHaveText("Turn 3");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "3");
   await expect(p.locator(".trinkets button").last().locator("b")).toHaveText(
     "2",
   );
@@ -214,7 +217,7 @@ test("sandbox snapshots exercise advanced spell casts, relics, counters and enem
     await open(s);
     await p.locator('[data-spell="' + spell + '"]').click();
 
-    await expect(p.locator("#turn")).toHaveText("Turn 2");
+    await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
     if (spell === "benediction")
       await expect(p.locator(".life span").first()).toHaveText("25 / 62");
     if (spell === "radiance")
@@ -267,10 +270,10 @@ test("Revenant spends six blue, an ordinary skull line pierces Spikes and both g
   );
   await expect(guard).toHaveAccessibleName(/6 Water \+ 6 Earth/);
   await swap(p, 1, 2);
-  await expect(p.locator("#turn")).toHaveText("Turn 3");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "3");
   await expect(spikes).toHaveClass(/charged/);
   await swap(p, 5, 6);
-  await expect(p.locator("#turn")).toHaveText("Turn 5");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "5");
   await expect(p.locator("[data-status=aegis] b")).toHaveText("2");
   await expect(
     p.locator("article").last().locator(".resources .stat").nth(1),
@@ -283,7 +286,7 @@ test("Revenant spends six blue, an ordinary skull line pierces Spikes and both g
   );
   await swap(p, 19, 27);
   // Seed 17 grants the Revenant a retained turn. Both actions count.
-  await expect(p.locator("#turn")).toHaveText("Turn 8");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "8");
   await expect(p.locator(".life span")).toHaveText(["38 / 40", "42 / 46"]);
   await expect(p.locator("[data-status=aegis]")).toHaveCount(0);
   for (const b of [spikes, guard])

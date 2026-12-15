@@ -59,11 +59,11 @@ test("a gold selection ring follows swaps and returns on invalid moves", async (
   ).toBe("50%");
   await at(p, 1).click();
   await expect(p.locator("#board")).toHaveAttribute("data-phase", "ready");
-  await expect(p.locator("#turn")).toHaveText("Turn 1");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "1");
   expect(await p.evaluate(() => window.swaps)).toContainEqual(["0", "1"]);
   await expect(p.locator(".exchanging,.selected,.pressed")).toHaveCount(0);
   await move(p, 9, 10);
-  await expect(p.locator("#turn")).toHaveText("Turn 2");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
   expect(await p.evaluate(() => window.swaps)).toContainEqual(["9", "10"]);
   await expect(p.locator(".exchanging")).toHaveCount(0);
 });
@@ -72,7 +72,7 @@ test("Ember blast pays two independent floating mana totals and undo clears them
 }) => {
   await open(p, 1);
   await move(p, 9, 10);
-  await expect(p.locator("#turn")).toHaveText("Turn 2");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
   const rewards = await p.evaluate(() => window.rewards);
   expect(rewards).toHaveLength(2);
   expect(rewards[0]).toMatchObject({
@@ -91,7 +91,7 @@ test("Ember blast pays two independent floating mana totals and undo clears them
   await p.click("#debug");
   await p.click("#undo");
   await expect(p.locator(".rewards > *")).toHaveCount(0);
-  await expect(p.locator("#turn")).toHaveText("Turn 1");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "1");
 });
 for (const [seed, a, c, size, gain] of [
   [0, 28, 29, 4, "+4"],
@@ -125,7 +125,7 @@ test("a commanded clear pays mana without a false match award", async ({
   await p.keyboard.press("Escape");
   await p.click("[data-spell=judgment]");
   await at(p, 24).click();
-  await expect(p.locator("#turn")).toHaveText("Turn 2");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
   const rewards = await p.evaluate(() => window.rewards);
   expect(rewards.map((r) => r.mana)).toEqual(["R", "B", "G", "Y"]);
   expect(rewards[1].color).toBe("rgb(111, 202, 255)");
@@ -186,11 +186,11 @@ test("idle hints prioritise damage, extra turns, then a legal triple and never p
         list.map((el) => Number(el.dataset.index)),
       ),
     ).toEqual([a, c]);
-    await expect(p.locator("#turn")).toHaveText("Turn 1");
+    await expect(p.locator("#board")).toHaveAttribute("data-turn", "1");
     await at(p, a).click();
     await expect(suggested).toHaveCount(0);
     await at(p, c).click();
-    await expect(p.locator("#turn")).toHaveText("Turn 2");
+    await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
     if (seed === 5) {
       await p.clock.fastForward(36000);
       await expect(suggested).toHaveCount(0);
