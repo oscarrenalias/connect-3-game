@@ -1,0 +1,22 @@
+# M10 audio
+
+The original Hall loop plays in the main menu and on the Gauntlet route map. Gauntlet fights use the assigned biome loop. The Hollow Throne uses the Obsidian Keep track. The fight music stops when the result settles. Music and effects share the existing mixer controls and browser playback gesture.
+
+## Biome music credits
+
+Each recording below is available under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The bundled files are stereo MP3 at 128 kbps with gapless metadata. Each was encoded from the source recording at its original sample rate. Static gain brings the tracks into the same loudness range and preserves dynamics.
+
+| Biome | Track and creator | Source file | Gain | Local file | Source |
+| --- | --- | --- | ---: | --- | --- |
+| Ashen Village | Town in Ruins Loop · Brandon Morris | `n3535n5n335n35nj.ogg` | +9.9 dB | `village.mp3` | [OpenGameArt](https://opengameart.org/content/town-in-ruins-loop) |
+| Blackwood | Iremos Forest Theme Loop · beardalaxy | `iremos_forest_in_game.ogg` | −6.3 dB | `blackwood.mp3` | [OpenGameArt](https://opengameart.org/content/iremos-forest-theme-loop) |
+| Forgotten Cemetery | Kokopelli’s Graveyard Theme · Cleyton Kauffman | `Kokopelli's Graveyard.wav` from the seamless-loop archive | +6.7 dB | `cemetery.mp3` | [OpenGameArt](https://opengameart.org/content/kokopellis-graveyard-theme) |
+| Sunken Abbey | Cathedral in the Forest · congusbongus | `forest_2_0.ogg` | −5.0 dB | `abbey.mp3` | [OpenGameArt](https://opengameart.org/content/cathedral-in-the-forest-ambient-loop) |
+| Frozen Pass | Beyond the Frozen Veil · Synth-thetic | `Beyond the Frozen Veil (Loop).flac` | +3.5 dB | `pass.mp3` | [OpenGameArt](https://opengameart.org/content/beyond-the-frozen-veil) |
+| Obsidian Keep | Inside the Overlord’s Domain · KarateStudios | `Creepy Dungeon.flac` | −7.1 dB | `keep.mp3` | [OpenGameArt](https://opengameart.org/content/inside-the-overlords-domain) |
+
+The encoded tracks measure −19.4 to −19.5 LUFS integrated. Ashen Village measures −6.6 dBTP after encoding. Each decoded MP3 has the same sample count as its source at the native sample rate.
+
+## Audition
+
+Open [Audio-Sampler.html](../../public/Audio-Sampler.html) in the running build. Select any biome at the default mix or adjust music and effects separately. **Preview loop join** starts the selected recording two seconds before its loop point. Play **Cascade** with Ashen Village selected to judge the board cues in context. Play **Eclipse over music** with Obsidian Keep selected to hear the existing sampler cue against the new track. The game’s approved board cues and the sampler’s effect comparisons use their existing recipes.

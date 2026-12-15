@@ -72,6 +72,8 @@ Inspect both spellbooks in combat. Cast directly with a mouse or keyboard, confi
 
 **Approved first game slice.** Use the physical swap, match and extra-turn cues from the sampler, including its stepped and capped cascade pitch. Play the original Hall loop in the main menu and on the Gauntlet map. Return to combat effects and the remaining music after a separate listening pass.
 
+**Approved biome music.** The six CC0 recordings and their source credits are listed in the [M10 audio notes](docs/design/m10-audio.md). The Gauntlet uses a local loop for each fight and the Hall theme on the map.
+
 | Target | Exit condition |
 | --- | --- |
 | 10.1 | Build the audio engine with volume controls and mute settings that persist across sessions. |

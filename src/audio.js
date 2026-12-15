@@ -12,8 +12,19 @@ try {
 } catch {
   // Audio remains usable if storage is unavailable.
 }
-let audio, master, music, effects, hallBuffer, hallSource, resuming;
-let hallWanted = false;
+const biomeTracks = {
+  "The Ashen Village": "village",
+  "The Blackwood": "blackwood",
+  "The Forgotten Cemetery": "cemetery",
+  "The Sunken Abbey": "abbey",
+  "The Frozen Pass": "pass",
+  "The Obsidian Keep": "keep",
+  "The Hollow Throne": "keep",
+};
+
+let audio, master, music, effects, resuming;
+let wantedTrack, playing;
+const musicBuffers = new Map();
 let armed = false;
 let epoch = 0;
 let nextCue = 0;
@@ -31,27 +42,37 @@ function applyLevels(initial = false) {
   }
 }
 
-function syncHall() {
-  if (hallSource && (!hallWanted || levels.muted || !levels.music)) {
-    hallSource.stop();
-    hallSource = undefined;
+async function loadTrack(id) {
+  if (id === "hall") return renderHall(audio);
+  const response = await fetch(
+    new URL("./music/" + id + ".mp3", location.href),
+  );
+  if (!response.ok) throw Error("Music file unavailable");
+  return audio.decodeAudioData(await response.arrayBuffer());
+}
+
+function syncMusic() {
+  const id = levels.muted || !levels.music ? undefined : wantedTrack;
+  if (playing && playing.id !== id) {
+    playing.source.stop();
+    playing = undefined;
   }
-  if (
-    !hallWanted ||
-    levels.muted ||
-    !levels.music ||
-    hallSource ||
-    audio?.state !== "running"
-  )
-    return;
-  hallBuffer ??= renderHall(audio).catch(() => undefined);
-  void hallBuffer.then((buffer) => {
+  if (!id || playing || audio?.state !== "running") return;
+  if (!musicBuffers.has(id))
+    musicBuffers.set(
+      id,
+      loadTrack(id).catch(() => {
+        musicBuffers.delete(id);
+        return undefined;
+      }),
+    );
+  void musicBuffers.get(id).then((buffer) => {
     if (
       !buffer ||
-      !hallWanted ||
+      wantedTrack !== id ||
       levels.muted ||
       !levels.music ||
-      hallSource ||
+      playing ||
       audio.state !== "running"
     )
       return;
@@ -60,13 +81,18 @@ function syncHall() {
     source.loop = true;
     source.connect(music);
     source.start();
-    hallSource = source;
+    playing = { id, source };
   });
 }
 
 function unlock(event) {
-  if (!event.isTrusted || levels.muted || resuming) return;
-  if (!levels.effects && (!hallWanted || !levels.music)) return;
+  if (
+    !event.isTrusted ||
+    levels.muted ||
+    navigator.userActivation?.isActive === false
+  )
+    return;
+  if (!levels.effects && (!wantedTrack || !levels.music)) return;
   try {
     if (!audio) {
       const Context = window.AudioContext || window.webkitAudioContext;
@@ -81,16 +107,17 @@ function unlock(event) {
       applyLevels(true);
     }
     if (audio.state === "running") {
-      syncHall();
+      syncMusic();
       return;
     }
-    resuming = audio
+    const pending = audio
       .resume()
-      .then(syncHall)
+      .then(syncMusic)
       .catch(() => {})
       .finally(() => {
-        resuming = undefined;
+        if (resuming === pending) resuming = undefined;
       });
+    resuming = pending;
   } catch {
     // A denied audio device must not interrupt game input.
   }
@@ -99,14 +126,24 @@ function unlock(event) {
 export function armAudio() {
   if (armed) return;
   armed = true;
-  for (const event of ["pointerup", "keydown", "click"])
+  for (const event of ["pointerup", "touchend", "keydown", "click"])
     document.addEventListener(event, unlock, true);
 }
 
+function selectMusic(id) {
+  wantedTrack = id;
+  if (id) armAudio();
+  syncMusic();
+}
+
 export function hallMusic(wanted) {
-  hallWanted = wanted;
-  if (wanted) armAudio();
-  syncHall();
+  selectMusic(wanted ? "hall" : undefined);
+}
+
+export function gauntletMusic(region) {
+  selectMusic(
+    Object.hasOwn(biomeTracks, region) ? biomeTracks[region] : undefined,
+  );
 }
 
 export function playBoardCue(cue, depth = 1) {
@@ -168,7 +205,7 @@ export function audioControls() {
       applyLevels();
       if (levels.muted || !levels.effects) clearBoardAudio();
       if (root.open) unlock(event);
-      syncHall();
+      syncMusic();
       try {
         localStorage.setItem(key, JSON.stringify(levels));
       } catch {

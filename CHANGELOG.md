@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added six credited Gauntlet combat loops and an audio sampler with a loop-join preview. The Gauntlet map plays the Hall theme.
+
 - Added board sounds for accepted swaps, natural match waves and extra turns. The Hall theme plays on the main menu and Gauntlet map. Audio controls save music and effects levels and mute.
 
 - Removed the turn counter and permanent swap instructions below the board. The active fighter, extra turns and encounter warnings remain visible.
