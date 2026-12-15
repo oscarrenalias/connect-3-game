@@ -1,3 +1,5 @@
+import { heroes } from "./classes.js";
+import { encounter, newHero } from "./progression.js";
 import {
   armAudio,
   audioControls,
@@ -36,6 +38,7 @@ import { scenario } from "./fixtures.js";
 import { scene } from "./scene.js";
 const $ = (q) => document.querySelector(q),
   params = new URLSearchParams(location.search);
+const duelChoice = params.get("duel");
 const manifest = await fetch("./art/manifest.json").then((r) => r.json());
 const revision = $('meta[name="build-revision"]').content;
 const build = document.createElement("small");
@@ -159,18 +162,48 @@ if (["king", "eclipse"].includes(params.get("practice"))) {
   if (run) await duel(run);
 } else if (params.has("map")) (await import("./map-view.js")).showMap(params);
 else if (params.has("gallery")) gallery();
-else if (params.has("adventure") || !params.size) {
+else if (duelChoice && Object.hasOwn(heroes, duelChoice))
+  await duel(null, duelChoice);
+else if (
+  duelChoice === "select" ||
+  params.has("adventure") ||
+  params.get("playtest") === "1" ||
+  !params.size
+) {
   document.body.style.setProperty(
     "--landscape",
     'url("' + new URL("./art/hall.webp", location.href).href + '")',
   );
-  const campaign = hall(manifest, params, icon);
-  if (campaign) await duel(campaign);
+  if (duelChoice === "select") showDuelPicker();
+  else {
+    const campaign = hall(manifest, params, icon);
+    if (campaign) await duel(campaign);
+  }
 } else await duel();
-async function duel(campaign) {
+function showDuelPicker() {
+  $("#app").hidden = true;
+  const root = document.createElement("section");
+  root.id = "hall";
+  root.innerHTML =
+    '<div class="parchment duel-picker"><h1>Choose your champion</h1><div class="duel-champions"></div><a href="./">Main menu</a></div>';
+  for (const [id, hero] of Object.entries(heroes)) {
+    const button = document.createElement("button");
+    const name = roster[id].name;
+    const art = id === "mara" ? manifest.portraits[0] : manifest[id];
+    button.innerHTML = `<img alt="" src="./art/${art.idle}"><strong>${name}</strong><small>${hero.title}</small>`;
+    button.onclick = () => {
+      params.set("duel", id);
+      location.search = params.toString();
+    };
+    root.querySelector(".duel-champions").append(button);
+  }
+  document.body.append(root);
+}
+async function duel(campaign, oneOffHero) {
   armAudio();
   let boardExtra = false;
   document.body.classList.add("combat");
+  document.body.classList.toggle("one-off", !!oneOffHero);
   const classic = params.has("classic");
   if (classic) {
     $("#quick").textContent = "Quick · 30 vs 20";
@@ -532,7 +565,7 @@ async function duel(campaign) {
         if (campaign) names[i] = campaign.hero.name;
         if (campaign?.relicButton)
           p.querySelector(".face").append(campaign.relicButton);
-        else showRelics(p, f, +speed.value > 0);
+        else if (!oneOffHero) showRelics(p, f, +speed.value > 0);
       } else p.querySelector(".trinkets")?.remove();
       p.classList.toggle(
         "new-face",
@@ -1307,8 +1340,26 @@ async function duel(campaign) {
     campaign.resumeResult?.();
     return;
   }
+  if (oneOffHero) {
+    $("#debug").hidden = true;
+    $("#quick").remove();
+    $("#full").remove();
+    $("#again").onclick = () => location.assign("?duel=select");
+    $("#settings h2").textContent = "Duel";
+    $("#settings").insertAdjacentHTML(
+      "beforeend",
+      ' <a href="?duel=select">Choose champion</a>',
+    );
+  }
   $("#settings").append(audioControls());
   $("#settings").insertAdjacentHTML("beforeend", ' <a href="./">Main menu</a>');
+  if (oneOffHero) {
+    const hero = newHero(roster[oneOffHero].name, oneOffHero);
+    reset(
+      encounter(hero, "warden", Number(params.get("seed") ?? randomSeed())),
+    );
+    return;
+  }
   try {
     const game = scenario(
       params.get("scenario"),

@@ -295,7 +295,7 @@ test("mobile adventure art, roster and relic slots fit the portrait viewport", a
   const landscape = page.waitForResponse((r) =>
     r.url().endsWith("/art/hall.webp"),
   );
-  await page.goto("/");
+  await page.goto("/?adventure=home");
   expect((await landscape).ok()).toBe(true);
   await page.getByText("New character", { exact: true }).click();
   await page.getByText("Begin adventure").click();
@@ -539,8 +539,7 @@ test("Manage save offers isolated practice and the King triggers Eclipse on the 
   });
   await p.goto("/");
   await p.evaluate((raw) => localStorage.setItem("wardens-hall.v1", raw), hall);
-  await p.reload();
-  await p.getByText("Manage save", { exact: true }).tap();
+  await p.goto("/?adventure=manage");
   await expect(p.getByLabel("Save JSON")).toHaveValue(hall);
   await expect(p.locator("#hall")).toContainText(
     "Gauntlet run is saved separately",
@@ -582,8 +581,7 @@ test("Playtest jumps to a later King and keeps the live run separate", async ({
   test.setTimeout(60000);
   await p.goto("/");
   await p.evaluate(() => localStorage.setItem("gauntlet.v1", "untouched"));
-  await p.getByText("Manage save", { exact: true }).click();
-  await p.getByText("Playtest", { exact: true }).click();
+  await p.goto("/?playtest=1");
   await p.getByLabel("Run +").fill("2");
   await p.getByRole("combobox", { name: "Champion" }).selectOption("orin");
   await p.getByLabel("Level", { exact: true }).fill("12");

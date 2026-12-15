@@ -505,3 +505,27 @@
 #hall .tools details {
   margin: 12px 0;
 }
+
+.duel-picker {
+  width: min(760px, 100%);
+}
+
+.duel-champions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 12px;
+  margin: 22px 0;
+}
+
+.duel-champions img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  margin-bottom: 6px;
+}
+
+.one-off #arena .counters,
+.one-off .battle-gold {
+  display: none;
+}

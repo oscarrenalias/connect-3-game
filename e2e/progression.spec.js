@@ -85,7 +85,7 @@ test("create, resume, win, spend, equip and protect progress from standalone pla
   await button(p, "Back").click();
   await button(p, "Standalone duel").click();
   await expect(p.locator("#debug")).toBeVisible();
-  await p.goto("/");
+  await p.goto("/?adventure=home");
   await button(p, "Continue").click();
   await p.locator(".warden").click();
   await expect(p.locator("article").first()).toContainText("Elena");
@@ -169,7 +169,7 @@ test("relic spell, two slots, personal counter, active battle reload and cast", 
   await expect(p.locator("#entries")).toContainText("Ashfall");
 });
 test("corrupt save recovery and unlocked spell damage", async ({ page: p }) => {
-  await p.goto("/");
+  await p.goto("/?adventure=home");
   await p.evaluate(() => localStorage.setItem("wardens-hall.v1", "invalid"));
   await p.reload();
   await expect(p.locator("#hall")).toContainText("Cannot read local save");

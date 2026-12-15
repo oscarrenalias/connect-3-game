@@ -78,9 +78,7 @@ try {
   const castle = page.waitForResponse(
     (r) => r.url() === new URL("art/hall.webp", base).href,
   );
-  await page.goto(
-    revision ? new URL("?adventure&build=" + revision, base).href : base.href,
-  );
+  await page.goto(base.href);
   if (revision)
     await expect(page.locator('meta[name="build-revision"]')).toHaveAttribute(
       "content",
@@ -89,13 +87,15 @@ try {
   const landscape = await castle;
   assert(landscape.ok());
   await landscape.finished();
-  await page.getByText("New character", { exact: true }).click();
-  await page.locator("#hall img.mini").evaluate((img) => img.decode());
-  await page.getByText("Begin adventure").click();
-  await expect(page.locator(".foe img")).toHaveCount(5);
+  await expect(page.locator("#hall .title-panel button")).toHaveText([
+    "The Gauntlet",
+    "Duel",
+  ]);
+  await page.getByRole("button", { name: "Duel", exact: true }).click();
+  await expect(page.locator(".duel-champions img")).toHaveCount(4);
   await page
-    .locator(".foe img")
-    .evaluateAll((imgs) => Promise.all(imgs.map((i) => i.decode())));
+    .locator(".duel-champions img")
+    .evaluateAll((imgs) => Promise.all(imgs.map((img) => img.decode())));
   const url = new URL("?seed=1&speed=0&delay=60000", base);
   if (revision) url.searchParams.set("build", revision);
   await page.goto(url.href);
