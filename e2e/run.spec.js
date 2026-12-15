@@ -26,8 +26,7 @@ async function fight(p, s) {
           .first()
           .locator("[data-spell=" + a.spell + "]")
           .click();
-        if (a.target === null) await p.click("#cast");
-        else await cell(a.target * 8).click();
+        if (a.target !== null) await cell(a.target * 8).click();
       } else {
         await cell(a.a).click();
         await cell(a.c).click();

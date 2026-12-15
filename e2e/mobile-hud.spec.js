@@ -103,7 +103,9 @@ for (const [id, stats, label] of [
         }
         watch();
       });
-      await p.locator("#cast").tap();
+      await p
+        .locator('article:first-child [data-spell][aria-pressed="true"]')
+        .tap();
       const feedback = p
         .locator("article")
         .first()
@@ -161,7 +163,9 @@ test("tap the Warden's actual curse, inspect the escape and cleanse it", async (
   await mark.tap();
   await expect(tip).toBeHidden();
   await p.locator('[data-spell="lay_hands"]').tap();
-  await p.locator("#cast").tap();
+  await p
+    .locator('article:first-child [data-spell][aria-pressed="true"]')
+    .tap();
   await expect(mark).toHaveCount(0);
   await expect(p.locator("#warning")).toBeEmpty();
   // Verify the exact post-cleanse decision boundary, even if the AI has
@@ -205,7 +209,9 @@ test("multiple badges update, survive replay and restore on undo", async ({
   await expect(enemy.getByRole("tooltip")).toContainText("5 shield remaining");
   await enemy.locator(".buff").tap();
   await p.locator('[data-spell="smite"]').tap();
-  await p.locator("#cast").tap();
+  await p
+    .locator('article:first-child [data-spell][aria-pressed="true"]')
+    .tap();
   await expect(enemy.locator(".badge")).toHaveCount(0);
   await expect(mark.locator("b")).toHaveText("1");
   await expect(mara.locator(".buff b")).toHaveText("3");
@@ -455,10 +461,12 @@ test("Lay on Hands cleanses all debuffs and preserves the shield at full health"
       Object.keys(statuses).length,
     );
     await mara.locator("[data-spell=lay_hands]").tap();
-    await expect(p.locator("#detail")).toContainText(
+    await expect(p.locator("#spell-tip")).toContainText(
       "Heal 6 HP and cleanse all debuffs.",
     );
-    await p.locator("#cast").tap();
+    await p
+      .locator('article:first-child [data-spell][aria-pressed="true"]')
+      .tap();
     await expect(mara.locator(".restoration")).toHaveText("Cleansed");
     await expect(mara.locator(".debuff")).toHaveCount(0);
     await expect(mara.locator("[data-status=aegis] b")).toHaveText("4");
@@ -633,7 +641,9 @@ test("live spell, poison tick and shield break render in order without changing 
     }).observe(layer, { attributes: true, attributeFilter: ["data-effect"] });
   });
   await p.locator('[data-spell="smite"]').first().tap();
-  await p.locator("#cast").tap();
+  await p
+    .locator('article:first-child [data-spell][aria-pressed="true"]')
+    .tap();
   await expect(p.locator("#turn")).toHaveText("Turn 2", { timeout: 20000 });
   expect(await p.evaluate(() => window.cues)).toEqual([
     "holy",
@@ -659,9 +669,45 @@ test("Ashfall casts from the relic slot and deals six damage", async ({
   );
   await p.goto("/?run&delay=60000");
   await p.locator("[data-spell=ash]").tap();
-  await p.locator("#cast").tap();
+  await p
+    .locator('article:first-child [data-spell][aria-pressed="true"]')
+    .tap();
   await expect(p.locator('.combat-art[data-effect="ashfall"]')).toBeVisible();
   await expect(p.locator("article").last().locator(".life span")).toHaveText(
     "2 / 8",
   );
+});
+
+test("touch preview stays in bounds, switches safely and confirms only the selected spell", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 320, height: 600 });
+  const s = encounter(newHero("Mara"), "witch", 2);
+  s.fighters[0].stats.sorcery = 8;
+  s.fighters[0].Y = 6;
+  s.fighters[1].statuses.aegis = 2;
+  await open(p, s, "delay=60000&speed=0");
+  const b = p.locator("[data-spell=smite]").first(),
+    tip = p.locator("#spell-tip");
+  await b.tap();
+  await expect(tip).toContainText("Tap again to cast");
+  await expect(tip).toContainText("Total damage: 7 (5 + 2 Sorcery)");
+  await expect(tip).toContainText("HP lost: 5");
+  const r = await tip.boundingBox(),
+    a = await b.boundingBox();
+  expect(
+    r.x >= 0 && r.x + r.width <= 320 && r.y >= 0 && r.y + r.height <= 600,
+  ).toBeTruthy();
+  expect(r.y + r.height <= a.y || r.y >= a.y + a.height).toBeTruthy();
+  await p.locator("[data-spell=aegis]").first().tap();
+  await expect(tip).toContainText("Need more mana");
+  await b.tap();
+  await p.locator(".life").first().tap();
+  await expect(tip).toBeHidden();
+  await b.tap();
+  await expect(b).toHaveAttribute("aria-pressed", "true");
+  await expect(p.locator(".life span").last()).toHaveText("38 / 38");
+  await b.tap();
+  await expect(tip).toBeHidden();
+  await expect(p.locator(".life span").last()).toHaveText("33 / 38");
 });

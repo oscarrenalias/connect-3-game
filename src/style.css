@@ -725,6 +725,7 @@ article:last-child .rune {
 .badge-name {
   display: none;
 }
+#spell-tip,
 .badge [role="tooltip"] {
   display: none;
   position: absolute;
@@ -744,6 +745,7 @@ article:last-child .rune {
   text-align: left;
   color: #f8e9d8;
 }
+#spell-tip strong,
 .badge strong {
   display: block;
   color: var(--ink);
@@ -916,4 +918,74 @@ article:last-child .rune {
   color: #ffdf94;
   font: small-caps clamp(18px, 2.1vw, 30px) Georgia;
   opacity: var(--fade);
+}
+#spell-tip:not([hidden]) {
+  display: block;
+  position: fixed;
+  bottom: auto;
+  transform: none;
+  pointer-events: none;
+  z-index: 100;
+  width: min(278px, calc(100vw - 16px));
+  overflow: auto;
+}
+#spell-tip em {
+  display: block;
+  color: var(--ink);
+  font-weight: bold;
+  font-style: normal;
+  margin-top: 5px;
+}
+#spell-tip strong {
+  font-size: 16px;
+}
+#spell-tip .tip-cost,
+.tip-cost span,
+.price [data-mana] {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+#spell-tip .tip-cost {
+  gap: 12px;
+  color: #ffe4ae;
+  margin: 4px 0 7px;
+}
+.tip-total {
+  border-top: 1px solid #695641;
+  padding-top: 5px;
+  margin-top: 6px;
+  color: #ffe6af;
+}
+.price .short,
+#spell-tip .short {
+  color: #e49185;
+}
+#arena .book button {
+  touch-action: manipulation;
+}
+#arena .book button[aria-pressed="true"] {
+  outline: 2px solid #ffdc84;
+  outline-offset: -1px;
+  box-shadow:
+    0 0 9px #fbb63e,
+    inset 0 0 16px #f1a63988;
+}
+#cells button.eligible {
+  outline: 2px solid #ffe39a99;
+  outline-offset: -3px;
+}
+#cells button.eligible.aim {
+  outline-color: #fff4af;
+  background-color: #f6cb5444;
+}
+.combat #magic:has(#warning:empty):has(#detail:empty) {
+  background: none;
+}
+@media (max-height: 520px) {
+  #spell-tip:not([hidden]) {
+    width: min(360px, calc(100vw - 16px));
+    font-size: 12px;
+    padding: 6px 9px;
+  }
 }

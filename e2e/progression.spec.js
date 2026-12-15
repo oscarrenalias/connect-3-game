@@ -126,7 +126,6 @@ test("poison, defeat retains matches, rematch starts fresh, reload cannot pay tw
       await expect(p.locator("[data-status=poison] b")).toHaveText("2");
     if (a === undefined) {
       await p.locator("article").first().locator("[data-spell=aegis]").click();
-      await p.locator("#cast").click();
     } else await swap(p, a, c);
   }
   await expect(p.locator(".defeat")).toBeVisible();
@@ -162,7 +161,7 @@ test("relic spell, two slots, personal counter, active battle reload and cast", 
   await p.goto("/?adventure=battle&speed=0&delay=0");
   await expect(p.locator("[data-spell=ash]")).toHaveClass(/charged/);
   await p.locator("[data-spell=ash]").click();
-  await p.locator("#cast").click();
+
   await p.locator("#journal").click();
   await expect(p.locator("#entries")).toContainText("Ashfall");
 });
@@ -186,7 +185,7 @@ test("corrupt save recovery and unlocked spell damage", async ({ page: p }) => {
   );
   await expect(p.locator("[data-status=aegis]")).toBeVisible();
   await p.locator("[data-spell=lance]").click();
-  await p.locator("#cast").click();
+
   await p.locator("#journal").click();
   await expect(p.locator("#entries")).toContainText("The Warden -9 HP");
 });
@@ -214,7 +213,7 @@ test("sandbox snapshots exercise advanced spell casts, relics, counters and enem
     );
     await open(s);
     await p.locator('[data-spell="' + spell + '"]').click();
-    await p.locator("#cast").click();
+
     await expect(p.locator("#turn")).toHaveText("Turn 2");
     if (spell === "benediction")
       await expect(p.locator(".life span").first()).toHaveText("25 / 62");
@@ -279,7 +278,7 @@ test("Revenant spends six blue, an ordinary skull line pierces Spikes and both g
   await expect(p.locator(".life span").last()).toHaveText("43 / 46");
   await p.reload();
   await guard.click();
-  await expect(p.locator("#detail")).toContainText(
+  await expect(p.locator("#spell-tip")).toContainText(
     "Guard cooldown · 2 actions left",
   );
   await swap(p, 19, 27);

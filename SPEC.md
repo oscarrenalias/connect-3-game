@@ -110,3 +110,9 @@ Camps retain the 40% rest. Before resting, take at most one optional deal. The B
 ### M8 character notifications (#112)
 
 The Attributes tab omits spell and relic previews. NEW! appears on each character tab with unread rewards, and on the corresponding cards at the top of the list during review. Opening a tab acknowledges only that category. Changes to stats and equipped spells still require confirmation. Notifications persist across reload, skipped development, and ascent. Class unlocks, elite drops, purchases, camp rewards and the automatic Ashfall spell are included. Starting kits and playtest equipment begin as seen. Checkpoints without notification data infer new items from an outstanding victory when possible.
+
+## Combat spell controls
+
+Hover, focus or tap either spellbook to see the status-style tooltip with type, mana cost, effect, immediate totals and any reason casting is unavailable. Mark missing mana in red. A ready spell shimmers when it becomes available and flashes on cast unless motion is disabled.
+
+Click or use Enter or Space to cast an available untargeted spell. Touch selects it in gold and requires a second tap on the same spell. Targeted spells highlight legal cells on first activation and commit only on a legal target. Escape or tapping away cancels. Inspection never spends mana or advances combat. Keep encounter warnings visible and show aiming instructions while targeting.
