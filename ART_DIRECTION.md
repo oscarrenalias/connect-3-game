@@ -55,3 +55,7 @@ Use the [cathedral composition](docs/concept/cathedral-hud.png) for combat. Warm
 ## The Gauntlet preview
 
 The [map study](docs/concept/gauntlet.png) sets the direction for branching paths. Village fires give way to the Blackwood and cemetery, followed by the abbey and frozen pass. Reserve the eclipse for the keep. Use warm gold for the path taken, pulsing rings for choices, muted brass for later encounters and charcoal for inaccessible branches. Future encampment scenes should retain the tents, fire and moonlight with no playable character baked into the background.
+
+## Audio
+
+See the [M10 audio direction](docs/design/m10-audio.md) for the sound palette, scene music and first listening pass.

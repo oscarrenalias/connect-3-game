@@ -1,0 +1,1192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>M10 Audio Sampler · The Warden’s Hall</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font:
+          16px system-ui,
+          sans-serif;
+        color: #eee1cb;
+        background: #151416;
+        accent-color: #dfab66;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(ellipse at top, #30251d, transparent 620px);
+      }
+      main {
+        width: min(940px, 100% - 32px);
+        margin: 0 auto;
+        padding: 38px 0 56px;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, serif;
+        font-weight: normal;
+      }
+      h1 {
+        font-size: clamp(2.2rem, 8vw, 4.1rem);
+        line-height: 1.05;
+        margin: 0 0 10px;
+      }
+      h2 {
+        margin: 0 0 14px;
+        font-size: 1.45rem;
+      }
+      p {
+        color: #cbbba6;
+        margin: 0 0 20px;
+      }
+      section {
+        border-top: 1px solid #5b4530;
+        padding: 21px 0;
+      }
+      .mix,
+      .grid {
+        display: grid;
+        gap: 10px;
+      }
+      .mix {
+        grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+        align-items: end;
+      }
+      .grid {
+        grid-template-columns: repeat(auto-fit, minmax(min(174px, 100%), 1fr));
+      }
+      .music-options {
+        grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      }
+      label {
+        display: grid;
+        gap: 6px;
+        color: #e7d4b8;
+      }
+      input {
+        width: 100%;
+        min-height: 28px;
+        margin: 0;
+      }
+      button {
+        font: inherit;
+        color: #f2e4cd;
+        border: 1px solid #6f563c;
+        background: #282220;
+        border-radius: 6px;
+        padding: 9px 12px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #352a23;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 2px solid #f8c784;
+        outline-offset: 3px;
+      }
+      button[aria-pressed="true"] {
+        border-color: #f1bd76;
+        background: #44301d;
+      }
+      .grid button {
+        display: grid;
+        gap: 2px;
+        text-align: left;
+      }
+      small,
+      output {
+        color: #d3bfa4;
+        font-size: 0.85rem;
+      }
+      #playback {
+        margin: 14px 0 0;
+        color: #efd2a5;
+        min-height: 1.4em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Audio sampler</h1>
+      <p>
+        Audition the Warden’s Hall sound palette. Play a music loop, then layer
+        effects over it.
+      </p>
+      <section aria-labelledby="mix-title">
+        <h2 id="mix-title">Mix</h2>
+        <div class="mix">
+          <label for="music-level">
+            <span
+              >Music <output id="music-value" aria-hidden="true"></output
+            ></span>
+            <input type="range" id="music-level" min="0" max="100" />
+          </label>
+          <label for="effects-level">
+            <span
+              >Effects <output id="effects-value" aria-hidden="true"></output
+            ></span>
+            <input type="range" id="effects-level" min="0" max="100" />
+          </label>
+          <button id="mute" type="button" aria-pressed="false">Mute all</button>
+          <button id="stop" type="button">Stop all</button>
+        </div>
+        <p id="playback" role="status">Ready</p>
+      </section>
+      <section aria-labelledby="music-title">
+        <h2 id="music-title">Music loops</h2>
+        <div class="grid music-options" id="music"></div>
+      </section>
+      <section aria-labelledby="biome-title">
+        <h2 id="biome-title">Biome combat loops</h2>
+        <div class="grid music-options" id="biomes"></div>
+      </section>
+      <section aria-labelledby="sequence-title">
+        <h2 id="sequence-title">Listen in context</h2>
+        <div class="grid" id="sequences"></div>
+      </section>
+      <section aria-labelledby="board-title">
+        <h2 id="board-title">Board effects</h2>
+        <div class="grid" id="board"></div>
+      </section>
+      <section aria-labelledby="combat-title">
+        <h2 id="combat-title">Combat effects</h2>
+        <div class="grid" id="combat"></div>
+      </section>
+    </main>
+
+    <script>
+      "use strict";
+
+      // Timbres, cue recipes and scores are original to this sampler.
+      const board = {
+        swapA: ["Swap A", "Stone on slate"],
+        swapB: ["Swap B", "Brighter, resonant stone"],
+        matchA: ["Match A", "Dry mineral chime"],
+        matchB: ["Match B", "Airier crystal chime"],
+        extraA: ["Extra turn A", "Two hammered notes"],
+        extraB: ["Extra turn B", "Three rising notes"],
+      };
+      const combat = {
+        cast: ["Spell cast", "Gathering air"],
+        impact: ["Spell impact", "Focused arcane strike"],
+        skull: ["Skull damage", "Dry bone knock"],
+        heal: ["Healing", "Warm rising tones"],
+        shield: ["Shield break", "Cracked metal and falling shards"],
+        eclipse: ["Eclipse", "Low bell, pause, then the strike"],
+      };
+      const sequences = {
+        cascade: [
+          "Cascade",
+          "Swap, four clear waves, and an extra turn",
+          [
+            [0, "swapA"],
+            [0.26, "matchA"],
+            [0.6, "matchA", 2],
+            [0.91, "matchA", 4],
+            [1.18, "matchA", 4],
+            [1.44, "extraA"],
+          ],
+        ],
+        encounter: [
+          "Short encounter",
+          "Cast, impact, shield break, skulls, healing",
+          [
+            [0, "cast"],
+            [0.63, "impact"],
+            [0.85, "shield"],
+            [1.46, "skull"],
+            [2.03, "heal"],
+          ],
+        ],
+        boss: [
+          "Eclipse over music",
+          "Hear the current combat loop drop under the bell and strike",
+          [[0, "eclipse"]],
+        ],
+      };
+      // The Hall, map and combat use distinct scores. Regional battles share the combat sound palette.
+      const score = {
+        hall: {
+          label: "The Hall",
+          description: "Plucked strings and a warm bowed bass",
+          bpm: 72,
+          harmony: [
+            [50, 57, 65],
+            [46, 53, 62],
+            [48, 55, 64],
+            [50, 57, 65],
+            [43, 55, 62],
+            [46, 53, 65],
+            [45, 57, 64],
+            [50, 57, 62],
+          ],
+          melody: [
+            [0, 62],
+            [1.5, 65],
+            [2.5, 64],
+            [4, 57],
+            [7, 62],
+            [9, 64],
+            [11, 67],
+            [12.5, 65],
+            [15, 62],
+            [16, 62],
+            [17.5, 65],
+            [18.5, 64],
+            [20, 57],
+            [23, 65],
+            [25, 64],
+            [27, 60],
+            [28.5, 62],
+          ],
+        },
+        map: {
+          label: "Gauntlet map",
+          description: "Marching drums, low strings and a horn call",
+          bpm: 94,
+          harmony: [
+            [43, 50, 58],
+            [43, 50, 57],
+            [39, 51, 58],
+            [41, 48, 57],
+            [43, 50, 58],
+            [46, 53, 62],
+            [44, 51, 60],
+            [38, 50, 57],
+          ],
+          melody: [
+            [0, 55, 1.4],
+            [2, 55, 0.6],
+            [3, 58, 0.7],
+            [4, 57, 2.2],
+            [7, 50, 0.65],
+            [8, 55, 1.7],
+            [10, 58, 0.65],
+            [11, 60, 0.7],
+            [12, 57, 2.2],
+            [16, 55, 1.6],
+            [18, 58, 0.65],
+            [19, 62, 0.73],
+            [20, 65, 1.65],
+            [22.25, 62, 0.65],
+            [24, 60, 1.6],
+            [26, 58, 0.72],
+            [27, 55, 0.72],
+            [28, 57, 1.8],
+            [31, 50, 0.58],
+          ],
+        },
+        battle: {
+          label: "Combat",
+          description: "Wordless voices, glass arpeggios and a deep pulse",
+          bpm: 84,
+          harmony: [
+            [45, 64, 71],
+            [41, 60, 67],
+            [48, 67, 74],
+            [43, 65, 69],
+            [45, 64, 72],
+            [46, 65, 69],
+            [41, 64, 69],
+            [40, 62, 68],
+          ],
+          melody: [76, 79, 81, 74, 83, 81, 76, 71],
+          pattern: [0.45, 1.38, 2.34, 3.2],
+          accent: "glass",
+        },
+        village: {
+          label: "Ashen Village",
+          description: "Ember-like plucks over a bowed drone",
+          bpm: 78,
+          harmony: [
+            [45, 60, 64],
+            [45, 62, 67],
+            [41, 60, 69],
+            [43, 62, 67],
+            [45, 60, 64],
+            [48, 64, 67],
+            [41, 62, 69],
+            [40, 59, 68],
+          ],
+          melody: [72, 74, 76, 74, 72, 79, 77, 71],
+          pattern: [0.7, 1.85, 3.32],
+          accent: "embers",
+        },
+        blackwood: {
+          label: "Blackwood",
+          description: "Uneven wooden rhythm and a breathy flute",
+          bpm: 99,
+          harmony: [
+            [47, 62, 66],
+            [48, 64, 67],
+            [47, 64, 69],
+            [45, 60, 65],
+            [47, 62, 66],
+            [50, 65, 69],
+            [48, 64, 67],
+            [46, 61, 66],
+          ],
+          melody: [78, 76, 81, 77, 74, 81, 79, 73],
+          pattern: [0.2, 1.18, 2.8, 3.56],
+          accent: "wood",
+        },
+        cemetery: {
+          label: "Forgotten Cemetery",
+          description: "Tolling bells over a slow chromatic bass",
+          bpm: 71,
+          harmony: [
+            [42, 57, 61],
+            [41, 56, 59],
+            [40, 55, 61],
+            [38, 57, 64],
+            [42, 57, 61],
+            [43, 58, 64],
+            [40, 55, 61],
+            [41, 59, 65],
+          ],
+          melody: [66, 65, 61, 64, 69, 70, 67, 65],
+          pattern: [0.65, 2.87],
+          accent: "toll",
+        },
+        abbey: {
+          label: "Sunken Abbey",
+          description: "Antiphonal voices and long stone-room reflections",
+          bpm: 75,
+          harmony: [
+            [48, 63, 67],
+            [44, 60, 67],
+            [46, 62, 65],
+            [43, 62, 68],
+            [48, 63, 70],
+            [41, 60, 68],
+            [44, 63, 67],
+            [43, 62, 71],
+          ],
+          melody: [75, 79, 77, 74, 82, 80, 75, 71],
+          pattern: [0.42, 2.5],
+          accent: "chant",
+        },
+        pass: {
+          label: "Frozen Pass",
+          description: "Glassy high chimes and wind through open fifths",
+          bpm: 90,
+          harmony: [
+            [40, 59, 66],
+            [43, 62, 69],
+            [45, 64, 71],
+            [38, 57, 64],
+            [40, 59, 66],
+            [47, 66, 73],
+            [45, 64, 71],
+            [42, 61, 68],
+          ],
+          melody: [83, 81, 88, 85, 83, 90, 88, 85],
+          pattern: [0.3, 1.35, 2.58, 3.35],
+          accent: "frost",
+        },
+        keep: {
+          label: "Obsidian Keep",
+          description: "Low voices, dissonant horns and iron strikes",
+          bpm: 87,
+          harmony: [
+            [38, 53, 61],
+            [39, 54, 60],
+            [36, 55, 62],
+            [37, 53, 58],
+            [38, 53, 61],
+            [34, 51, 57],
+            [36, 55, 62],
+            [37, 55, 64],
+          ],
+          melody: [61, 60, 67, 65, 73, 69, 67, 64],
+          pattern: [0.52, 1.7, 3.08],
+          accent: "iron",
+        },
+      };
+
+      const $ = (id) => document.getElementById(id);
+      const status = $("playback");
+      const storageKey = "wardens-hall.audio-sampler.v1";
+      const mix = { music: 52, effects: 68, muted: false };
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        for (const bus of ["music", "effects"]) {
+          if (Number.isFinite(saved?.[bus]))
+            mix[bus] = Math.max(0, Math.min(100, saved[bus]));
+        }
+        mix.muted = saved?.muted === true;
+      } catch {
+        // File URLs and private browsing may restrict storage.
+      }
+
+      let audio, master, musicGain, effectsGain, duckGain;
+      let musicRequest = 0;
+      let effectRequest = 0;
+      let activeMusic;
+      let selectedTrack;
+      let audition;
+      let effectLabel = "";
+      const renderedTracks = new Map();
+      const noiseBuffers = new WeakMap();
+
+      function describePlayback() {
+        status.textContent =
+          [
+            activeMusic && score[activeMusic.id].label + " · looping",
+            selectedTrack &&
+              selectedTrack !== activeMusic?.id &&
+              "Preparing " + score[selectedTrack].label,
+            effectLabel,
+          ]
+            .filter(Boolean)
+            .join("  /  ") || "Ready";
+      }
+
+      function syncMix(store = false) {
+        for (const bus of ["music", "effects"]) {
+          const control = $(bus + "-level");
+          const percentage = mix[bus] + "%";
+          control.value = mix[bus];
+          control.setAttribute("aria-valuetext", percentage);
+          $(bus + "-value").value = percentage;
+        }
+        $("mute").setAttribute("aria-pressed", mix.muted);
+        if (audio) {
+          const now = audio.currentTime;
+          master.gain.setTargetAtTime(mix.muted ? 0 : 0.78, now, 0.012);
+          musicGain.gain.setTargetAtTime(mix.music / 100, now, 0.012);
+          effectsGain.gain.setTargetAtTime(mix.effects / 100, now, 0.012);
+        }
+        if (store) {
+          try {
+            localStorage.setItem(storageKey, JSON.stringify(mix));
+          } catch {
+            // The controls remain usable when storage is unavailable.
+          }
+        }
+      }
+
+      async function startAudio() {
+        if (!audio) {
+          const Context = window.AudioContext || window.webkitAudioContext;
+          audio = new Context();
+          master = audio.createGain();
+          musicGain = audio.createGain();
+          effectsGain = audio.createGain();
+          duckGain = audio.createGain();
+          master.gain.value = mix.muted ? 0 : 0.78;
+          musicGain.gain.value = mix.music / 100;
+          effectsGain.gain.value = mix.effects / 100;
+          musicGain.connect(duckGain).connect(master);
+          effectsGain.connect(master);
+          master.connect(audio.destination);
+        }
+        if (audio.state !== "running") await audio.resume();
+      }
+
+      function tone(
+        ctx,
+        out,
+        when,
+        {
+          hz,
+          end = hz,
+          length,
+          volume,
+          type = "sine",
+          attack = 0.008,
+          swell = false,
+          vibrato = 0,
+        },
+      ) {
+        const source = ctx.createOscillator();
+        const envelope = ctx.createGain();
+        const phase = when + (swell ? length * 0.68 : attack);
+        source.type = type;
+        source.frequency.setValueAtTime(hz, when);
+        source.frequency.exponentialRampToValueAtTime(end, when + length);
+        if (vibrato) {
+          const lfo = ctx.createOscillator();
+          const depth = ctx.createGain();
+          lfo.frequency.value = 4.3;
+          depth.gain.value = vibrato;
+          lfo.connect(depth).connect(source.detune);
+          lfo.start(when);
+          lfo.stop(when + length);
+        }
+        envelope.gain.setValueAtTime(0, when);
+        envelope.gain.linearRampToValueAtTime(volume, when + attack);
+        if (swell) envelope.gain.linearRampToValueAtTime(volume * 0.77, phase);
+        envelope.gain.exponentialRampToValueAtTime(
+          0.00005,
+          when + length - 0.006,
+        );
+        envelope.gain.linearRampToValueAtTime(0, when + length);
+        source.connect(envelope).connect(out);
+        source.start(when);
+        source.stop(when + length);
+      }
+
+      function noise(
+        ctx,
+        out,
+        when,
+        { hz, length, volume, q = 1, attack = 0.006 },
+      ) {
+        if (!noiseBuffers.has(ctx)) {
+          const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+          let seed = 41;
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < data.length; i++) {
+            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+            data[i] = seed / 2147483648 - 1;
+          }
+          noiseBuffers.set(ctx, buffer);
+        }
+        const node = ctx.createBufferSource();
+        const filter = ctx.createBiquadFilter();
+        const env = ctx.createGain();
+        node.buffer = noiseBuffers.get(ctx);
+        filter.type = "bandpass";
+        filter.frequency.value = hz;
+        filter.Q.value = q;
+        env.gain.setValueAtTime(0, when);
+        env.gain.linearRampToValueAtTime(volume, when + attack);
+        env.gain.exponentialRampToValueAtTime(0.00005, when + length - 0.006);
+        env.gain.linearRampToValueAtTime(0, when + length);
+        node.connect(filter).connect(env).connect(out);
+        node.start(when, (hz % 379) / 1000, length);
+      }
+
+      const pitch = (note) => 440 * 2 ** ((note - 69) / 12);
+
+      function pluck(ctx, out, when, hz, volume, length) {
+        tone(ctx, out, when, { hz, length, volume, type: "triangle" });
+        tone(ctx, out, when, {
+          hz: hz * 2.003,
+          length: length * 0.48,
+          volume: volume * 0.18,
+        });
+        tone(ctx, out, when, {
+          hz: hz * 3.018,
+          length: length * 0.24,
+          volume: volume * 0.095,
+        });
+        noise(ctx, out, when, {
+          hz: 1350,
+          length: 0.038,
+          volume: volume * 0.19,
+        });
+      }
+
+      function bow(ctx, out, when, hz, volume, length) {
+        tone(ctx, out, when, {
+          hz,
+          length,
+          volume,
+          type: "triangle",
+          attack: 0.24,
+          swell: true,
+          vibrato: 7,
+        });
+        tone(ctx, out, when + 0.03, {
+          hz: hz * 2.002,
+          length: length - 0.06,
+          volume: volume * 0.16,
+          attack: 0.28,
+          swell: true,
+          vibrato: 5,
+        });
+      }
+
+      function bell(ctx, out, when, hz, volume, length) {
+        [1, 2.01, 2.71, 4.12].forEach((partial, i) => {
+          tone(ctx, out, when, {
+            hz: hz * partial,
+            length: length / (1 + i * 0.62),
+            volume: volume / (1 + i * 2),
+            attack: 0.015,
+          });
+        });
+      }
+
+      function arrangeHall(ctx, out, beat, { harmony, melody }) {
+        for (const [bar, notes] of harmony.entries()) {
+          const when = 4 * bar * beat;
+          bow(ctx, out, when, pitch(notes[0] - 12), 0.15, 4.7 * beat);
+          bow(ctx, out, when + 0.34 * beat, pitch(notes[1]), 0.056, 3.8 * beat);
+          pluck(ctx, out, when + 0.5 * beat, pitch(notes[1]), 0.098, 1.5);
+          pluck(ctx, out, when + 2.75 * beat, pitch(notes[2]), 0.067, 1.53);
+        }
+        for (const [offset, note] of melody) {
+          pluck(ctx, out, beat * offset, pitch(note), 0.19, 1.73);
+        }
+      }
+
+      function drum(ctx, out, when, volume) {
+        tone(ctx, out, when, { hz: 135, end: 49, length: 0.255, volume });
+        tone(ctx, out, when, {
+          hz: 190,
+          end: 83,
+          length: 0.128,
+          volume: volume * 0.25,
+        });
+        noise(ctx, out, when, { hz: 255, length: 0.15, volume: volume * 0.72 });
+      }
+
+      function horn(ctx, out, when, note, volume, length) {
+        const hz = pitch(note);
+        for (const [partial, gain] of [
+          [1, 0.59],
+          [2, 0.28],
+          [3, 0.1],
+          [4, 0.07],
+        ]) {
+          tone(ctx, out, when, {
+            hz: hz * partial,
+            length,
+            volume: volume * gain,
+            attack: Math.min(0.19, length * 0.27),
+            swell: true,
+            vibrato: 9,
+          });
+        }
+      }
+
+      function arrangeMap(ctx, out, beat, { harmony, melody }) {
+        for (const [bar, [root, fifth, upper]] of harmony.entries()) {
+          const when = 4 * bar * beat;
+          const weight = bar >= 4 ? 1.1 : 0.9;
+          bow(ctx, out, when, pitch(root - 12), 0.19, 4.28 * beat);
+          for (const [step, note] of [
+            root,
+            root,
+            fifth,
+            root,
+            upper,
+            fifth,
+            root,
+            fifth,
+          ].entries()) {
+            pluck(
+              ctx,
+              out,
+              when + step * 0.5 * beat,
+              pitch(note),
+              (step % 2 ? 0.09 : 0.15) * weight,
+              0.31,
+            );
+          }
+          for (const [offset, strength] of [
+            [0, 0.31],
+            [1.5, 0.17],
+            [2, 0.26],
+            [3.5, 0.16],
+          ]) {
+            drum(ctx, out, when + offset * beat, strength * weight);
+          }
+          for (const [offset, strength] of [
+            [0.92, 0.23],
+            [2.74, 0.105],
+            [3, 0.29],
+            [3.44, 0.085],
+          ]) {
+            const hit = when + offset * beat;
+            noise(ctx, out, hit, {
+              hz: 1900,
+              length: 0.115,
+              volume: strength * weight,
+              q: 0.72,
+            });
+            noise(ctx, out, hit + 0.021, {
+              hz: 830,
+              length: 0.085,
+              volume: strength * 0.5,
+            });
+          }
+        }
+        for (const [offset, note, length] of melody) {
+          horn(
+            ctx,
+            out,
+            offset * beat,
+            note,
+            offset >= 16 ? 0.37 : 0.29,
+            length * beat,
+          );
+        }
+      }
+
+      function voice(ctx, out, when, note, volume, length) {
+        const hz = pitch(note);
+        for (const [partial, gain] of [
+          [1, 0.56],
+          [2, 0.11],
+          [3, 0.24],
+          [4, 0.1],
+          [5, 0.05],
+        ]) {
+          tone(ctx, out, when, {
+            hz: hz * partial,
+            length,
+            volume: volume * gain,
+            attack: Math.min(length * 0.24, 0.38),
+            swell: true,
+            vibrato: 13,
+          });
+        }
+        tone(ctx, out, when + 0.054, {
+          hz: hz * 1.005,
+          length: length - 0.054,
+          volume: volume * 0.3,
+          attack: 0.32,
+          swell: true,
+          vibrato: 19,
+        });
+      }
+
+      const regionalVoices = {
+        glass(ctx, out, when, note, volume) {
+          bell(ctx, out, when, pitch(note), volume, 1.64);
+        },
+        embers(ctx, out, when, note, volume) {
+          pluck(ctx, out, when, pitch(note - 12), volume * 1.25, 0.79);
+          noise(ctx, out, when, {
+            hz: 1850,
+            length: 0.11,
+            volume: volume * 0.6,
+          });
+        },
+        wood(ctx, out, when, note, volume) {
+          tone(ctx, out, when, {
+            hz: pitch(note) * 0.993,
+            end: pitch(note),
+            length: 0.58,
+            volume,
+            attack: 0.09,
+            swell: true,
+            vibrato: 16,
+          });
+          noise(ctx, out, when, {
+            hz: 2550,
+            length: 0.33,
+            volume: volume * 0.68,
+            attack: 0.08,
+          });
+          tone(ctx, out, when + 0.05, {
+            hz: 520,
+            end: 330,
+            length: 0.061,
+            volume: volume * 0.42,
+            type: "triangle",
+          });
+        },
+        toll(ctx, out, when, note, volume) {
+          bell(ctx, out, when, pitch(note - 12), volume * 1.35, 2.68);
+        },
+        chant(ctx, out, when, note, volume) {
+          voice(ctx, out, when, note - 12, volume * 1.48, 1.98);
+        },
+        frost(ctx, out, when, note, volume) {
+          bell(ctx, out, when, pitch(note), volume * 0.63, 1.88);
+          noise(ctx, out, when, {
+            hz: 3200,
+            length: 0.72,
+            volume: volume * 0.39,
+            attack: 0.25,
+          });
+        },
+        iron(ctx, out, when, note, volume) {
+          horn(ctx, out, when, note - 12, volume * 1.43, 0.85);
+          bell(ctx, out, when, pitch(note) * 0.94, volume * 0.4, 0.76);
+        },
+      };
+
+      function arrangeCombat(
+        ctx,
+        out,
+        beat,
+        { harmony, melody, pattern, accent },
+      ) {
+        const accentVoice = regionalVoices[accent];
+        for (const [bar, [root, middle, high]] of harmony.entries()) {
+          const when = 4 * bar * beat;
+          const crest = [0.91, 0.82, 1.02, 0.91, 1.22, 1.09, 1.18, 0.96][bar];
+          const answer = bar % 2 === 0;
+          bow(ctx, out, when, pitch(root - 12), 0.19 * crest, 4.55 * beat);
+          voice(
+            ctx,
+            out,
+            when + 0.12 * beat,
+            middle,
+            0.13 * crest,
+            4.31 * beat,
+          );
+          voice(ctx, out, when + 1.27 * beat, high, 0.103 * crest, 3.03 * beat);
+          if (accent !== "chant" && accent !== "toll") {
+            drum(ctx, out, when, (accent === "iron" ? 0.37 : 0.23) * crest);
+            if (answer) drum(ctx, out, when + 2.72 * beat, 0.115 * crest);
+          }
+          const notes = [
+            melody[bar],
+            high,
+            answer ? melody[bar] + 3 : middle,
+            high + 12,
+          ];
+          for (const [step, offset] of pattern.entries()) {
+            accentVoice(
+              ctx,
+              out,
+              when + offset * beat,
+              notes[step],
+              0.148 * crest,
+            );
+          }
+        }
+      }
+
+      async function renderTrack(id) {
+        const track = score[id];
+        const beat = 60 / track.bpm;
+        const rate = 24000;
+        const frames = Math.round(32 * beat * rate);
+        const Offline =
+          window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const ctx = new Offline(1, frames + 4 * rate, rate);
+        const out = ctx.createGain();
+        out.gain.value = id === "hall" ? 0.8 : 0.95;
+        out.connect(ctx.destination);
+        const room =
+          id === "hall"
+            ? [[0.19, 0.16]]
+            : id === "map"
+              ? [
+                  [0.13, 0.12],
+                  [0.28, 0.04],
+                ]
+              : [
+                  [0.17, 0.19],
+                  [0.32, 0.13],
+                  [0.58, 0.075],
+                  [0.91, 0.037],
+                ];
+        for (const [delay, level] of room) {
+          const reflection = ctx.createDelay();
+          const wet = ctx.createGain();
+          reflection.delayTime.value = delay;
+          wet.gain.value = level;
+          out.connect(reflection).connect(wet).connect(ctx.destination);
+        }
+
+        if (id === "hall") arrangeHall(ctx, out, beat, track);
+        else if (id === "map") arrangeMap(ctx, out, beat, track);
+        else arrangeCombat(ctx, out, beat, track);
+
+        const rendered = (await ctx.startRendering()).getChannelData(0);
+        const loop = audio.createBuffer(1, frames, rate);
+        const samples = loop.getChannelData(0);
+        // Fold the final note and reflection tails around the loop point.
+        for (let i = 0; i < frames; i++)
+          samples[i] = rendered[i] + (rendered[i + frames] ?? 0);
+        return loop;
+      }
+
+      function fadeTrack(track, now) {
+        track.gain.gain.cancelScheduledValues(now);
+        track.gain.gain.setTargetAtTime(0, now, 0.09);
+        track.source.stop(now + 0.55);
+      }
+
+      function updateTrackButtons() {
+        for (const button of document.querySelectorAll("button[data-track]")) {
+          button.setAttribute(
+            "aria-pressed",
+            button.dataset.track === selectedTrack,
+          );
+        }
+      }
+
+      async function playTrack(id) {
+        const request = ++musicRequest;
+        selectedTrack = id;
+        updateTrackButtons();
+        describePlayback();
+        try {
+          await startAudio();
+          if (request !== musicRequest) return false;
+          if (!renderedTracks.has(id)) {
+            renderedTracks.set(
+              id,
+              renderTrack(id).catch((error) => {
+                renderedTracks.delete(id);
+                throw error;
+              }),
+            );
+          }
+          const buffer = await renderedTracks.get(id);
+          if (request !== musicRequest) return false;
+          const now = audio.currentTime;
+          if (activeMusic) fadeTrack(activeMusic, now);
+          const source = audio.createBufferSource();
+          const gain = audio.createGain();
+          source.buffer = buffer;
+          source.loop = true;
+          gain.gain.setValueAtTime(0, now);
+          gain.gain.linearRampToValueAtTime(1, now + 0.47);
+          source.connect(gain).connect(musicGain);
+          source.onended = () => gain.disconnect();
+          activeMusic = { id, source, gain };
+          source.start(now);
+          describePlayback();
+          return true;
+        } catch {
+          if (request === musicRequest) {
+            selectedTrack = activeMusic?.id;
+            updateTrackButtons();
+            status.textContent =
+              "Could not start music. Try selecting a loop again.";
+          }
+          return false;
+        }
+      }
+
+      function cue(out, when, id, lift = 0) {
+        const strike = (hz, length, volume, options) =>
+          tone(audio, out, when, { hz, length, volume, ...options });
+        const texture = (hz, length, volume, q = 1, attack) =>
+          noise(audio, out, when, { hz, length, volume, q, attack });
+        const rise = (notes, length, volume, gap, type) =>
+          notes.forEach((note, i) =>
+            tone(audio, out, when + gap * i, {
+              hz: pitch(note + lift),
+              length,
+              volume,
+              type,
+            }),
+          );
+
+        switch (id) {
+          case "swapA":
+            texture(890, 0.105, 0.34);
+            strike(238, 0.056, 0.18, { end: 132, type: "triangle" });
+            break;
+          case "swapB":
+            texture(1330, 0.14, 0.22, 1.5);
+            strike(380, 0.15, 0.25, { end: 282, type: "triangle" });
+            strike(881, 0.095, 0.06);
+            break;
+          case "matchA":
+            texture(2200, 0.065, 0.27, 2);
+            rise([72, 79], 0.16, 0.18, 0.023, "triangle");
+            break;
+          case "matchB":
+            texture(3420, 0.14, 0.13, 2);
+            rise([72, 77, 84], 0.31, 0.15, 0.032, "sine");
+            break;
+          case "extraA":
+            rise([69, 74], 0.3, 0.26, 0.105, "triangle");
+            break;
+          case "extraB":
+            rise([69, 72, 77], 0.37, 0.19, 0.079, "sine");
+            rise([81, 84, 89], 0.22, 0.07, 0.079, "sine");
+            break;
+          case "cast":
+            texture(1360, 0.6, 0.49, 0.8, 0.47);
+            strike(173, 0.6, 0.14, { end: 440, attack: 0.45 });
+            break;
+          case "impact":
+            texture(1300, 0.24, 0.39);
+            strike(494, 0.24, 0.27, { end: 158, type: "triangle" });
+            break;
+          case "skull":
+            texture(540, 0.11, 0.52, 2.3);
+            strike(181, 0.14, 0.29, { end: 86, type: "triangle" });
+            break;
+          case "heal":
+            rise([60, 65, 69, 72], 0.49, 0.12, 0.074, "sine");
+            rise([72, 77, 81, 84], 0.32, 0.034, 0.074, "triangle");
+            break;
+          case "shield":
+            texture(2840, 0.25, 0.44, 1.7);
+            strike(1130, 0.19, 0.12, { end: 740, type: "triangle" });
+            rise([81, 76, 71], 0.15, 0.08, 0.048, "sine");
+            break;
+          case "eclipse":
+            bell(audio, out, when, 115, 0.41, 1.75);
+            tone(audio, out, when + 0.86, {
+              hz: 142,
+              end: 47,
+              length: 0.62,
+              volume: 0.37,
+              type: "triangle",
+            });
+            noise(audio, out, when + 0.86, {
+              hz: 760,
+              length: 0.51,
+              volume: 0.49,
+            });
+            break;
+        }
+      }
+
+      function releaseAudition() {
+        if (!audition) return;
+        const { gain, finish } = audition;
+        clearTimeout(finish);
+        gain.gain.setTargetAtTime(0, audio.currentTime, 0.012);
+        setTimeout(() => gain.disconnect(), 65);
+        audition = undefined;
+        effectLabel = "";
+        describePlayback();
+      }
+
+      function restoreMusic() {
+        const now = audio.currentTime;
+        duckGain.gain.cancelScheduledValues(now);
+        duckGain.gain.setTargetAtTime(1, now, 0.05);
+      }
+
+      async function playEffects(id, label, events, withMusic = false) {
+        const request = ++effectRequest;
+        try {
+          await startAudio();
+          if (request !== effectRequest) return;
+          releaseAudition();
+          restoreMusic();
+          if (
+            withMusic &&
+            (activeMusic?.id !== selectedTrack || !score[selectedTrack]?.accent)
+          ) {
+            const track = score[selectedTrack]?.accent
+              ? selectedTrack
+              : "battle";
+            if (!(await playTrack(track))) return;
+          }
+          if (request !== effectRequest) return;
+          const gain = audio.createGain();
+          gain.connect(effectsGain);
+          const now = audio.currentTime;
+          const eclipse = events.some(([, name]) => name === "eclipse");
+          const lead = withMusic ? 0.8 : eclipse ? 0.18 : 0.015;
+          const start = now + lead;
+          if (eclipse) {
+            duckGain.gain.setTargetAtTime(0.28, start - 0.16, 0.09);
+            duckGain.gain.setTargetAtTime(1, start + 1.45, 0.2);
+          }
+          for (const [offset, name, lift] of events)
+            cue(gain, start + offset, name, lift);
+          effectLabel = label;
+          describePlayback();
+          const tail = id === "eclipse" || id === "boss" ? 1.8 : 0.85;
+          audition = {
+            gain,
+            finish: setTimeout(
+              () => {
+                if (audition?.gain !== gain) return;
+                gain.disconnect();
+                audition = undefined;
+                effectLabel = "";
+                describePlayback();
+              },
+              (start - now + events.at(-1)[0] + tail) * 1000,
+            ),
+          };
+        } catch {
+          if (request === effectRequest)
+            status.textContent = "Could not play audio. Try the button again.";
+        }
+      }
+
+      function stopMusic() {
+        musicRequest++;
+        selectedTrack = undefined;
+        if (activeMusic) {
+          fadeTrack(activeMusic, audio.currentTime);
+          activeMusic = undefined;
+        }
+        updateTrackButtons();
+        describePlayback();
+      }
+
+      function addButtons(group, entries, activate) {
+        for (const [id, [label, detail]] of Object.entries(entries)) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.setAttribute("aria-label", label);
+          const hint = document.createElement("small");
+          hint.id = "description-" + id;
+          hint.textContent = detail;
+          button.setAttribute("aria-describedby", hint.id);
+          button.append(label, hint);
+          if (group === "music" || group === "biomes") {
+            button.dataset.track = id;
+            button.setAttribute("aria-pressed", "false");
+          }
+          button.onclick = () => activate(id, label);
+          $(group).append(button);
+        }
+      }
+
+      const [scenes, biomes] = [
+        Object.entries(score).slice(0, 3),
+        Object.entries(score).slice(3),
+      ];
+      for (const [group, tracks] of [
+        ["music", scenes],
+        ["biomes", biomes],
+      ]) {
+        addButtons(
+          group,
+          Object.fromEntries(
+            tracks.map(([id, { label, description }]) => [
+              id,
+              [label, description],
+            ]),
+          ),
+          (id) => {
+            if (selectedTrack === id) stopMusic();
+            else void playTrack(id);
+          },
+        );
+      }
+      for (const [group, entries] of Object.entries({ board, combat })) {
+        addButtons(
+          group,
+          entries,
+          (id, label) => void playEffects(id, label, [[0, id]]),
+        );
+      }
+      addButtons(
+        "sequences",
+        sequences,
+        (id, label) =>
+          void playEffects(id, label, sequences[id][2], id === "boss"),
+      );
+      for (const bus of ["music", "effects"]) {
+        $(bus + "-level").oninput = (event) => {
+          mix[bus] = Number(event.target.value);
+          syncMix(true);
+        };
+      }
+      $("mute").onclick = () => {
+        mix.muted = !mix.muted;
+        syncMix(true);
+      };
+      $("stop").onclick = () => {
+        effectRequest++;
+        releaseAudition();
+        if (audio) restoreMusic();
+        effectLabel = "";
+        stopMusic();
+      };
+      syncMix();
+    </script>
+  </body>
+</html>
