@@ -1,4 +1,5 @@
-import { boardCue, renderHall } from "./audio-score.js";
+import { loopSource } from "./audio-loop.js";
+import { boardCue } from "./audio-score.js";
 import "./audio.css";
 
 const key = "wardens-hall.audio.v1";
@@ -12,8 +13,14 @@ try {
 } catch {
   // Audio remains usable if storage is unavailable.
 }
-let audio, master, music, effects, hallBuffer, hallSource, resuming;
-let hallWanted = false;
+const trackTiming = {
+  fire: [2822400, 44100, 2823552],
+  sleep: [1354752, 44100, 1355904],
+};
+
+let audio, master, music, effects, resuming;
+let wantedTrack, playing;
+const musicBuffers = new Map();
 let armed = false;
 let epoch = 0;
 let nextCue = 0;
@@ -31,42 +38,66 @@ function applyLevels(initial = false) {
   }
 }
 
-function syncHall() {
-  if (hallSource && (!hallWanted || levels.muted || !levels.music)) {
-    hallSource.stop();
-    hallSource = undefined;
-  }
-  if (
-    !hallWanted ||
-    levels.muted ||
-    !levels.music ||
-    hallSource ||
-    audio?.state !== "running"
-  )
+async function loadTrack(id) {
+  const response = await fetch(
+    new URL("./music/" + id + ".mp3", location.href),
+  );
+  if (!response.ok) throw Error("Music file unavailable");
+  return audio.decodeAudioData(await response.arrayBuffer());
+}
+
+function syncMusic() {
+  const id = levels.muted || !levels.music ? undefined : wantedTrack;
+  if (!id) {
+    playing?.source.stop();
+    playing = undefined;
     return;
-  hallBuffer ??= renderHall(audio).catch(() => undefined);
-  void hallBuffer.then((buffer) => {
+  }
+  if (playing?.id === id || audio?.state !== "running") return;
+  if (!musicBuffers.has(id))
+    musicBuffers.set(
+      id,
+      loadTrack(id).catch(() => {
+        musicBuffers.delete(id);
+        return undefined;
+      }),
+    );
+  void musicBuffers.get(id).then((buffer) => {
     if (
       !buffer ||
-      !hallWanted ||
+      wantedTrack !== id ||
       levels.muted ||
       !levels.music ||
-      hallSource ||
+      playing?.id === id ||
       audio.state !== "running"
     )
       return;
-    const source = audio.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
-    source.connect(music);
-    source.start();
-    hallSource = source;
+    const now = audio.currentTime;
+    const start = playing ? now + 0.06 : now;
+    if (playing) {
+      playing.gain.gain.cancelScheduledValues(now);
+      playing.gain.gain.setTargetAtTime(0, now, 0.012);
+      playing.source.stop(start);
+    }
+    const source = loopSource(audio, buffer, trackTiming[id]);
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(1, start + 0.08);
+    source.connect(gain).connect(music);
+    source.onended = () => gain.disconnect();
+    source.start(start, source.loopStart);
+    playing = { id, source, gain };
   });
 }
 
 function unlock(event) {
-  if (!event.isTrusted || levels.muted || resuming) return;
-  if (!levels.effects && (!hallWanted || !levels.music)) return;
+  if (
+    !event.isTrusted ||
+    levels.muted ||
+    navigator.userActivation?.isActive === false
+  )
+    return;
+  if (!levels.effects && (!wantedTrack || !levels.music)) return;
   try {
     if (!audio) {
       const Context = window.AudioContext || window.webkitAudioContext;
@@ -81,16 +112,17 @@ function unlock(event) {
       applyLevels(true);
     }
     if (audio.state === "running") {
-      syncHall();
+      syncMusic();
       return;
     }
-    resuming = audio
+    const pending = audio
       .resume()
-      .then(syncHall)
+      .then(syncMusic)
       .catch(() => {})
       .finally(() => {
-        resuming = undefined;
+        if (resuming === pending) resuming = undefined;
       });
+    resuming = pending;
   } catch {
     // A denied audio device must not interrupt game input.
   }
@@ -99,14 +131,22 @@ function unlock(event) {
 export function armAudio() {
   if (armed) return;
   armed = true;
-  for (const event of ["pointerup", "keydown", "click"])
+  for (const event of ["pointerup", "touchend", "keydown", "click"])
     document.addEventListener(event, unlock, true);
 }
 
+function selectMusic(id) {
+  wantedTrack = id;
+  if (id) armAudio();
+  syncMusic();
+}
+
 export function hallMusic(wanted) {
-  hallWanted = wanted;
-  if (wanted) armAudio();
-  syncHall();
+  selectMusic(wanted ? "fire" : undefined);
+}
+
+export function campMusic() {
+  selectMusic("sleep");
 }
 
 export function playBoardCue(cue, depth = 1) {
@@ -168,7 +208,7 @@ export function audioControls() {
       applyLevels();
       if (levels.muted || !levels.effects) clearBoardAudio();
       if (root.open) unlock(event);
-      syncHall();
+      syncMusic();
       try {
         localStorage.setItem(key, JSON.stringify(levels));
       } catch {

@@ -72,6 +72,8 @@ Inspect both spellbooks in combat. Cast directly with a mouse or keyboard, confi
 
 **Approved first game slice.** Use the physical swap, match and extra-turn cues from the sampler, including its stepped and capped cascade pitch. Play the original Hall loop in the main menu and on the Gauntlet map. Return to combat effects and the remaining music after a separate listening pass.
 
+**Approved screen music.** The main menu, map and vendor share A Small Fire Will Do. Camp uses Sleep Talking. See the [credits and playback notes](docs/design/m10-screen-music.md).
+
 | Target | Exit condition |
 | --- | --- |
 | 10.1 | Build the audio engine with volume controls and mute settings that persist across sessions. |
