@@ -34,7 +34,7 @@ test("create, resume, win, spend, equip and protect progress from standalone pla
       .evaluateAll((bs) => bs.map((b) => b.dataset.tile).join(""));
   const before = await tiles();
   await button(p, "Menu").click();
-  await p.locator("#settings summary").click();
+  await p.getByText("Duel snapshot", { exact: true }).click();
   await expect(p.getByLabel("Duel snapshot")).toHaveValue(/"version":5/);
   await button(p, "Save and exit").click();
   await expect(p.locator("#hall")).toContainText("In battle");
