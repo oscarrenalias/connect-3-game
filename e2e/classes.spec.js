@@ -59,12 +59,16 @@ test("Sorcerer converts mana, keeps the turn and finishes a burning foe", async 
     /cael-wounded/,
   );
   await hero.locator("[data-spell=flux]").tap();
-  await p.locator("#cast").tap();
+  await p
+    .locator('article:first-child [data-spell][aria-pressed="true"]')
+    .tap();
   await expect(hero.locator(".stat").first()).toHaveText("3");
   await expect(p.locator("#status")).toContainText("Your turn");
   await p.reload();
   await hero.locator("[data-spell=bolt]").tap();
-  await p.locator("#cast").tap();
+  await p
+    .locator('article:first-child [data-spell][aria-pressed="true"]')
+    .tap();
   await expect(p.locator("dialog.spoils[open]")).toBeVisible();
   await expect(p.locator(".level-gift")).toContainText("+3 attribute points");
   await p.getByLabel("Increase Sorcery").tap();
@@ -122,7 +126,10 @@ test("late Sorcerer spells, row targeting and Ashfall fit the phone HUD", async 
       .locator('[data-spell="' + id + '"]')
       .tap();
     if (id === "squall") await p.locator("#cells button").nth(16).tap();
-    else await p.locator("#cast").tap();
+    else
+      await p
+        .locator('article:first-child [data-spell][aria-pressed="true"]')
+        .tap();
     await expect.poll(async () => (await saved(p))?.battle?.turn).toBe(2);
     const next = (await saved(p)).battle;
     const [player, enemy] = next.fighters;
@@ -229,7 +236,10 @@ for (const id of ["rhea", "orin"]) {
             .first()
             .locator("[data-spell=" + key + "]")
             .tap();
-          if (target === null) await p.locator("#cast").tap();
+          if (target === null)
+            await p
+              .locator('article:first-child [data-spell][aria-pressed="true"]')
+              .tap();
           else
             await p
               .locator("#cells button")
@@ -250,6 +260,6 @@ test("Tithe cannot spend Orin’s last HP", async ({ page: p }) => {
   await load(p, r);
   await p.locator("[data-spell=tithe]").tap();
   await expect(p.getByText(/Not enough HP/).first()).toBeVisible();
-  await expect(p.locator("#cast")).toBeHidden();
+  await expect(p.locator("#cast,#cancel")).toHaveCount(0);
   expect((await saved(p)).battle.turn).toBe(1);
 });

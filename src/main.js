@@ -6,7 +6,8 @@ import { boardFeedback } from "./board-feedback.js";
 import { shield, curse } from "./status.js";
 import { renderStatuses } from "./status-view.js";
 import { hall, showRelics } from "./hall.js";
-import { potency, spells, known, roster, equip, blocked } from "./abilities.js";
+import { spellTip, targeting } from "./spell-tip.js";
+import { targets, spells, known, roster, equip, blocked } from "./abilities.js";
 import { timing } from "./timing.js";
 import "./style.css";
 import "./cathedral.css";
@@ -237,25 +238,101 @@ async function duel(campaign) {
   }
   let focus = null,
     casting = null;
+  const tip = spellTip(icon, labels);
+  const motion = () =>
+    +speed.value && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   function dismiss() {
+    tip.hide();
     focus = null;
-    cells.forEach((b) => b.classList.remove("aim"));
+    cells.forEach((b) => b.classList.remove("aim", "eligible"));
   }
-  function inspect(side, spell) {
-    if (busy) return;
-    dismiss();
-    selected = -1;
-    focus = { side, spell };
-    view();
+  function cancelSelection() {
+    tip.hide();
+    if (focus) {
+      dismiss();
+      view();
+      resetHint();
+    }
   }
+  function bindSpell(b, side, id) {
+    let input;
+    const preview = (mode) => {
+      if (!busy && !casting && s.phase === "ready") tip.show(b, s, side, mode);
+    };
+    b.onpointerenter = (e) => {
+      if (e.pointerType === "mouse") preview("mouse");
+    };
+    b.onpointerleave = (e) => {
+      if (e.pointerType === "mouse" && tip.owns(b)) tip.hide();
+    };
+    b.onpointerdown = (e) => {
+      input = e.pointerType === "mouse" ? "mouse" : "touch";
+    };
+    b.onpointercancel = () => {
+      input = null;
+    };
+    b.onfocus = () => {
+      if (!input && b.matches(":focus-visible")) preview("keyboard");
+    };
+    b.onblur = () => {
+      if (tip.owns(b)) tip.hide();
+    };
+    b.onkeydown = (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        input = "keyboard";
+        if (e.repeat) e.preventDefault();
+      }
+    };
+    b.onclick = (e) => {
+      const mode = input ?? (e.detail ? "mouse" : "keyboard");
+      input = null;
+      if (busy || s.phase !== "ready") return;
+      const same = focus?.spell === id && focus.side === side;
+      const ready = !side && !blocked(s, id, side);
+      const targeted = spells[id].target !== "none";
+      if (ready && !targeted && (mode !== "touch" || same)) {
+        play({ spell: id, target: null });
+        return;
+      }
+      dismiss();
+      selected = -1;
+      resetHint();
+      if (!same && (ready || mode === "touch")) {
+        focus = { side, spell: id };
+        if (ready && targeted) {
+          const legal = targets(s.board, id);
+          cells.forEach((cell, j) =>
+            cell.classList.toggle(
+              "eligible",
+              legal.includes(spells[id].target === "row" ? j >> 3 : j),
+            ),
+          );
+        }
+      }
+      view();
+      if (same) return;
+      if (ready && targeted && mode === "keyboard")
+        cells.find((c) => c.classList.contains("eligible"))?.focus();
+      else preview(mode);
+    };
+  }
+  document.addEventListener("pointerdown", (e) => {
+    if (e.target.closest(".book button")) return;
+    if (aiming() && e.target.closest("#cells")) tip.hide();
+    else cancelSelection();
+  });
+  document.addEventListener("focusin", (e) => {
+    if (
+      !e.target.closest(".book button") &&
+      !(aiming() && e.target.closest("#cells"))
+    )
+      cancelSelection();
+  });
+  window.addEventListener("blur", cancelSelection);
   function drawMagic() {
     $("#magic").hidden = s.version < 3;
     if (s.version < 3) return;
-    const info = casting ?? focus;
-    const ready = info && !busy && !info.side && !blocked(s, info.spell);
-    const spell = info && spells[info.spell];
-    $("#cast").hidden = !ready || spell.target !== "none";
-    $("#cancel").hidden = !focus;
+    const spell = spells[casting?.spell ?? focus?.spell];
     $("#warning").textContent =
       curse(s.fighters[0]) && s.phase !== "over"
         ? curse(s.fighters[0]) === 1
@@ -294,28 +371,9 @@ async function duel(campaign) {
           : spell.target === "row"
             ? " · row " + (casting.target + 1)
             : "")
-      : focus
-        ? spell.name +
-          " · " +
-          spell.description +
-          (potency(s.fighters[focus.side]) &&
-          spell.effects.some((e) => e.hit || e.heal)
-            ? " +" + potency(s.fighters[focus.side]) + " from Sorcery."
-            : "") +
-          " " +
-          (blocked(s, focus.spell, focus.side) ||
-            (focus.side
-              ? "Enemy ability"
-              : spell.target === "row"
-                ? "Select a row."
-                : spell.target === "skull"
-                  ? "Select a skull."
-                  : spell.target === "gem"
-                    ? "Select a coloured mana gem."
-                    : ""))
-        : s.phase === "over"
-          ? "Duel ended"
-          : "Match gems to charge abilities · Select one to inspect";
+      : aiming()
+        ? targeting[spell.target]
+        : "";
   }
   function book(p, f, i) {
     const tray = p.querySelector(".book");
@@ -341,16 +399,16 @@ async function duel(campaign) {
             d.name +
             '</span><span class="price">' +
             Object.entries(d.cost)
-              .map(([t, n]) => icon(t) + n)
+              .map(
+                ([t, n]) =>
+                  '<span data-mana="' + t + '">' + icon(t) + n + "</span>",
+              )
               .join("") +
             "</span>";
-          b.onclick = (e) => {
-            inspect(i, id);
-            if (!e.detail && !busy && !i && !blocked(s, id)) {
-              if (d.target === "none") $("#cast").focus();
-              else cells[0].focus();
-            }
-          };
+          b.querySelectorAll("img").forEach((img) =>
+            img.removeAttribute("title"),
+          );
+          bindSpell(b, i, id);
           return b;
         }),
       );
@@ -359,7 +417,7 @@ async function duel(campaign) {
       const id = b.dataset.spell,
         d = spells[id],
         reason = blocked(s, id, i);
-      b.title = [
+      const label = [
         d.name,
         Object.entries(d.cost)
           .map(([t, n]) => n + " " + labels[t])
@@ -369,8 +427,30 @@ async function duel(campaign) {
       ]
         .filter(Boolean)
         .join(" · ");
-      b.setAttribute("aria-label", b.title);
-      b.classList.toggle("charged", !reason || reason === "Waiting for turn");
+      b.setAttribute("aria-label", label);
+      for (const cost of b.querySelectorAll("[data-mana]")) {
+        const t = cost.dataset.mana;
+        cost.classList.toggle("short", f[t] < d.cost[t]);
+      }
+      const charged = !reason || reason === "Waiting for turn";
+      if (
+        s.phase === "ready" &&
+        !i &&
+        charged &&
+        b.dataset.ready === "false" &&
+        motion()
+      ) {
+        b.animate(
+          [
+            { filter: "brightness(1)" },
+            { filter: "brightness(1.95) drop-shadow(0 0 5px #ffe48c)" },
+            { filter: "brightness(1)" },
+          ],
+          { duration: 540 },
+        );
+      }
+      if (s.phase === "ready") b.dataset.ready = charged;
+      b.classList.toggle("charged", charged);
       b.classList.toggle(
         "casting",
         casting?.side === i && casting.spell === id,
@@ -378,18 +458,8 @@ async function duel(campaign) {
       b.setAttribute("aria-pressed", focus?.side === i && focus.spell === id);
     }
   }
-  $("#cancel").onclick = () => {
-    dismiss();
-    view();
-  };
-  $("#cast").onclick = () => {
-    if (focus && !focus.side) play({ spell: focus.spell, target: null });
-  };
   window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !$("dialog[open]")) {
-      dismiss();
-      view();
-    }
+    if (e.key === "Escape" && !$("dialog[open]")) cancelSelection();
   });
   function aiming() {
     return (
@@ -401,18 +471,17 @@ async function duel(campaign) {
   }
   cells.forEach((b, i) => {
     b.onpointerenter = b.onfocus = () => {
-      if (aiming())
-        cells.forEach((x, j) =>
-          x.classList.toggle(
-            "aim",
-            spells[focus.spell].target === "row"
+      if (!aiming()) return;
+      tip.hide();
+      cells.forEach((x, j) =>
+        x.classList.toggle(
+          "aim",
+          x.classList.contains("eligible") &&
+            (spells[focus.spell].target === "row"
               ? i >> 3 === j >> 3
-              : i === j &&
-                  (spells[focus.spell].target === "gem"
-                    ? "RBGY".includes(s.board[i])
-                    : s.board[i] === "S"),
-          ),
-        );
+              : i === j),
+        ),
+      );
     };
   });
   function view(hit = -1) {
@@ -841,6 +910,17 @@ async function duel(campaign) {
     if (spell) {
       casting = { side: s.actor, spell, target };
       view();
+      if (motion()) {
+        panels[s.actor]
+          .querySelector('[data-spell="' + spell + '"]')
+          ?.animate(
+            [{ filter: "brightness(2.6)" }, { filter: "brightness(1)" }],
+            { duration: 210 },
+          );
+        if (!s.actor)
+          await new Promise((done) => setTimeout(done, 85 / +speed.value));
+        if (stamp !== epoch) return;
+      }
       const aim = spells[spell].target;
       cells.forEach((b, i) =>
         b.classList.toggle(
@@ -887,6 +967,7 @@ async function duel(campaign) {
   function select(i) {
     if (busy || s.actor || s.phase !== "ready") return;
     if (aiming()) {
+      if (!cells[i].classList.contains("eligible")) return cancelSelection();
       play({
         spell: focus.spell,
         target: spells[focus.spell].target === "row" ? i >> 3 : i,

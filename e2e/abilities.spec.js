@@ -50,17 +50,17 @@ for (const spell of ["smite", "aegis", "lay_hands", "judgment"]) {
     if (row) {
       await b.tap();
       await expect(p.locator("#detail")).toContainText("Select a row");
-      await p.click("#cancel");
+      await p.keyboard.press("Escape");
       expect(await exported(p)).toEqual(s);
       await p.keyboard.press("Escape");
       await b.tap();
       await cell(p, 33).tap();
     } else {
-      await b.press("Enter");
-      await expect(p.locator("#detail")).toContainText(
+      await b.focus();
+      await expect(p.locator("#spell-tip")).toContainText(
         spells[spell].description,
       );
-      await expect(p.locator("#cast")).toBeFocused();
+      await expect(b).toBeFocused();
       await p.keyboard.press("Enter");
     }
     const action = { spell, target: row ? 4 : null };
@@ -119,8 +119,8 @@ test("edit a trial opponent, resume a paid cast and reject corrupt data", async 
 }) => {
   await p.goto("/?seed=2&paused&speed=0");
   await button(p, "smite").click();
-  await expect(p.locator("#detail")).toContainText("Need more mana");
-  await expect(p.locator("#cast")).toBeHidden();
+  await expect(p.locator("#spell-tip")).toContainText("Need more mana");
+  await expect(p.locator("#cast,#cancel")).toHaveCount(0);
   await p.click("#debug");
   await p.selectOption("#enemy", "sentinel");
   await p.fill("#f0Y", "6");
@@ -132,7 +132,6 @@ test("edit a trial opponent, resume a paid cast and reject corrupt data", async 
   );
   await p.keyboard.press("Escape");
   await button(p, "smite").first().click();
-  await p.click("#cast");
   const paid = await exported(p);
   expect(paid.pending.spell).toBe("smite");
   expect(paid.fighters[0].Y).toBe(0);
@@ -167,8 +166,7 @@ test("default duel reaches a result with real mana collection, casts and restart
       if (a.spell) {
         casts++;
         await button(p, a.spell).click();
-        if (a.target === null) await p.click("#cast");
-        else await cell(p, a.target * 8).click();
+        if (a.target !== null) await cell(p, a.target * 8).click();
       } else {
         await cell(p, a.a).click();
         await cell(p, a.c).click();
@@ -209,7 +207,6 @@ test("portrait badge pulses on application and supports mouse and keyboard inspe
   Object.assign(s.fighters[0], spells.aegis.cost);
   await load(p, s, "delay=60000");
   await button(p, "aegis").click();
-  await p.click("#cast");
   const badge = p.locator(".badge.buff"),
     tip = badge.getByRole("tooltip");
   await expect(badge).toBeVisible();
@@ -229,3 +226,66 @@ test("portrait badge pulses on application and supports mouse and keyboard inspe
   await expect(tip).toBeHidden();
   await expect(p.locator("#turn")).toHaveText("Turn 2");
 });
+
+test("mouse on a touch laptop inspects both books and casts in one click", async ({
+  page: p,
+}) => {
+  const s = equip(start(2, 40));
+  s.fighters[0].Y = 6;
+  s.fighters[1].statuses.aegis = 2;
+  await load(p, s);
+  const tip = p.locator("#spell-tip"),
+    smite = button(p, "smite").first();
+  await expect(p.locator(".book [title], #cast, #cancel")).toHaveCount(0);
+  const enemy = p.locator(".book").last().locator("[data-spell]").first();
+  await enemy.hover();
+  await expect(tip).toContainText("Enemy spell");
+  await enemy.click();
+  await button(p, "aegis").first().hover();
+  await expect(tip.locator(".short")).toHaveCount(2);
+  await expect(tip).toContainText("Need more mana");
+  await smite.hover();
+  await expect(tip).toContainText("Smite · Attack");
+  await expect(tip).toContainText("6 Air");
+  await expect(tip).toContainText("HP lost: 3");
+  await expect(tip).toContainText("Click to cast");
+  await check(p, s);
+  await smite.click();
+  await expect(tip).toBeHidden();
+  await expect(p.locator(".life span").last()).toHaveText("37 / 40");
+});
+
+for (const reduced of [false, true])
+  test(
+    "ready shimmer follows motion preference · reduced " + reduced,
+    async ({ page: p }) => {
+      await p.emulateMedia({
+        reducedMotion: reduced ? "reduce" : "no-preference",
+      });
+      const s = equip(start(2, 40));
+      s.fighters[0].Y = 3;
+      await load(p, s, "delay=60000");
+      const smite = button(p, "smite").first();
+      await expect(smite).toHaveAttribute("data-ready", "false");
+      await smite.evaluate((b) => {
+        const observer = new MutationObserver(() => {
+          if (b.dataset.ready === "true") {
+            b.dataset.shimmer = String(
+              b
+                .getAnimations()
+                .some((a) => a.effect.getTiming().duration === 540),
+            );
+            observer.disconnect();
+          }
+        });
+        observer.observe(b, {
+          attributes: true,
+          attributeFilter: ["data-ready"],
+        });
+      });
+      await cell(p, 12).click();
+      await cell(p, 13).click();
+      await expect(smite).toHaveAttribute("data-shimmer", String(!reduced));
+      await expect(smite).toHaveClass(/charged/);
+    },
+  );

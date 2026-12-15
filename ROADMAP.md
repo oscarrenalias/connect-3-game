@@ -62,6 +62,10 @@
 | 8.7 | Ordinary foes acquire traits on +1. Bosses gain traits and elites gain armour from +2. |
 | 8.8 | [Multi-ascent simulation](docs/design/m8-balance.md), save round trips, mobile and desktop checks. |
 
+## M8 combat polish (#114)
+
+Inspect both spellbooks in combat. Cast directly with a mouse or keyboard, confirm by tapping the same spell on touchscreens and select board targets without a separate confirmation.
+
 ## Delivery order after M8
 
 Keep milestone numbers stable. **M10 sound effects, ambient music and combat audio** comes first. **M9 character specialisations, passive skills and build customisation** follows. Later proposals include M11 environments and M12 achievements, bestiary and collection tracking.
