@@ -195,18 +195,13 @@ body.combat {
   --out: 9px;
 }
 .combat #status,
-.combat #magic,
-.combat footer {
+.combat #magic {
   background-color: #0d0b09dc;
   text-shadow: 0 1px 2px black;
 }
 .combat #magic {
   padding: 4px 8px;
   min-height: 32px;
-}
-.combat footer {
-  padding: 0 9px;
-  margin-top: 5px;
 }
 #arena .badge {
   background: linear-gradient(#241f19, #0e0b0b);
@@ -508,9 +503,6 @@ body.combat {
   #board:after {
     --trim: 23px;
     --out: 6px;
-  }
-  .combat footer {
-    padding: 0 2px;
   }
   .combat #magic {
     font-size: 12px;

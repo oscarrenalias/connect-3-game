@@ -19,6 +19,11 @@ test("compare board, portrait and HUD visual baselines", async ({
     );
     const cells = page.locator("#cells button");
     await expect(cells).toHaveCount(64);
+    await expect(page.locator("footer, #turn")).toHaveCount(0);
+    await expect(
+      page.getByText("Swap adjacent tiles · Match skulls to strike"),
+    ).toHaveCount(0);
+    await expect(page.locator("#debug")).toBeVisible();
     if (name === "selected") await cells.first().click();
     if (name === "win" || name === "chain") {
       const m = choose(scenario(name, 1));

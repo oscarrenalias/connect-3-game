@@ -180,7 +180,7 @@ test("animated swap and restart cancel stale opponent", async ({ page: p }) => {
   await check(p, settle(submit(start(), m.a, m.c).state).state);
   await p.click("#restart");
   await p.click("#full");
-  await expect(p.locator("#turn")).toHaveText("Turn 1");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "1");
   await expect(p.locator(".damage")).toHaveCount(0);
 });
 test("fixture recovery and gallery", async ({ page: p }) => {
@@ -217,7 +217,10 @@ test("complete a multi-turn touch duel and play back every action", async ({
   for (let i = 0; i < 100 && s.phase === "ready"; i++) {
     const m = choose(s);
     if (s.actor === 0) {
-      await expect(p.locator("#turn")).toHaveText("Turn " + s.turn);
+      await expect(p.locator("#board")).toHaveAttribute(
+        "data-turn",
+        String(s.turn),
+      );
       await cell(p, m.a).tap();
       await cell(p, m.c).tap();
     }
@@ -334,7 +337,7 @@ test("a real deadlock announces one shuffle before handing over the same rewards
   await expect(p.locator("#board")).toHaveAttribute("data-phase", "busy");
   await expect(notice).toHaveCount(0);
   await check(p, expected.state);
-  await expect(p.locator("#turn")).toHaveText("Turn 2");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
   await p.click("#journal");
   await expect(
     p.locator("#entries li").filter({ hasText: "Board reshuffled" }),

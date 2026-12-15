@@ -105,10 +105,10 @@ try {
     await expect(
       page.locator("article").nth(side).locator(".book button"),
     ).toHaveCount(4);
-  await expect(page.locator("#turn")).toHaveText("Turn 1");
+  await expect(page.locator("#board")).toHaveAttribute("data-turn", "1");
   await cells.nth(9).click();
   await cells.nth(10).click();
-  await expect(page.locator("#turn")).toHaveText("Turn 2");
+  await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
   await expect(page.locator("#board")).toHaveAttribute("data-phase", "ready");
   await expect(page.locator("#arena img.portrait")).toHaveCount(2);
   await expect(page.locator("#arena .stat img.icon")).toHaveCount(12);

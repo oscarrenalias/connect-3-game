@@ -98,7 +98,7 @@ for (const [id, stats, label] of [
         window.changed = false;
         function watch() {
           if (canvas.toDataURL() !== image) window.changed = true;
-          if (document.querySelector("#turn").textContent === "Turn 1")
+          if (document.querySelector("#board").dataset.turn === "1")
             requestAnimationFrame(watch);
         }
         watch();
@@ -112,7 +112,7 @@ for (const [id, stats, label] of [
         .locator(".face .restoration");
       await expect(feedback).toHaveText(label);
       await expect(feedback).toBeVisible();
-      await expect(p.locator("#turn")).toHaveText("Turn 2");
+      await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
       expect(await p.evaluate(() => window.changed)).toBe(false);
       expect(await bounds()).toEqual(before);
       await p.click("#debug");
@@ -438,7 +438,7 @@ test("Gauntlet touch navigation, isolated save and encounter art", async ({
   await p.locator("#restart").tap();
   await p.locator("#leave").tap();
   await p.getByText("The Gauntlet", { exact: true }).tap();
-  await expect(p.locator("#turn")).toHaveText("Turn 1");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "1");
   expect(
     await p.evaluate(() => localStorage.getItem("wardens-hall.v1")),
   ).toBeNull();
@@ -644,7 +644,9 @@ test("live spell, poison tick and shield break render in order without changing 
   await p
     .locator('article:first-child [data-spell][aria-pressed="true"]')
     .tap();
-  await expect(p.locator("#turn")).toHaveText("Turn 2", { timeout: 20000 });
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "2", {
+    timeout: 20000,
+  });
   expect(await p.evaluate(() => window.cues)).toEqual([
     "holy",
     "tick",
@@ -689,6 +691,7 @@ test("touch preview stays in bounds, switches safely and confirms only the selec
   await open(p, s, "delay=60000&speed=0");
   const b = p.locator("[data-spell=smite]").first(),
     tip = p.locator("#spell-tip");
+  await expect(p.locator("footer, #turn")).toHaveCount(0);
   await b.tap();
   await expect(tip).toContainText("Tap again to cast");
   await expect(tip).toContainText("Total damage: 7 (5 + 2 Sorcery)");

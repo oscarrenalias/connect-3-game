@@ -27,7 +27,6 @@ main {
   padding: 10px 0;
 }
 header,
-footer,
 #status,
 .resources,
 .life,
@@ -83,7 +82,7 @@ button:disabled {
   opacity: 0.5;
 }
 header button,
-footer button {
+#debug {
   background: transparent;
   color: var(--gold);
   border: 0;
@@ -247,7 +246,9 @@ canvas,
     inset 0 0 18px #ffc56055;
   outline: none;
 }
-footer {
+#hint:not(:empty) {
+  display: block;
+  text-align: center;
   padding-top: 12px;
   font-size: 14px;
   color: #c1ae92;
@@ -375,20 +376,13 @@ a {
     height: 9px;
   }
   header button,
-  footer button {
+  #debug {
     padding: 4px;
     font-size: 12px;
   }
   h1 {
     font-size: 12px;
     letter-spacing: 0.04em;
-  }
-  footer {
-    font-size: 11px;
-    gap: 12px;
-  }
-  #hint {
-    text-align: center;
   }
 }
 .damage {

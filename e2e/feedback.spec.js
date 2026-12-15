@@ -94,7 +94,7 @@ test("a five-match and a Warden bonus are announced once each", async ({
     ).observe(status, { childList: true });
   });
   await swap(p, choose(start(9)));
-  await expect(p.locator("#turn")).toHaveText("Turn 4");
+  await expect(p.locator("#board")).toHaveAttribute("data-turn", "4");
   expect(
     await p.evaluate(() =>
       window.turnLabels.filter(
