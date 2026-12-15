@@ -42,7 +42,8 @@ async function probeAudio(page) {
         probe.maxVoices = Math.max(probe.maxVoices, active.size);
         current = this;
         probe.loops.push({
-          duration: this.buffer.duration,
+          duration: (this.loopEnd || this.buffer.duration) - this.loopStart,
+          loopStart: this.loopStart,
           offset,
           start: Math.max(when, this.context.currentTime),
         });
@@ -196,8 +197,8 @@ test("sampler crosses all six loop joins and plays Eclipse over the selected Kee
     await expect(status).toHaveText(name + " · looping");
     await join.click();
     await expect(status).toHaveText(name + " · looping");
-    const [{ offset, start }] = (await loops(page)).slice(-1);
-    expect(offset).toBeCloseTo(duration - 2, 2);
+    const [{ loopStart, offset, start }] = (await loops(page)).slice(-1);
+    expect(offset - loopStart).toBeCloseTo(duration - 2, 2);
     await expect
       .poll(() => page.evaluate(() => window.musicProbe.time()))
       .toBeGreaterThan(start + 2.06);

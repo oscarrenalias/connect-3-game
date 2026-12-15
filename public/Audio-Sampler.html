@@ -105,7 +105,9 @@
         color: #d3bfa4;
         font-size: 0.85rem;
       }
-      #review-join { margin-top: 12px; }
+      #review-join {
+        margin-top: 12px;
+      }
       #playback {
         margin: 14px 0 0;
         color: #efd2a5;
@@ -117,8 +119,8 @@
     <main>
       <h1>Audio sampler</h1>
       <p>
-        Audition the Gauntlet tracks at the game’s default mix. Play a loop, then layer
-        effects over it.
+        Audition the Gauntlet tracks at the game’s default mix. Play a loop,
+        then layer effects over it.
       </p>
       <section aria-labelledby="mix-title">
         <h2 id="mix-title">Mix</h2>
@@ -147,7 +149,9 @@
       <section aria-labelledby="biome-title">
         <h2 id="biome-title">Biome combat loops</h2>
         <div class="grid music-options" id="biomes"></div>
-        <button id="review-join" type="button" disabled>Preview loop join</button>
+        <button id="review-join" type="button" disabled>
+          Preview loop join
+        </button>
       </section>
       <section aria-labelledby="sequence-title">
         <h2 id="sequence-title">Listen in context</h2>
@@ -249,13 +253,58 @@
             [28.5, 62],
           ],
         },
-        village: { label: "Ashen Village", description: "Town in Ruins Loop · Brandon Morris" },
-        blackwood: { label: "Blackwood", description: "Iremos Forest Theme Loop · beardalaxy" },
-        cemetery: { label: "Forgotten Cemetery", description: "Kokopelli’s Graveyard Theme · Cleyton Kauffman" },
-        abbey: { label: "Sunken Abbey", description: "Cathedral in the Forest · congusbongus" },
-        pass: { label: "Frozen Pass", description: "Beyond the Frozen Veil · Synth-thetic" },
-        keep: { label: "Obsidian Keep", description: "Inside the Overlord’s Domain · KarateStudios" },
+        village: {
+          label: "Ashen Village",
+          description: "Town in Ruins Loop · Brandon Morris",
+        },
+        blackwood: {
+          label: "Blackwood",
+          description: "Iremos Forest Theme Loop · beardalaxy",
+        },
+        cemetery: {
+          label: "Forgotten Cemetery",
+          description: "Kokopelli’s Graveyard Theme · Cleyton Kauffman",
+        },
+        abbey: {
+          label: "Sunken Abbey",
+          description: "Cathedral in the Forest · congusbongus",
+        },
+        pass: {
+          label: "Frozen Pass",
+          description: "Beyond the Frozen Veil · Synth-thetic",
+        },
+        keep: {
+          label: "Obsidian Keep",
+          description: "Inside the Overlord’s Domain · KarateStudios",
+        },
       };
+
+      const trackTiming = {
+        village: [2155388, 44100, 2156544],
+        blackwood: [1129472, 44100, 1131264],
+        cemetery: [3809964, 44100, 3811968],
+        abbey: [6040568, 44100, 6042240],
+        pass: [6826598, 48000, 6827904],
+        keep: [1994400, 48000, 1996416],
+      };
+
+      function loopSource(audio, buffer, timing) {
+        const source = audio.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true;
+        if (timing) {
+          const [frames, rate, encodedFrames] = timing;
+          // Some Web Audio decoders retain both the LAME delay and the end padding.
+          const decodedFullFile =
+            buffer.duration >= encodedFrames / rate - 2 / buffer.sampleRate;
+          source.loopStart = decodedFullFile ? 1105 / rate : 0;
+          source.loopEnd = Math.min(
+            buffer.duration,
+            source.loopStart + frames / rate,
+          );
+        }
+        return source;
+      }
 
       const $ = (id) => document.getElementById(id);
       const status = $("playback");
@@ -478,14 +527,17 @@
 
       async function renderTrack(id) {
         if (id !== "hall") {
-          const response = await fetch(new URL("./music/" + id + ".mp3", location.href));
+          const response = await fetch(
+            new URL("./music/" + id + ".mp3", location.href),
+          );
           if (!response.ok) throw Error("Missing music file");
           return audio.decodeAudioData(await response.arrayBuffer());
         }
         const rate = 24000;
         const beat = 60 / score.hall.bpm;
         const frames = Math.round(32 * beat * rate);
-        const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const Offline =
+          window.OfflineAudioContext || window.webkitOfflineAudioContext;
         const ctx = new Offline(1, frames + 3 * rate, rate);
         const out = ctx.createGain();
         out.gain.value = 0.8;
@@ -509,7 +561,8 @@
       }
 
       function updateTrackButtons() {
-        $("review-join").disabled = !activeMusic || activeMusic.id !== selectedTrack;
+        $("review-join").disabled =
+          !activeMusic || activeMusic.id !== selectedTrack;
         for (const button of document.querySelectorAll("button[data-track]")) {
           button.setAttribute(
             "aria-pressed",
@@ -546,16 +599,22 @@
           if (request !== musicRequest) return false;
           const now = audio.currentTime;
 
-          const source = audio.createBufferSource();
+          const source = loopSource(audio, buffer, trackTiming[id]);
           const gain = audio.createGain();
-          source.buffer = buffer;
-          source.loop = true;
           gain.gain.setValueAtTime(0, now);
           gain.gain.linearRampToValueAtTime(1, now + 0.47);
           source.connect(gain).connect(musicGain);
           source.onended = () => gain.disconnect();
           activeMusic = { id, source, gain };
-          source.start(now, reviewJoin ? Math.max(0, buffer.duration - 2) : 0);
+          source.start(
+            now,
+            reviewJoin
+              ? Math.max(
+                  source.loopStart,
+                  (source.loopEnd || buffer.duration) - 2,
+                )
+              : source.loopStart,
+          );
           updateTrackButtons();
           describePlayback();
           return true;
@@ -673,11 +732,11 @@
           if (request !== effectRequest) return;
           releaseAudition();
           restoreMusic();
-          if (
-            withMusic &&
-            (!activeMusic || activeMusic.id === "hall")
-          ) {
-            const track = selectedTrack && selectedTrack !== "hall" ? selectedTrack : "keep";
+          if (withMusic && (!activeMusic || activeMusic.id === "hall")) {
+            const track =
+              selectedTrack && selectedTrack !== "hall"
+                ? selectedTrack
+                : "keep";
             if (!(await playTrack(track))) return;
           }
           if (request !== effectRequest) return;

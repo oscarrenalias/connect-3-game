@@ -1,3 +1,4 @@
+import { loopSource } from "./audio-loop.js";
 import { boardCue, renderHall } from "./audio-score.js";
 import "./audio.css";
 
@@ -20,6 +21,15 @@ const biomeTracks = {
   "The Frozen Pass": "pass",
   "The Obsidian Keep": "keep",
   "The Hollow Throne": "keep",
+};
+
+const trackTiming = {
+  village: [2155388, 44100, 2156544],
+  blackwood: [1129472, 44100, 1131264],
+  cemetery: [3809964, 44100, 3811968],
+  abbey: [6040568, 44100, 6042240],
+  pass: [6826598, 48000, 6827904],
+  keep: [1994400, 48000, 1996416],
 };
 
 let audio, master, music, effects, resuming;
@@ -76,11 +86,9 @@ function syncMusic() {
       audio.state !== "running"
     )
       return;
-    const source = audio.createBufferSource();
-    source.buffer = buffer;
-    source.loop = true;
+    const source = loopSource(audio, buffer, trackTiming[id]);
     source.connect(music);
-    source.start();
+    source.start(0, source.loopStart);
     playing = { id, source };
   });
 }

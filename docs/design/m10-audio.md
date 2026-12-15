@@ -15,7 +15,7 @@ Each recording below is available under [CC0 1.0](https://creativecommons.org/pu
 | Frozen Pass | Beyond the Frozen Veil · Synth-thetic | `Beyond the Frozen Veil (Loop).flac` | +3.5 dB | `pass.mp3` | [OpenGameArt](https://opengameart.org/content/beyond-the-frozen-veil) |
 | Obsidian Keep | Inside the Overlord’s Domain · KarateStudios | `Creepy Dungeon.flac` | −7.1 dB | `keep.mp3` | [OpenGameArt](https://opengameart.org/content/inside-the-overlords-domain) |
 
-The encoded tracks measure −19.4 to −19.5 LUFS integrated. Ashen Village measures −6.6 dBTP after encoding. Each decoded MP3 has the same sample count as its source at the native sample rate.
+The encoded tracks measure −19.4 to −19.5 LUFS integrated. Ashen Village measures −6.6 dBTP after encoding. Each loop retains its source length. The player supplies explicit loop bounds for Web Audio decoders that expose the LAME encoder delay and end padding.
 
 ## Audition
 
