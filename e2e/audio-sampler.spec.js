@@ -45,6 +45,11 @@ async function observeOutput(page) {
           const samples = source.buffer.getChannelData(0);
           return {
             duration: source.buffer.duration,
+            fingerprint: Array.from({ length: 64 }, (_, i) =>
+              Math.round(
+                10000 * samples[Math.floor((i * samples.length) / 64)],
+              ),
+            ).join(","),
             seam: Math.abs(samples.at(-1) - samples[0]),
             stopping,
           };
@@ -139,6 +144,46 @@ test("loop drafts crossfade, keep a continuous seam and play under the Eclipse d
   );
   await page.getByRole("button", { name: "Combat", exact: true }).click();
   await expect(status).toHaveText("Ready");
+});
+
+test("the six regional battles have distinct offline loops and Eclipse keeps the selected region", async ({
+  page,
+  context,
+}) => {
+  await observeOutput(page);
+  await context.setOffline(true);
+  await page.goto(sampler);
+  const status = page.getByRole("status");
+  const region = page.getByRole("region", { name: "Biome combat loops" });
+  const peak = () => page.evaluate(() => window.samplerOutput.peak());
+  const selection = [
+    "Ashen Village",
+    "Blackwood",
+    "Forgotten Cemetery",
+    "Sunken Abbey",
+    "Frozen Pass",
+    "Obsidian Keep",
+  ];
+  await expect(region.getByRole("button")).toHaveCount(selection.length);
+  for (const name of selection) {
+    await region.getByRole("button", { name, exact: true }).click();
+    await expect(status).toHaveText(name + " · looping");
+    await expect(region.getByRole("button", { pressed: true })).toHaveCount(1);
+    await expect.poll(peak).toBeGreaterThan(0.002);
+  }
+  await page.getByRole("button", { name: "Eclipse over music" }).click();
+  await expect(status).toHaveText(
+    "Obsidian Keep · looping / Eclipse over music",
+  );
+  const loops = await page.evaluate(() => window.samplerOutput.loops());
+  expect(loops).toHaveLength(selection.length);
+  expect(new Set(loops.map(({ fingerprint }) => fingerprint)).size).toBe(
+    selection.length,
+  );
+  for (const { seam } of loops) expect(seam).toBeLessThan(0.015);
+  await page.getByRole("button", { name: "Gauntlet map", exact: true }).click();
+  await expect(status).toHaveText("Gauntlet map · looping");
+  await expect(region.getByRole("button", { pressed: true })).toHaveCount(0);
 });
 
 test.describe("phone sampler", () => {

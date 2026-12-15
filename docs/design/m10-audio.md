@@ -1,16 +1,31 @@
 # M10 audio direction · The Warden’s Hall
 
-The [art direction](../../ART_DIRECTION.md) uses slate, worn steel, engraved brass and cathedral shadows. The audio equivalent is restrained medieval gothic. Give the board dry, physical sounds, use resonance for magic and leave room for silence. These are starting choices for listening review. The [roadmap](../../ROADMAP.md#m10-audio) defines the later game integration.
+The [art direction](../../ART_DIRECTION.md) uses slate, worn steel, engraved brass and cathedral shadows. Give the board dry, physical sounds and use resonance for magic. Give the score three distinct jobs. The Hall welcomes the player back, the map prepares them for danger, and combat carries the strangeness of the duel. The [roadmap](../../ROADMAP.md#m10-audio) defines the later game integration.
 
-## Music
+## Scene music
 
-| Scene | Tone and palette | First sampler draft |
+| Scene | Direction | Sampler loop |
 | --- | --- | --- |
-| The Hall | Warm and unhurried. A small plucked-string motif over bowed bass. | Eight bars at 72 BPM, approximately 27 seconds. |
-| Gauntlet map | Watchful and spacious. Leave more silence around the shared motif, with a low drone and an occasional distant bell. | Eight bars at 72 BPM, approximately 27 seconds. |
-| Combat | Low strings and a soft frame drum. Keep the pulse steady and leave space for the board and spells. | Eight bars at 88 BPM, approximately 22 seconds. |
+| The Hall | Warm, unhurried plucked strings and bowed bass. Use this as the reference for a place to rest. | Original draft at 72 BPM, approximately 27 seconds. |
+| Gauntlet map | A soldier preparing for battle. Use a steady march, firm drums, a low-string ostinato and a measured horn call. Let the second half build resolve before returning to the downbeat. | New composition at 94 BPM, approximately 20 seconds. |
+| Combat | Ethereal and active. Layer wordless voices, moving glass-like figures and a deep pulse. Harmonic changes and swells carry the intensity. Leave transients for the board and spells. | New composition at 84 BPM, approximately 23 seconds. |
 
-The three drafts share a motif. Keep their joins smooth and fade across scene changes. Avoid persistent high layers, busy percussion and large orchestral swells. Audition each loop into its second pass and switch from map to combat while the music is playing.
+The three scenes have distinct themes, tempos and instrumentation. Fade across scene changes. Audition each loop into its second pass and switch from map to battle while the music is playing.
+
+## Biome combat music
+
+Give all six Gauntlet biomes a distinct combat arrangement. Share the ethereal sound palette so they belong to the same score. Change the harmony, pacing and featured instrument so the region can be recognised by ear. For the first pass, the map uses one preparation theme across the route. Revisit regional map music after the battle arrangements have been heard in context.
+
+| Biome | Featured sound | Musical shape |
+| --- | --- | --- |
+| Ashen Village | Ember-like plucked strings over a bowed drone | Minor-key descent with a cracked percussive edge |
+| Blackwood | Airy flute and wooden knocks | The quickest regional arrangement, with accents off the beat |
+| Forgotten Cemetery | Low tolling bells | Slow chromatic bass and long spaces between strikes |
+| Sunken Abbey | Call-and-response voices | Overlapping chant phrases and long stone-room reflections |
+| Frozen Pass | High, glassy chimes and wind | Open fifths and faster, widely spaced figures |
+| Obsidian Keep | Low voices, horns and iron strikes | Dissonant harmony and a heavy pulse, with room for Eclipse |
+
+The default **Combat** loop is a reference for the overall battle style. **Eclipse over music** keeps the selected regional combat loop when one is playing, so the boss cue can be judged against the Keep arrangement.
 
 ## Sound effects
 
@@ -25,13 +40,13 @@ The three drafts share a motif. Keep their joins smooth and fade across scene ch
 
 Start with independent music and effects controls and a global mute. Keep repeated board cues short. Judge the mix with combat music under a cascade and Eclipse. Stop or replace an audition cleanly so queued cues do not overlap an unrelated preview.
 
-## First listening pass
+## Listening pass
 
 Open [Audio-Sampler.html](../../public/Audio-Sampler.html) directly in a browser. Use GitHub’s download control to save the HTML first. The page synthesises the original sounds and scores locally using Web Audio and needs no asset downloads. It starts with music at 52% and effects at 68%, and remembers the mix where browser storage is available.
 
-1. Compare A and B for swap, match and extra turn. A starts from the physical palette. B introduces more resonance. Record the preferred take separately for each cue.
-2. Run **Cascade** and **Short encounter**, first alone and then over the combat track. Check whether each cue is still clear and whether the fourth wave sounds comfortable.
-3. Play the three loops through their loop points and switch from the map to combat. Run **Eclipse over music** and listen for the dip before the strike.
+1. Compare **The Hall**, **Gauntlet map** and **Combat**. Check whether the map feels like preparation and the battle feels ethereal with enough momentum to sustain a duel.
+2. Compare **Blackwood**, **Sunken Abbey** and **Obsidian Keep** first to hear the widest changes in pace and instrumentation. Listen to the other three against the default combat loop. Run **Eclipse over music** with the Keep selected.
+3. Compare A and B for swap, match and extra turn. Run **Cascade** and **Short encounter**, first alone and then over a combat track. Check whether each cue is still clear and whether the fourth wave sounds comfortable.
 4. Repeat on headphones and a phone speaker. Check that the first tap plays audio, that mute and stop work, and that healing, damage and Eclipse remain distinguishable.
 
-The first pass covers board and combat cues, three music drafts and the basic mix. Approve the palette, take choices and relative levels here before connecting audio to game events.
+Approve the scene themes, regional variations, effect takes and relative levels here before connecting audio to game events.

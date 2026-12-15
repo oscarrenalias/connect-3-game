@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Added a standalone audio sampler for review, with three music loops, board and combat effects, and separate volume controls. See the [audio direction](docs/design/m10-audio.md).
+- Added a standalone audio sampler for review, with three scene themes, six regional combat loops, board and combat effects, and separate volume controls. See the [audio direction](docs/design/m10-audio.md).
 
 - Removed the turn counter and permanent swap instructions below the board. The active fighter, extra turns and encounter warnings remain visible.
 

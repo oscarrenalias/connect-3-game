@@ -60,7 +60,7 @@
       .grid {
         grid-template-columns: repeat(auto-fit, minmax(min(174px, 100%), 1fr));
       }
-      #music {
+      .music-options {
         grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
       }
       label {
@@ -141,7 +141,11 @@
       </section>
       <section aria-labelledby="music-title">
         <h2 id="music-title">Music loops</h2>
-        <div class="grid" id="music"></div>
+        <div class="grid music-options" id="music"></div>
+      </section>
+      <section aria-labelledby="biome-title">
+        <h2 id="biome-title">Biome combat loops</h2>
+        <div class="grid music-options" id="biomes"></div>
       </section>
       <section aria-labelledby="sequence-title">
         <h2 id="sequence-title">Listen in context</h2>
@@ -203,11 +207,11 @@
         ],
         boss: [
           "Eclipse over music",
-          "Hear the combat track drop under the bell and strike",
+          "Hear the current combat loop drop under the bell and strike",
           [[0, "eclipse"]],
         ],
       };
-      // Eight bars share a four-note motif, varied in rhythm and register.
+      // The Hall, map and combat use distinct scores. Regional battles share the combat sound palette.
       const score = {
         hall: {
           label: "The Hall",
@@ -245,64 +249,165 @@
         },
         map: {
           label: "Gauntlet map",
-          description: "Sparse strings, a drone and distant bells",
-          bpm: 72,
+          description: "Marching drums, low strings and a horn call",
+          bpm: 94,
           harmony: [
-            [50, 57, 64],
-            [50, 57, 65],
-            [46, 53, 60],
-            [48, 55, 62],
-            [50, 57, 64],
-            [43, 55, 62],
-            [46, 53, 65],
-            [45, 52, 62],
+            [43, 50, 58],
+            [43, 50, 57],
+            [39, 51, 58],
+            [41, 48, 57],
+            [43, 50, 58],
+            [46, 53, 62],
+            [44, 51, 60],
+            [38, 50, 57],
           ],
           melody: [
-            [0.5, 62],
-            [3, 65],
-            [6, 64],
-            [8, 57],
-            [12, 60],
-            [15, 62],
-            [17, 69],
-            [20, 65],
-            [24, 64],
-            [27.5, 57],
-            [30, 62],
+            [0, 55, 1.4],
+            [2, 55, 0.6],
+            [3, 58, 0.7],
+            [4, 57, 2.2],
+            [7, 50, 0.65],
+            [8, 55, 1.7],
+            [10, 58, 0.65],
+            [11, 60, 0.7],
+            [12, 57, 2.2],
+            [16, 55, 1.6],
+            [18, 58, 0.65],
+            [19, 62, 0.73],
+            [20, 65, 1.65],
+            [22.25, 62, 0.65],
+            [24, 60, 1.6],
+            [26, 58, 0.72],
+            [27, 55, 0.72],
+            [28, 57, 1.8],
+            [31, 50, 0.58],
           ],
         },
         battle: {
           label: "Combat",
-          description: "Low strings and a soft frame-drum pulse",
-          bpm: 88,
+          description: "Wordless voices, glass arpeggios and a deep pulse",
+          bpm: 84,
           harmony: [
-            [50, 57, 65],
-            [50, 57, 64],
-            [46, 53, 62],
-            [48, 55, 64],
-            [50, 57, 65],
-            [43, 55, 62],
-            [46, 53, 65],
-            [45, 57, 64],
+            [45, 64, 71],
+            [41, 60, 67],
+            [48, 67, 74],
+            [43, 65, 69],
+            [45, 64, 72],
+            [46, 65, 69],
+            [41, 64, 69],
+            [40, 62, 68],
           ],
-          melody: [
-            [0, 62],
-            [1, 65],
-            [2.5, 64],
-            [4, 57],
-            [8, 62],
-            [10, 65],
-            [13, 64],
-            [15, 60],
-            [16, 62],
-            [17, 65],
-            [18.5, 64],
-            [20, 57],
-            [24, 65],
-            [25.5, 62],
-            [28, 64],
-            [30, 57],
+          melody: [76, 79, 81, 74, 83, 81, 76, 71],
+          pattern: [0.45, 1.38, 2.34, 3.2],
+          accent: "glass",
+        },
+        village: {
+          label: "Ashen Village",
+          description: "Ember-like plucks over a bowed drone",
+          bpm: 78,
+          harmony: [
+            [45, 60, 64],
+            [45, 62, 67],
+            [41, 60, 69],
+            [43, 62, 67],
+            [45, 60, 64],
+            [48, 64, 67],
+            [41, 62, 69],
+            [40, 59, 68],
           ],
+          melody: [72, 74, 76, 74, 72, 79, 77, 71],
+          pattern: [0.7, 1.85, 3.32],
+          accent: "embers",
+        },
+        blackwood: {
+          label: "Blackwood",
+          description: "Uneven wooden rhythm and a breathy flute",
+          bpm: 99,
+          harmony: [
+            [47, 62, 66],
+            [48, 64, 67],
+            [47, 64, 69],
+            [45, 60, 65],
+            [47, 62, 66],
+            [50, 65, 69],
+            [48, 64, 67],
+            [46, 61, 66],
+          ],
+          melody: [78, 76, 81, 77, 74, 81, 79, 73],
+          pattern: [0.2, 1.18, 2.8, 3.56],
+          accent: "wood",
+        },
+        cemetery: {
+          label: "Forgotten Cemetery",
+          description: "Tolling bells over a slow chromatic bass",
+          bpm: 71,
+          harmony: [
+            [42, 57, 61],
+            [41, 56, 59],
+            [40, 55, 61],
+            [38, 57, 64],
+            [42, 57, 61],
+            [43, 58, 64],
+            [40, 55, 61],
+            [41, 59, 65],
+          ],
+          melody: [66, 65, 61, 64, 69, 70, 67, 65],
+          pattern: [0.65, 2.87],
+          accent: "toll",
+        },
+        abbey: {
+          label: "Sunken Abbey",
+          description: "Antiphonal voices and long stone-room reflections",
+          bpm: 75,
+          harmony: [
+            [48, 63, 67],
+            [44, 60, 67],
+            [46, 62, 65],
+            [43, 62, 68],
+            [48, 63, 70],
+            [41, 60, 68],
+            [44, 63, 67],
+            [43, 62, 71],
+          ],
+          melody: [75, 79, 77, 74, 82, 80, 75, 71],
+          pattern: [0.42, 2.5],
+          accent: "chant",
+        },
+        pass: {
+          label: "Frozen Pass",
+          description: "Glassy high chimes and wind through open fifths",
+          bpm: 90,
+          harmony: [
+            [40, 59, 66],
+            [43, 62, 69],
+            [45, 64, 71],
+            [38, 57, 64],
+            [40, 59, 66],
+            [47, 66, 73],
+            [45, 64, 71],
+            [42, 61, 68],
+          ],
+          melody: [83, 81, 88, 85, 83, 90, 88, 85],
+          pattern: [0.3, 1.35, 2.58, 3.35],
+          accent: "frost",
+        },
+        keep: {
+          label: "Obsidian Keep",
+          description: "Low voices, dissonant horns and iron strikes",
+          bpm: 87,
+          harmony: [
+            [38, 53, 61],
+            [39, 54, 60],
+            [36, 55, 62],
+            [37, 53, 58],
+            [38, 53, 61],
+            [34, 51, 57],
+            [36, 55, 62],
+            [37, 55, 64],
+          ],
+          melody: [61, 60, 67, 65, 73, 69, 67, 64],
+          pattern: [0.52, 1.7, 3.08],
+          accent: "iron",
         },
       };
 
@@ -512,73 +617,277 @@
         });
       }
 
-      async function renderTrack(id) {
-        const { bpm, harmony, melody } = score[id];
-        const beat = 60 / bpm;
-        const rate = 24000;
-        const frames = Math.round(32 * beat * rate);
-        const Offline =
-          window.OfflineAudioContext || window.webkitOfflineAudioContext;
-        const ctx = new Offline(1, frames + 3 * rate, rate);
-        const out = ctx.createGain();
-        out.gain.value = 0.8;
-        out.connect(ctx.destination);
-        const reflection = ctx.createDelay();
-        const wet = ctx.createGain();
-        reflection.delayTime.value = 0.19;
-        wet.gain.value = 0.16;
-        out.connect(reflection).connect(wet).connect(ctx.destination);
-
+      function arrangeHall(ctx, out, beat, { harmony, melody }) {
         for (const [bar, notes] of harmony.entries()) {
           const when = 4 * bar * beat;
           bow(ctx, out, when, pitch(notes[0] - 12), 0.15, 4.7 * beat);
           bow(ctx, out, when + 0.34 * beat, pitch(notes[1]), 0.056, 3.8 * beat);
-          if (id === "hall") {
-            pluck(ctx, out, when + 0.5 * beat, pitch(notes[1]), 0.098, 1.5);
-            pluck(ctx, out, when + 2.75 * beat, pitch(notes[2]), 0.067, 1.53);
-          }
-          if (id === "map" && bar % 2 === 1) {
-            bell(ctx, out, when + 3.1 * beat, pitch(notes[2] + 12), 0.04, 2.2);
-          }
-          if (id === "battle") {
-            for (const [offset, volume] of [
-              [0, 0.115],
-              [1.5, 0.056],
-              [2.5, 0.082],
-            ]) {
-              const hit = when + offset * beat;
-              tone(ctx, out, hit, { hz: 108, end: 49, length: 0.24, volume });
-              noise(ctx, out, hit, {
-                hz: 215,
-                length: 0.12,
-                volume: volume * 0.8,
-              });
-            }
-            bow(
-              ctx,
-              out,
-              when + 1.8 * beat,
-              pitch(notes[2] - 12),
-              0.06,
-              2.1 * beat,
-            );
-          }
+          pluck(ctx, out, when + 0.5 * beat, pitch(notes[1]), 0.098, 1.5);
+          pluck(ctx, out, when + 2.75 * beat, pitch(notes[2]), 0.067, 1.53);
         }
-
         for (const [offset, note] of melody) {
-          const when = beat * offset;
-          if (id === "battle")
-            bow(ctx, out, when, pitch(note - 12), 0.092, 1.12 * beat);
-          else
+          pluck(ctx, out, beat * offset, pitch(note), 0.19, 1.73);
+        }
+      }
+
+      function drum(ctx, out, when, volume) {
+        tone(ctx, out, when, { hz: 135, end: 49, length: 0.255, volume });
+        tone(ctx, out, when, {
+          hz: 190,
+          end: 83,
+          length: 0.128,
+          volume: volume * 0.25,
+        });
+        noise(ctx, out, when, { hz: 255, length: 0.15, volume: volume * 0.72 });
+      }
+
+      function horn(ctx, out, when, note, volume, length) {
+        const hz = pitch(note);
+        for (const [partial, gain] of [
+          [1, 0.59],
+          [2, 0.28],
+          [3, 0.1],
+          [4, 0.07],
+        ]) {
+          tone(ctx, out, when, {
+            hz: hz * partial,
+            length,
+            volume: volume * gain,
+            attack: Math.min(0.19, length * 0.27),
+            swell: true,
+            vibrato: 9,
+          });
+        }
+      }
+
+      function arrangeMap(ctx, out, beat, { harmony, melody }) {
+        for (const [bar, [root, fifth, upper]] of harmony.entries()) {
+          const when = 4 * bar * beat;
+          const weight = bar >= 4 ? 1.1 : 0.9;
+          bow(ctx, out, when, pitch(root - 12), 0.19, 4.28 * beat);
+          for (const [step, note] of [
+            root,
+            root,
+            fifth,
+            root,
+            upper,
+            fifth,
+            root,
+            fifth,
+          ].entries()) {
             pluck(
               ctx,
               out,
-              when,
+              when + step * 0.5 * beat,
               pitch(note),
-              id === "hall" ? 0.19 : 0.115,
-              1.73,
+              (step % 2 ? 0.09 : 0.15) * weight,
+              0.31,
             );
+          }
+          for (const [offset, strength] of [
+            [0, 0.31],
+            [1.5, 0.17],
+            [2, 0.26],
+            [3.5, 0.16],
+          ]) {
+            drum(ctx, out, when + offset * beat, strength * weight);
+          }
+          for (const [offset, strength] of [
+            [0.92, 0.23],
+            [2.74, 0.105],
+            [3, 0.29],
+            [3.44, 0.085],
+          ]) {
+            const hit = when + offset * beat;
+            noise(ctx, out, hit, {
+              hz: 1900,
+              length: 0.115,
+              volume: strength * weight,
+              q: 0.72,
+            });
+            noise(ctx, out, hit + 0.021, {
+              hz: 830,
+              length: 0.085,
+              volume: strength * 0.5,
+            });
+          }
         }
+        for (const [offset, note, length] of melody) {
+          horn(
+            ctx,
+            out,
+            offset * beat,
+            note,
+            offset >= 16 ? 0.37 : 0.29,
+            length * beat,
+          );
+        }
+      }
+
+      function voice(ctx, out, when, note, volume, length) {
+        const hz = pitch(note);
+        for (const [partial, gain] of [
+          [1, 0.56],
+          [2, 0.11],
+          [3, 0.24],
+          [4, 0.1],
+          [5, 0.05],
+        ]) {
+          tone(ctx, out, when, {
+            hz: hz * partial,
+            length,
+            volume: volume * gain,
+            attack: Math.min(length * 0.24, 0.38),
+            swell: true,
+            vibrato: 13,
+          });
+        }
+        tone(ctx, out, when + 0.054, {
+          hz: hz * 1.005,
+          length: length - 0.054,
+          volume: volume * 0.3,
+          attack: 0.32,
+          swell: true,
+          vibrato: 19,
+        });
+      }
+
+      const regionalVoices = {
+        glass(ctx, out, when, note, volume) {
+          bell(ctx, out, when, pitch(note), volume, 1.64);
+        },
+        embers(ctx, out, when, note, volume) {
+          pluck(ctx, out, when, pitch(note - 12), volume * 1.25, 0.79);
+          noise(ctx, out, when, {
+            hz: 1850,
+            length: 0.11,
+            volume: volume * 0.6,
+          });
+        },
+        wood(ctx, out, when, note, volume) {
+          tone(ctx, out, when, {
+            hz: pitch(note) * 0.993,
+            end: pitch(note),
+            length: 0.58,
+            volume,
+            attack: 0.09,
+            swell: true,
+            vibrato: 16,
+          });
+          noise(ctx, out, when, {
+            hz: 2550,
+            length: 0.33,
+            volume: volume * 0.68,
+            attack: 0.08,
+          });
+          tone(ctx, out, when + 0.05, {
+            hz: 520,
+            end: 330,
+            length: 0.061,
+            volume: volume * 0.42,
+            type: "triangle",
+          });
+        },
+        toll(ctx, out, when, note, volume) {
+          bell(ctx, out, when, pitch(note - 12), volume * 1.35, 2.68);
+        },
+        chant(ctx, out, when, note, volume) {
+          voice(ctx, out, when, note - 12, volume * 1.48, 1.98);
+        },
+        frost(ctx, out, when, note, volume) {
+          bell(ctx, out, when, pitch(note), volume * 0.63, 1.88);
+          noise(ctx, out, when, {
+            hz: 3200,
+            length: 0.72,
+            volume: volume * 0.39,
+            attack: 0.25,
+          });
+        },
+        iron(ctx, out, when, note, volume) {
+          horn(ctx, out, when, note - 12, volume * 1.43, 0.85);
+          bell(ctx, out, when, pitch(note) * 0.94, volume * 0.4, 0.76);
+        },
+      };
+
+      function arrangeCombat(
+        ctx,
+        out,
+        beat,
+        { harmony, melody, pattern, accent },
+      ) {
+        const accentVoice = regionalVoices[accent];
+        for (const [bar, [root, middle, high]] of harmony.entries()) {
+          const when = 4 * bar * beat;
+          const crest = [0.91, 0.82, 1.02, 0.91, 1.22, 1.09, 1.18, 0.96][bar];
+          const answer = bar % 2 === 0;
+          bow(ctx, out, when, pitch(root - 12), 0.19 * crest, 4.55 * beat);
+          voice(
+            ctx,
+            out,
+            when + 0.12 * beat,
+            middle,
+            0.13 * crest,
+            4.31 * beat,
+          );
+          voice(ctx, out, when + 1.27 * beat, high, 0.103 * crest, 3.03 * beat);
+          if (accent !== "chant" && accent !== "toll") {
+            drum(ctx, out, when, (accent === "iron" ? 0.37 : 0.23) * crest);
+            if (answer) drum(ctx, out, when + 2.72 * beat, 0.115 * crest);
+          }
+          const notes = [
+            melody[bar],
+            high,
+            answer ? melody[bar] + 3 : middle,
+            high + 12,
+          ];
+          for (const [step, offset] of pattern.entries()) {
+            accentVoice(
+              ctx,
+              out,
+              when + offset * beat,
+              notes[step],
+              0.148 * crest,
+            );
+          }
+        }
+      }
+
+      async function renderTrack(id) {
+        const track = score[id];
+        const beat = 60 / track.bpm;
+        const rate = 24000;
+        const frames = Math.round(32 * beat * rate);
+        const Offline =
+          window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        const ctx = new Offline(1, frames + 4 * rate, rate);
+        const out = ctx.createGain();
+        out.gain.value = id === "hall" ? 0.8 : 0.95;
+        out.connect(ctx.destination);
+        const room =
+          id === "hall"
+            ? [[0.19, 0.16]]
+            : id === "map"
+              ? [
+                  [0.13, 0.12],
+                  [0.28, 0.04],
+                ]
+              : [
+                  [0.17, 0.19],
+                  [0.32, 0.13],
+                  [0.58, 0.075],
+                  [0.91, 0.037],
+                ];
+        for (const [delay, level] of room) {
+          const reflection = ctx.createDelay();
+          const wet = ctx.createGain();
+          reflection.delayTime.value = delay;
+          wet.gain.value = level;
+          out.connect(reflection).connect(wet).connect(ctx.destination);
+        }
+
+        if (id === "hall") arrangeHall(ctx, out, beat, track);
+        else if (id === "map") arrangeMap(ctx, out, beat, track);
+        else arrangeCombat(ctx, out, beat, track);
 
         const rendered = (await ctx.startRendering()).getChannelData(0);
         const loop = audio.createBuffer(1, frames, rate);
@@ -596,7 +905,7 @@
       }
 
       function updateTrackButtons() {
-        for (const button of $("music").querySelectorAll("button")) {
+        for (const button of document.querySelectorAll("button[data-track]")) {
           button.setAttribute(
             "aria-pressed",
             button.dataset.track === selectedTrack,
@@ -753,10 +1062,13 @@
           restoreMusic();
           if (
             withMusic &&
-            (activeMusic?.id !== "battle" || selectedTrack !== "battle") &&
-            !(await playTrack("battle"))
-          )
-            return;
+            (activeMusic?.id !== selectedTrack || !score[selectedTrack]?.accent)
+          ) {
+            const track = score[selectedTrack]?.accent
+              ? selectedTrack
+              : "battle";
+            if (!(await playTrack(track))) return;
+          }
           if (request !== effectRequest) return;
           const gain = audio.createGain();
           gain.connect(effectsGain);
@@ -813,7 +1125,7 @@
           hint.textContent = detail;
           button.setAttribute("aria-describedby", hint.id);
           button.append(label, hint);
-          if (group === "music") {
+          if (group === "music" || group === "biomes") {
             button.dataset.track = id;
             button.setAttribute("aria-pressed", "false");
           }
@@ -822,19 +1134,28 @@
         }
       }
 
-      addButtons(
-        "music",
-        Object.fromEntries(
-          Object.entries(score).map(([id, { label, description }]) => [
-            id,
-            [label, description],
-          ]),
-        ),
-        (id) => {
-          if (selectedTrack === id) stopMusic();
-          else void playTrack(id);
-        },
-      );
+      const [scenes, biomes] = [
+        Object.entries(score).slice(0, 3),
+        Object.entries(score).slice(3),
+      ];
+      for (const [group, tracks] of [
+        ["music", scenes],
+        ["biomes", biomes],
+      ]) {
+        addButtons(
+          group,
+          Object.fromEntries(
+            tracks.map(([id, { label, description }]) => [
+              id,
+              [label, description],
+            ]),
+          ),
+          (id) => {
+            if (selectedTrack === id) stopMusic();
+            else void playTrack(id);
+          },
+        );
+      }
       for (const [group, entries] of Object.entries({ board, combat })) {
         addButtons(
           group,
