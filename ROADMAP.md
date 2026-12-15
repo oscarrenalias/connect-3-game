@@ -70,6 +70,8 @@ Inspect both spellbooks in combat. Cast directly with a mouse or keyboard, confi
 
 **First deliverable — standalone audio gallery.** Follow the spell gallery approach. Let the player audition individual effects and music loops before integrating them into the game.
 
+**Approved first game slice.** Use the physical swap, match and extra-turn cues from the sampler, including its stepped and capped cascade pitch. Play the original Hall loop in the main menu and on the Gauntlet map. Return to combat effects and the remaining music after a separate listening pass.
+
 | Target | Exit condition |
 | --- | --- |
 | 10.1 | Build the audio engine with volume controls and mute settings that persist across sessions. |
