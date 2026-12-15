@@ -65,7 +65,12 @@ function syncHall() {
 }
 
 function unlock(event) {
-  if (!event.isTrusted || levels.muted || resuming) return;
+  if (
+    !event.isTrusted ||
+    levels.muted ||
+    navigator.userActivation?.isActive === false
+  )
+    return;
   if (!levels.effects && (!hallWanted || !levels.music)) return;
   try {
     if (!audio) {
@@ -84,13 +89,14 @@ function unlock(event) {
       syncHall();
       return;
     }
-    resuming = audio
+    const pending = audio
       .resume()
       .then(syncHall)
       .catch(() => {})
       .finally(() => {
-        resuming = undefined;
+        if (resuming === pending) resuming = undefined;
       });
+    resuming = pending;
   } catch {
     // A denied audio device must not interrupt game input.
   }
@@ -99,7 +105,7 @@ function unlock(event) {
 export function armAudio() {
   if (armed) return;
   armed = true;
-  for (const event of ["pointerup", "keydown", "click"])
+  for (const event of ["pointerup", "touchend", "keydown", "click"])
     document.addEventListener(event, unlock, true);
 }
 

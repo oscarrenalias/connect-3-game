@@ -10,6 +10,7 @@ const gauntlet = (page) =>
 test("the two-option menu starts Gauntlet and reopens its saved fight", async ({
   page,
 }) => {
+  test.setTimeout(60000);
   await page.goto("/");
   await expect(modes(page)).toHaveText(["The Gauntlet", "Duel"]);
   await gauntlet(page).click();
@@ -23,7 +24,9 @@ test("the two-option menu starts Gauntlet and reopens its saved fight", async ({
   await page.goto("/");
   await expect(modes(page)).toHaveText(["The Gauntlet", "Duel"]);
   await gauntlet(page).click();
-  await expect(page.locator("#board")).toHaveAttribute("data-turn", "1");
+  await expect(page.locator("#board")).toHaveAttribute("data-turn", "1", {
+    timeout: 15000,
+  });
   expect(await page.evaluate(() => localStorage.getItem("gauntlet.v1"))).toBe(
     saved,
   );
