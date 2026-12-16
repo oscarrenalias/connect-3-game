@@ -128,6 +128,9 @@ function unlock(event) {
       const Context = window.AudioContext || window.webkitAudioContext;
       if (!Context) return;
       audio = new Context();
+      // WebKit can interrupt playback during a native confirmation dialog.
+      // Apply any route change made while the context was suspended.
+      audio.addEventListener("statechange", syncMusic);
       master = audio.createGain();
       music = audio.createGain();
       effects = audio.createGain();

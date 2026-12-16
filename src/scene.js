@@ -10,7 +10,17 @@ import {
   TextureLoader,
   SRGBColorSpace,
 } from "three";
-export async function scene(canvas, manifest) {
+// Keep the decoded atlas across fights. Each renderer owns its GPU textures.
+let atlas;
+export function loadTiles() {
+  return (atlas ??= new TextureLoader()
+    .loadAsync("./art/tiles.png")
+    .catch((error) => {
+      atlas = undefined;
+      throw error;
+    }));
+}
+export function scene(canvas, manifest, texture) {
   const renderer = new WebGLRenderer({
     canvas,
     alpha: true,
@@ -20,7 +30,6 @@ export async function scene(canvas, manifest) {
   const world = new Scene(),
     camera = new OrthographicCamera(0, 8, 8, 0, 0.1, 20);
   camera.position.z = 10;
-  const texture = await new TextureLoader().loadAsync("./art/tiles.png");
   texture.colorSpace = SRGBColorSpace;
   const materials = {};
   for (const [id, r] of Object.entries(manifest.tiles)) {

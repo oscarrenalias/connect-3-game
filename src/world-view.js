@@ -10,7 +10,7 @@ import {
   startKey,
 } from "./world.js";
 
-export function worlds(root, builder) {
+export function worlds(root, builder, navigation) {
   root.innerHTML = `<h2>${builder ? "Playtest" : "Gauntlet saves"}</h2>
  <nav class="save-links"><a href="?adventure=manage">Hall save</a><a href="?adventure=${builder ? "saves" : "practice"}">${builder ? "Gauntlet saves" : "Playtest"}</a><a href="./Spell-Gallery.html">Spell Gallery</a><a href="./">Main menu</a></nav>
  <p>Practice stays in this tab. Download a checkpoint to keep it after closing the tab.</p>
@@ -22,7 +22,7 @@ export function worlds(root, builder) {
     const raw = JSON.stringify(r);
     sessionStorage.setItem(startKey, raw);
     sessionStorage.setItem(practiceKey, raw);
-    location.assign("?practice=world");
+    navigation.go("?practice=world");
   }
   if (builder) {
     tools.innerHTML = `<form>
@@ -170,7 +170,7 @@ export function worlds(root, builder) {
           return;
         }
         localStorage.setItem(liveKey, JSON.stringify(r));
-        location.assign("?run");
+        navigation.go("?run");
       } catch {
         error.textContent = "Could not save. Check browser storage.";
       }
