@@ -7,6 +7,7 @@ import sharp from "sharp";
 import { preview } from "vite";
 
 test.use({
+  serviceWorkers: "allow",
   hasTouch: true,
   isMobile: true,
   viewport: { width: 390, height: 844 },
