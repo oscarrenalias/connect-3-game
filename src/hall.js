@@ -44,7 +44,7 @@ function animateXP(before, h) {
     easing: "ease-out",
   });
 }
-export function hall(manifest, params, icon) {
+export function hall(manifest, params, icon, navigation) {
   const root = document.createElement("section");
   root.id = "hall";
   document.body.append(root);
@@ -103,7 +103,8 @@ export function hall(manifest, params, icon) {
     const q = new URLSearchParams({ adventure: page });
     for (const k of ["speed", "seed", "delay"])
       if (params.has(k)) q.set(k, params.get(k));
-    location.search = q.toString();
+    if (page === "gauntlet" && navigation) navigation.go("?" + q);
+    else location.search = q.toString();
   }
   function home() {
     actions.length = 0;

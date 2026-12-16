@@ -75,6 +75,16 @@ try {
     if (r.status() >= 400 || !r.url().startsWith(base.href))
       errors.push(r.url());
   });
+  // Unlock music before leaving each screen. A cold download can otherwise
+  // be cancelled by the next navigation, especially when entering combat.
+  async function checkMusic() {
+    await expect(page.locator(".audio-controls summary:visible")).toBeVisible();
+    const loaded = page.waitForResponse(new URL("music/fire.mp3", base).href);
+    await page.keyboard.press("Shift");
+    const music = await loaded;
+    assert(music.ok());
+    assert((await music.body()).length > 0);
+  }
   const castle = page.waitForResponse(
     (r) => r.url() === new URL("art/hall.webp", base).href,
   );
@@ -87,6 +97,7 @@ try {
   const landscape = await castle;
   assert(landscape.ok());
   await landscape.finished();
+  await checkMusic();
   await expect(page.locator("#hall .title-panel button")).toHaveText([
     "The Gauntlet",
     "Duel",
@@ -131,6 +142,7 @@ try {
   const choice = page.locator(".select-hero img");
   await expect(choice).toHaveAttribute("src", /mara-idle\.webp/);
   await choice.evaluate((img) => img.decode());
+  await checkMusic();
   await page.locator(".stop.available").click();
   await expect(page.locator("article h3").last()).toHaveText("Boneguard");
   const portraits = page.locator("#arena img.portrait");

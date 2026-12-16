@@ -2,9 +2,12 @@
 
 ## Unreleased
 
+- Added six credited Gauntlet combat loops and a sampler with a loop-join preview. Returning to the map restores A Small Fire Will Do.
+
+- Added the approved shared menu, map and vendor track and a separate camp track. Direct movement between screens using the shared track continues the same playback.
 - Simplified the main menu to The Gauntlet and Duel. The Gauntlet opens its local run. A one-off duel starts with the selected champion. Open Playtest at `?playtest=1`.
 
-- Added board sounds for accepted swaps, natural match waves and extra turns. The Hall theme plays on the main menu and Gauntlet map. Audio controls save music and effects levels and mute.
+- Added board sounds for accepted swaps, natural match waves and extra turns. Audio controls save music and effects levels and mute.
 
 - Removed the turn counter and permanent swap instructions below the board. The active fighter, extra turns and encounter warnings remain visible.
 

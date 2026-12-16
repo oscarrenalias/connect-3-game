@@ -149,6 +149,51 @@ function gallery() {
     true,
   );
 }
+let quietController = new AbortController();
+let quietRevision = 0;
+const quietNavigation = {
+  go(path) {
+    history.pushState(null, "", path);
+    void quietNavigation.render();
+  },
+  async render() {
+    const revision = ++quietRevision;
+    const next = new URLSearchParams(location.search);
+    if (next.has("run") || next.get("adventure") === "gauntlet") {
+      const { playRun } = await import("./run-view.js");
+      if (revision !== quietRevision) return;
+      clearQuietView();
+      const campaign = playRun(next, icon, null, quietNavigation);
+      if (campaign) location.reload();
+    } else {
+      clearQuietView();
+      hall(manifest, next, icon, quietNavigation);
+    }
+  },
+  get signal() {
+    return quietController.signal;
+  },
+};
+
+function clearQuietView() {
+  quietController.abort();
+  quietController = new AbortController();
+  document
+    .querySelectorAll("#hall, dialog.run-panel")
+    .forEach((el) => el.remove());
+  document.body.classList.remove("running", "mapping");
+  const app = $("#app");
+  app.hidden = false;
+  app.className = "";
+  document.body.style.setProperty(
+    "--landscape",
+    'url("' + new URL("./art/hall.webp", location.href).href + '")',
+  );
+}
+window.addEventListener("popstate", () => {
+  if (quietRevision) void quietNavigation.render();
+});
+
 if (["king", "eclipse"].includes(params.get("practice"))) {
   const { practiceFight } = await import("./king-practice.js");
   const { playRun } = await import("./run-view.js");
@@ -158,7 +203,12 @@ if (["king", "eclipse"].includes(params.get("practice"))) {
   params.has("run") ||
   params.get("adventure") === "gauntlet"
 ) {
-  const run = (await import("./run-view.js")).playRun(params, icon);
+  const run = (await import("./run-view.js")).playRun(
+    params,
+    icon,
+    null,
+    quietNavigation,
+  );
   if (run) await duel(run);
 } else if (params.has("map")) (await import("./map-view.js")).showMap(params);
 else if (params.has("gallery")) gallery();
@@ -176,7 +226,7 @@ else if (
   );
   if (duelChoice === "select") showDuelPicker();
   else {
-    const campaign = hall(manifest, params, icon);
+    const campaign = hall(manifest, params, icon, quietNavigation);
     if (campaign) await duel(campaign);
   }
 } else await duel();
