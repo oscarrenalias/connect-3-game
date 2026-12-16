@@ -64,7 +64,9 @@ for (const mobile of [false, true]) {
       expect(await layout()).toEqual(first);
       expect(await p.evaluate(() => localStorage.length)).toBe(0);
       await p.getByText("Return to hall").click();
-      await expect(p.getByText("New character", { exact: true })).toBeVisible();
+      await expect(
+        p.getByRole("button", { name: "Duel", exact: true }),
+      ).toBeVisible();
     });
   });
 }

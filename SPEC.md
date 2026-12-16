@@ -1,3 +1,7 @@
+# Main menu
+
+**The Gauntlet** opens the current Gauntlet run, or starts at the route map when the slot is empty. Choose a champion on the first map before departing. **Duel** opens a champion picker for one fight against the Warden. The selected champion uses their starting health, passive and spells. Duel results carry no progression into the next fight and leave both saves intact. Practice tools open at `?playtest=1`. The legacy Hall adventure and its backups use their existing routes.
+
 # Third milestone · The Warden’s Hall
 
 Play repeated independent encounters with a named paladin. Start at level 1 with 40 HP. Each level gives +2 maximum HP and 3 points. Spend one for +2 HP via Vitality. Each complete group of four in Might adds one damage per natural skull line, Sorcery adds one direct spell damage or healing, and each elemental mastery adds one mana per matching natural line of its colour. Blast collateral and row clears do not count as lines. Unlock Sun Lance at 2, Benediction at 4, Radiance at 7 and Tempest at 10. Equip four distinct unlocked spells between encounters.

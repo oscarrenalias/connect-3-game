@@ -108,15 +108,38 @@ export function hall(manifest, params, icon, navigation) {
   }
   function home() {
     actions.length = 0;
+    const legacy = params.has("adventure");
+    const options = [];
+    if (legacy) {
+      if (hero) {
+        options.push(
+          button(
+            "Continue",
+            () => route(battle ? "battle" : "encounters"),
+            "primary",
+          ),
+        );
+        options.push(
+          `<p>${hero.name} · Level ${hero.level}${battle ? " · In battle" : ""}</p>`,
+        );
+        options.push(button("Character", () => sheet(), "", !!battle));
+      }
+      if (bad)
+        options.push(
+          '<p role="alert">Cannot read local save. Import a backup or create a new character.</p>',
+        );
+      options.push(button("New character", create, hero ? "" : "primary"));
+    }
+    options.push(button("The Gauntlet", () => route("gauntlet"), "primary"));
+    options.push(
+      button(
+        legacy ? "Standalone duel" : "Duel",
+        () => (location.search = legacy ? "duel" : "duel=select"),
+      ),
+    );
+    if (legacy) options.push(button("Manage save", manage, "quiet"));
     screen(
-      `<div class="title-panel"><div class="sun">✦</div><h1><small>The</small>Warden’s<br>Hall</h1><div class="filigree">◆</div>
- ${hero ? button("Continue", () => route(battle ? "battle" : "encounters"), "primary") + `<p>${hero.name} · Level ${hero.level}${battle ? " · In battle" : ""}</p>` + button("Character", () => sheet(), "", !!battle) : ""}
- ${bad ? '<p role="alert">Cannot read local save. Import a backup or create a new character.</p>' : ""}
- ${button("New character", create, hero ? "" : "primary")}
- ${button("The Gauntlet", () => route("gauntlet"), "primary")}
- ${button("Standalone duel", () => (location.search = "duel"))}
- ${button("Manage save", manage, "quiet")}
- </div>`,
+      `<div class="title-panel"><div class="sun">✦</div><h1><small>The</small>Warden’s<br>Hall</h1><div class="filigree">◆</div>${options.join("")}</div>`,
       "title-screen",
     );
     root.querySelector(".title-panel").append(audioControls());
@@ -370,7 +393,8 @@ export function hall(manifest, params, icon, navigation) {
     )
       location.reload();
   }
-  const page = params.get("adventure");
+  const page =
+    params.get("playtest") === "1" ? "practice" : params.get("adventure");
   if (page === "battle" && state) {
     root.hidden = true;
     return {

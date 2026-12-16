@@ -165,7 +165,9 @@ test("retry resets health and changes the board without paying a defeat", async 
   await p.locator("#restart").click();
   p.once("dialog", (d) => d.accept());
   await p.getByText("End run", { exact: true }).click();
-  await expect(p.getByText("New character", { exact: true })).toBeVisible();
+  await expect(
+    p.getByRole("button", { name: "Duel", exact: true }),
+  ).toBeVisible();
   expect(await saved(p)).toBeNull();
 });
 test("an unreadable run offers explicit recovery", async ({ page: p }) => {
@@ -226,8 +228,7 @@ test("Gauntlet download, isolated replay, reset, invalid file and confirmed rest
     (run) => localStorage.setItem("gauntlet.v1", JSON.stringify(run)),
     r,
   );
-  await p.getByText("Manage save", { exact: true }).click();
-  await p.getByText("Gauntlet saves", { exact: true }).click();
+  await p.goto("/?adventure=saves");
   const download = p.waitForEvent("download");
   await p.getByText("Download checkpoint").click();
   const path = await (await download).path();

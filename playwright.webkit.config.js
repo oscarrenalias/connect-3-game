@@ -10,6 +10,7 @@ export default defineConfig({
     "living.spec.js",
     "game-audio.spec.js",
     "screen-music.spec.js",
+    "main-menu.spec.js",
     "biome-audio.spec.js",
   ],
   outputDir: "test-results/webkit",
