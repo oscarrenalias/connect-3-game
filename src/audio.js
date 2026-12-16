@@ -1,5 +1,6 @@
 import { loopSource } from "./audio-loop.js";
 import { boardCue } from "./audio-score.js";
+import { combatSamples } from "./combat-samples.js";
 import "./audio.css";
 
 const key = "wardens-hall.audio.v1";
@@ -34,7 +35,8 @@ const trackTiming = {
   sleep: [1354752, 44100, 1355904],
 };
 
-let audio, master, music, effects, resuming;
+let audio, master, music, effects, resuming, samples;
+const shots = new Set();
 let wantedTrack, playing;
 const musicBuffers = new Map();
 let armed = false;
@@ -139,6 +141,10 @@ function unlock(event) {
       master.connect(audio.destination);
       applyLevels(true);
     }
+    if (levels.effects && !samples) {
+      samples = combatSamples(audio);
+      samples.prepare();
+    }
     if (audio.state === "running") {
       syncMusic();
       return;
@@ -215,8 +221,21 @@ export function playBoardCue(cue, depth = 1) {
   );
 }
 
+export async function playCombatCue(id) {
+  if (!levels.effects || !samples) return;
+  const stamp = epoch;
+  const buffer = await samples.load(id);
+  if (audio.state !== "running") await resuming;
+  if (!buffer || stamp !== epoch || audio.state !== "running") return;
+  const source = samples.play(effects, id, buffer);
+  shots.add(source);
+  source.addEventListener("ended", () => shots.delete(source));
+}
+
 export function clearBoardAudio() {
   epoch++;
+  for (const source of shots) source.stop();
+  shots.clear();
   for (const [voice, timer] of voices) {
     clearTimeout(timer);
     voice.disconnect();

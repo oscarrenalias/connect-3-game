@@ -480,7 +480,7 @@ export function power(effect, foe) {
 }
 export const potency = (f) =>
   Math.floor((f.stats?.sorcery ?? 0) / (f.id === "cael" ? 3 : 4));
-export function applyEffects(s, { spell, target }) {
+export function applyEffects(s, { spell, target }, events) {
   const caster = s.fighters[s.actor],
     foe = s.fighters[1 - s.actor];
   s.extra = spells[spell].retain;
@@ -488,7 +488,7 @@ export function applyEffects(s, { spell, target }) {
     if (e.raise) s.board[target] = "S";
     if (e.sacrifice) caster.hp -= e.sacrifice;
     if (e.hit) {
-      const lost = hurt(foe, power(e, foe) + potency(caster));
+      const lost = hurt(foe, power(e, foe) + potency(caster), events);
       if (e.drain) caster.hp = Math.min(caster.max, caster.hp + lost);
       if (!foe.hp) break;
     }

@@ -106,7 +106,7 @@ export function onMatch(f, tile) {
   for (const [id, d] of Object.entries(statuses))
     if (d.breakOn === tile && count(f, id)) write(f, id, 0);
 }
-export function hurt(f, n) {
+export function hurt(f, n, events) {
   const absorbed = Math.min(shield(f), n);
   if (absorbed) write(f, "aegis", shield(f) - absorbed);
   let lost = Math.min(n - absorbed, f.hp);
@@ -116,6 +116,9 @@ export function hurt(f, n) {
   }
   if (f.received !== undefined) f.received += lost;
   f.hp -= lost;
+  // Later damage or a start-of-turn shield refresh can change this outcome.
+  if (absorbed && !lost && shield(f))
+    events?.push({ type: "block", absorbed, remaining: shield(f) });
   return lost;
 }
 // Advance once at an owner boundary, never per wave. Duration effects
@@ -126,7 +129,7 @@ export function tick(f, phase, events, definitions = statuses) {
     const left = count(f, id) - 1;
     write(f, id, left);
     if (left && !d.recurring) continue;
-    const damage = d.damage ? hurt(f, d.damage) : 0;
+    const damage = d.damage ? hurt(f, d.damage, events) : 0;
     events.push({ type: left ? "tick" : "expired", id, damage });
     if (!f.hp) break;
   }

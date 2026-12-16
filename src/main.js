@@ -1,7 +1,14 @@
 import { applyAtMenu, watchReleases } from "./updates.js";
 import { heroes } from "./classes.js";
 import { encounter, newHero } from "./progression.js";
-import { hallMusic, armAudio, clearBoardAudio, playBoardCue } from "./audio.js";
+import {
+  hallMusic,
+  armAudio,
+  clearBoardAudio,
+  playBoardCue,
+  playCombatCue,
+} from "./audio.js";
+import { spellFamily } from "./spell-art.js";
 import { combatArt, aftermath } from "./combat-art.js";
 import { defeatCause } from "./defeat.js";
 import { signatures, traits } from "./living.js";
@@ -943,6 +950,8 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
           stamp,
         );
         if (epoch !== stamp) return;
+        if (reward.embers.length) void playCombatCue("ember-skull-burst");
+        else if (gain.S) void playCombatCue("skull-hit");
         const li = document.createElement("li");
         li.textContent =
           names[before.actor] +
@@ -956,9 +965,10 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
           (r.events.some((e) => e.extra) ? " · Extra turn" : "");
         $("#entries").prepend(li);
       }
-      for (const eclipse of r.events.filter((e) =>
-        ["eclipse", "rite", "burst"].includes(e.type),
-      )) {
+      for (const eclipse of r.events) {
+        if (eclipse.type === "block") void playCombatCue("shield-block");
+        if (!["eclipse", "rite", "burst"].includes(eclipse.type)) continue;
+        if (eclipse.type === "eclipse") void playCombatCue("eclipse-bell");
         const label =
           eclipse.name ?? (eclipse.type === "burst" ? "Explosive" : "Eclipse");
         const line = document.createElement("li"),
@@ -1152,8 +1162,10 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
     });
     recordStart = { ...action, actor: s.actor };
     boardExtra = false;
-    if (spell) await art.play(spell, s.actor, target, s.board);
-    else {
+    if (spell) {
+      if (spellFamily(spell) === "fire") void playCombatCue("fireball");
+      await art.play(spell, s.actor, target, s.board);
+    } else {
       playBoardCue("swap");
       await animate(s.board, r.events, timing.swap, stamp);
     }
