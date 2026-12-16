@@ -1,4 +1,4 @@
-import { audioControls, campMusic, gauntletMusic, hallMusic } from "./audio.js";
+import { campMusic, gauntletMusic, hallMusic } from "./audio.js";
 import { showMap } from "./map-view.js";
 import {
   newRun,
@@ -99,12 +99,10 @@ export function playRun(params, icon, practiceRun = null, navigation) {
     }
     raw = data;
   }
-  const hubPhases = ["map", "Merchant", "Camp"];
-  const quiet =
-    navigation && !practice && !sandbox && hubPhases.includes(run.phase);
+  const quiet = navigation && !practice && !sandbox;
   function reload() {
     save();
-    if (quiet && hubPhases.includes(run.phase)) void navigation.render();
+    if (quiet) void navigation.render();
     else location.reload();
   }
   function end() {
@@ -256,7 +254,7 @@ export function playRun(params, icon, practiceRun = null, navigation) {
   }
   if (run.phase === "fight" || run.finalBoard) {
     const region = run.node.region;
-    if (run.phase === "fight") gauntletMusic(region);
+    gauntletMusic(region);
     const i = [
       "Village",
       "Blackwood",
@@ -288,7 +286,6 @@ export function playRun(params, icon, practiceRun = null, navigation) {
       picture: typeof run.foe === "number" ? img("host-" + run.foe) : null,
       relicButton,
       checkpoint: (s, action, cause) => {
-        if (s.phase === "over") gauntletMusic();
         if (practice) {
           if (s.phase === "over") {
             const dialog = document.createElement("dialog");
@@ -395,6 +392,7 @@ export function playRun(params, icon, practiceRun = null, navigation) {
   }
   // Old saves may have settled rewards without a final board.
   if (["win", "loss"].includes(run.phase)) {
+    gauntletMusic(run.node?.region);
     app.hidden = true;
     result();
     return;
@@ -478,8 +476,5 @@ export function playRun(params, icon, practiceRun = null, navigation) {
       reload();
     }),
   );
-  app.append(
-    button("Gauntlet saves", () => location.assign(saves)),
-    audioControls(),
-  );
+  app.append(button("Gauntlet saves", () => location.assign(saves)));
 }

@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { spells } from "../src/abilities.js";
 import { generateMap } from "../src/gauntlet.js";
-import { enter, newRun } from "../src/run.js";
+import { checkpoint, enter, newRun } from "../src/run.js";
 
 const scenes = [
   ["Ashen Village", "village", 48.875011],
@@ -108,7 +108,7 @@ test.describe("Gauntlet music", () => {
     ["Hollow Throne", "keep", 41.55],
   ]) {
     test(
-      region + " plays its bundled track with the saved mixer",
+      region + " plays its bundled track with no encounter mixer",
       async ({ page }) => {
         await probeAudio(page);
         await openFight(page, fightIn("The " + region));
@@ -121,26 +121,70 @@ test.describe("Gauntlet music", () => {
         await expect.poll(() => loops(page)).toHaveLength(1);
         expect((await loops(page))[0].duration).toBeCloseTo(duration, 2);
         await expect.poll(() => peak(page)).toBeGreaterThan(0.001);
-        const audio = page.locator("#settings .audio-controls");
-        await audio.locator("summary").tap();
-        await audio
-          .getByRole("slider", { name: "Sound effects" })
-          .press("Home");
+        await expect(page.locator(".audio-controls")).toHaveCount(0);
         await expect.poll(() => active(page)).toBe(1);
-        const mute = audio.getByRole("checkbox", { name: "Mute all" });
-        await mute.check();
-        await expect.poll(() => peak(page)).toBeLessThan(0.0001);
-        await page.reload();
-        await menu.tap();
-        await audio.locator("summary").tap();
-        await expect(mute).toBeChecked();
-        await expect(
-          audio.getByRole("slider", { name: "Sound effects" }),
-        ).toHaveValue("0");
-        expect(await loops(page)).toEqual([]);
       },
     );
   }
+
+  test("entering from the map starts music without a board tap", async ({
+    page,
+  }) => {
+    await probeAudio(page);
+    await page.goto("/?run&seed=90&speed=0&delay=60000");
+    await page.locator(".stop.available").first().tap();
+    await expect(page.locator("#cells button")).toHaveCount(64);
+    await expect
+      .poll(async () => (await loops(page)).at(-1)?.duration)
+      .toBeCloseTo(scenes[0][2], 2);
+    await expect.poll(() => peak(page)).toBeGreaterThan(0.001);
+    expect(await page.evaluate(() => window.musicProbe.maxVoices)).toBe(1);
+  });
+
+  test("a saved defeat and retry share one biome loop", async ({ page }) => {
+    await probeAudio(page);
+    const run = fightIn("The Ashen Village");
+    const board = run.battle;
+    board.phase = "over";
+    board.actor = board.winner = 1;
+    board.fighters[0].hp = 0;
+    checkpoint(run, board);
+    await openFight(page, run);
+    await page.locator("#verdict").tap();
+    await expect.poll(() => peak(page)).toBeGreaterThan(0.001);
+    await page.getByRole("button", { name: "Retry", exact: true }).tap();
+    await expect(page.locator("#board")).toHaveAttribute("data-phase", "ready");
+    expect(await loops(page)).toHaveLength(1);
+    expect(await active(page)).toBe(1);
+  });
+
+  test("the same loop survives the level-up sheet until return to map", async ({
+    page,
+  }) => {
+    await probeAudio(page);
+    const run = fightIn("The Ashen Village");
+    run.battle.fighters[1].hp = 1;
+    Object.assign(run.battle.fighters[0], spells.smite.cost, { P: 100 });
+    await openFight(page, run);
+    await page.locator("#cells button").nth(2).tap();
+    await expect.poll(() => loops(page)).toHaveLength(1);
+    const smite = page.locator("article").first().locator("[data-spell=smite]");
+    await smite.tap();
+    await smite.tap();
+    const later = page.getByText("Decide later");
+    await expect(later).toBeVisible();
+    expect(await active(page)).toBe(1);
+    expect(await loops(page)).toHaveLength(1);
+    await later.tap();
+    await expect(page.locator(".atlas")).toBeVisible();
+    await expect
+      .poll(async () => (await loops(page)).at(-1)?.duration)
+      .toBeCloseTo(64, 2);
+    await page.locator(".stop.available.combat").first().tap();
+    await expect(page.locator("#cells button")).toHaveCount(64);
+    await expect.poll(() => loops(page)).toHaveLength(3);
+    await expect(page.locator("#spell-tip")).toHaveCount(1);
+  });
 
   test("a board turn keeps the Village loop and victory restores A Small Fire Will Do on the map", async ({
     page,
@@ -172,14 +216,14 @@ test.describe("Gauntlet music", () => {
     await smite.tap();
     await smite.tap();
     await expect(page.locator("#verdict")).toHaveText("Victory");
-    await expect.poll(() => active(page)).toBe(0);
+    await expect.poll(() => active(page)).toBe(1);
+    expect(await loops(page)).toHaveLength(1);
     await page.getByRole("button", { name: "Return to map" }).tap();
     await expect(
       page.getByRole("region", { name: "Gauntlet route" }),
     ).toBeVisible();
-    await page.locator(".audio-controls summary").tap();
-    await expect.poll(() => loops(page)).toHaveLength(1);
-    expect((await loops(page))[0].duration).toBeCloseTo(64, 2);
+    await expect.poll(() => loops(page)).toHaveLength(2);
+    expect((await loops(page))[1].duration).toBeCloseTo(64, 2);
     await expect.poll(() => peak(page)).toBeGreaterThan(0.002);
   });
 });

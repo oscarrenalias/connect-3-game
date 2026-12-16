@@ -184,7 +184,11 @@ for (const hero of ["mara", "cael"])
     async ({ page: p }) => {
       test.setTimeout(90000);
       const r = practiceFight(new URLSearchParams({ hero, practice: "king" }));
-      if (hero === "mara") expect(r.battle).toEqual(fixture("Boss").battle);
+      if (hero === "mara") {
+        const reached = fixture("Boss");
+        expect(r.hero).toEqual(reached.hero);
+        expect(r.battle).toEqual(reached.battle);
+      }
       const original = fixture("Camp");
       await p.goto("/");
       await p.evaluate(

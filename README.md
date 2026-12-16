@@ -36,7 +36,7 @@ A single-player, browser-only match-3 duel. Start or resume a Gauntlet run, or c
 
 ## Play
 
-Open **Audio** on the Hall menu, Gauntlet map or in the duel menu to adjust music and sound effects. The Hall theme starts after a browser interaction on the menu and map. Swaps, natural matches, cascades and earned extra turns have board cues. The mixer is saved in this browser.
+The main menu has independent **Sounds** and **Music** checkboxes. This browser remembers each choice. A tap or keypress enables audio on a fresh page. The Gauntlet prepares the next combat loop on the map, keeps it playing through the result and level-up screens, and restores map music automatically.
 
 Use a current WebGL 2 browser. [Play online](https://renalias.net/connect-3-game/) or download a build. In GitHub Actions open a successful **Duel checks** run, download **playable-preview**, extract it and serve that folder as static files. For example, run `python3 -m http.server 8080 --bind 127.0.0.1` inside the extracted folder and open http://127.0.0.1:8080. Direct file URLs cannot load the manifest. No application server or Node runtime is needed to play.
 

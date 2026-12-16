@@ -339,7 +339,7 @@ export const spells = {
   fire: ability(
     "Hellfire",
     "♨",
-    { R: 3 },
+    { R: 5 },
     "Burn for 3 damage per turn for 2 turns.",
     [{ status: "burn", duration: 2 }],
   ),

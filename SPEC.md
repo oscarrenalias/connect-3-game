@@ -120,3 +120,9 @@ The Attributes tab omits spell and relic previews. NEW! appears on each characte
 Hover, focus or tap either spellbook to see the status-style tooltip with type, mana cost, effect, immediate totals and any reason casting is unavailable. Mark missing mana in red. A ready spell shimmers when it becomes available and flashes on cast unless motion is disabled.
 
 Click or use Enter or Space to cast an available untargeted spell. Touch selects it in gold and requires a second tap on the same spell. Targeted spells highlight legal cells on first activation and commit only on a legal target. Escape or tapping away cancels. Inspection never spends mana or advances combat. Keep encounter warnings visible and show aiming instructions while targeting.
+
+## Audio and Hellfire
+
+The main menu remembers independent Sounds and Music switches. The first user interaction unlocks browser audio. Gauntlet combat keeps one biome loop through results, retry and level allocation. Returning to the map automatically restores its shared menu and vendor music.
+
+Hellfire costs five red mana for every caster. Its burn still deals three damage per turn for two turns.

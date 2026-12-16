@@ -78,7 +78,6 @@ try {
   // Unlock music before leaving each screen. A cold download can otherwise
   // be cancelled by the next navigation, especially when entering combat.
   async function checkMusic() {
-    await expect(page.locator(".audio-controls summary:visible")).toBeVisible();
     const loaded = page.waitForResponse(new URL("music/fire.mp3", base).href);
     await page.keyboard.press("Shift");
     const music = await loaded;
@@ -97,6 +96,7 @@ try {
   const landscape = await castle;
   assert(landscape.ok());
   await landscape.finished();
+  await expect(page.locator(".audio-controls:visible")).toBeVisible();
   await checkMusic();
   await expect(page.locator("#hall .title-panel button")).toHaveText([
     "The Gauntlet",
@@ -138,7 +138,7 @@ try {
   const runUrl = new URL("?run&seed=90", base);
   if (revision) runUrl.searchParams.set("build", revision);
   await page.goto(runUrl.href);
-  // Entering combat reloads the map. Finish the cold chooser request first.
+  // Check the cold chooser asset before replacing the map with combat.
   const choice = page.locator(".select-hero img");
   await expect(choice).toHaveAttribute("src", /mara-idle\.webp/);
   await choice.evaluate((img) => img.decode());
