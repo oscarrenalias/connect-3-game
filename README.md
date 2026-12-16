@@ -1,5 +1,11 @@
 # The Warden’s Hall
 
+## Install on iPhone or iPad
+
+Open [The Warden’s Hall](https://renalias.net/connect-3-game/) in Safari. Choose **Share → Add to Home Screen**, leave **Open as Web App** enabled if shown, then tap **Add**. Launch the ruby icon while online and let the game download its artwork and music before playing offline.
+
+The game checks for new releases on launch, when you return to the app or reconnect, and every 30 minutes while open. A complete update takes effect at the main menu. If you have other game tabs open, close them before returning to the menu. Saved games stay local. To move a run from Safari to a separate installation, use [Gauntlet saves](https://renalias.net/connect-3-game/?adventure=saves) to export and import a backup.
+
 ## Play the Gauntlet
 
 Use [`?playtest=1`](https://renalias.net/connect-3-game/?playtest=1) with the last destination selected. Seeds **90**, **91** and **92** take you to the Hollow King, Broodmother and Frost Sovereign. Tap the counter or trait on the enemy portrait for details. Clear nests before Hatch, and match on or next to ice to unlock swaps. New runs and subsequent ascents include optional deals at camps. Your existing run keeps its current encounters until the next ascent.

@@ -1,3 +1,4 @@
+import { applyAtMenu, watchReleases } from "./updates.js";
 import { heroes } from "./classes.js";
 import { encounter, newHero } from "./progression.js";
 import { hallMusic, armAudio, clearBoardAudio, playBoardCue } from "./audio.js";
@@ -263,6 +264,7 @@ async function render() {
   );
   document.body.inert = false;
   mount();
+  applyAtMenu();
   window.scrollTo(0, 0);
 }
 
@@ -295,6 +297,10 @@ document.addEventListener("click", (event) => {
   navigation.go(url.href);
 });
 await render();
+if (import.meta.env.PROD)
+  watchReleases().catch(() => {
+    // Private browsing or a failed registration must not prevent online play.
+  });
 
 function showDuelPicker(params) {
   $("#app").hidden = true;

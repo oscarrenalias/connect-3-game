@@ -11,6 +11,9 @@ export default defineConfig({
     ["junit", { outputFile: "reports/browser.xml" }],
   ],
   use: {
+    // Avoid installing the entire offline game in every isolated context.
+    // The PWA scenarios explicitly exercise the real production worker.
+    serviceWorkers: "block",
     baseURL: "http://127.0.0.1:4173",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",

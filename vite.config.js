@@ -1,3 +1,4 @@
+import { writeWorker } from "./tools/worker.js";
 import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 // Embed the checked-out revision in the document served with this bundle.
@@ -8,6 +9,9 @@ export default defineConfig({
   plugins: [
     {
       name: "build-revision",
+      writeBundle({ dir }) {
+        writeWorker(dir);
+      },
       generateBundle() {
         this.emitFile({
           type: "asset",

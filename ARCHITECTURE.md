@@ -42,3 +42,12 @@ Planned npm tasks include assets:validate, assets:build and assets:preview. A pr
 The root opens src/hall.js. Standalone duel links keep the old initialisation. src/progression.js validates a version 1 envelope in localStorage under wardens-hall.v1. It reconstructs a version 5 duel from the hero, opponent ID, seed, accepted player inputs and AI turn markers, including the case where a reload must schedule an enemy move. Keep AI decisions and draws stable for this format, or migrate before changing the rules. A results write replaces the active log with the rewarded hero. Changed browser data is checked before writes. The save is user-owned and editable. Validation detects inconsistent data and makes no anti-cheat guarantees.
 
 src/relics.js owns the passive rules and spell unlock table. Normal matches and spell resolution share the damage path in src/status.js. The browser only renders the resulting state. Duel snapshot export remains separate from the character save.
+
+
+## Installed game and updates (#132)
+
+The web manifest, Apple touch icon and service worker use paths relative to the project directory. Only production builds register the worker. Use HTTPS or localhost and serve the full output of `npm run build` together. Vite writes `sw.js` from the worker source and the SHA-256 integrity values of the built files. Changes to the embedded revision, worker or assets change the release ID.
+
+The worker installs each release into a separate cache scoped to this game directory. A failed integrity check or missing file blocks activation. Only game entry navigations share the cached index across query strings. The worker leaves unrelated paths and deployment probes alone. Once the main menu is visible and no other game windows are open, a waiting worker can take over and reload the menu. Cache cleanup never touches local saves.
+
+Run `npx playwright test pwa.spec.js` after building. The release scenario serves a second build at the same nested URL, damages a tile download, verifies offline recovery and then restores the download.

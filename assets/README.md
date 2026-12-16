@@ -35,3 +35,8 @@ Original OpenAI-generated character art, December 2026. The 1536 × 1024 WebP ma
 ## Living Gauntlet
 
 Original OpenAI-generated illustrations packaged as WebP. The three columns of living.webp contain regional foes 9–14, minibosses 15–17, then the Broodmother, Frost Sovereign and Seer. The four columns of heirlooms.webp follow the order of the 16 entries in src/living.js. The asset build crops the sheets and hashes every game sprite. The signature animations use procedural Three.js geometry.
+
+
+## Home Screen icon
+
+`app-icon.webp` is an original OpenAI-generated illustration for this game, December 2026. The brief paired the triangular fire ruby with an eight-point engraved brass sun on dark slate. Preserve the centred full-bleed square without rounding the corners. The 1024 px master supplies the opaque 32 px favicon, 180 px Apple touch icon and 192 and 512 px manifest icons through the regular asset build.

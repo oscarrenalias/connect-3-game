@@ -23,6 +23,13 @@ const manifest = {
   credit: data.credit,
 };
 const files = {};
+for (const size of [32, 180, 192, 512]) {
+  files[`icon-${size}.png`] = await sharp("assets/app-icon.webp")
+    .resize(size, size)
+    .removeAlpha()
+    .png()
+    .toBuffer();
+}
 const entries = [];
 const crop = async (file, key, left, top, width, height, size) => {
   files[key + ".webp"] = await sharp("assets/" + file + ".png")
