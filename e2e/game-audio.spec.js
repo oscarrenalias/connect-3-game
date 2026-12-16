@@ -99,7 +99,7 @@ test("a spell-driven row clear has no swap, false match, or combat cue", async (
 test.describe("phone audio", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 660 } });
 
-  test("the Hall and Gauntlet map use the same loop and share saved controls", async ({
+  test("only the main menu has two independent persistent audio switches", async ({
     page,
   }) => {
     await observeAudio(page);
@@ -107,29 +107,55 @@ test.describe("phone audio", () => {
     const peak = () => page.evaluate(() => window.audioProbe.peak());
     await page.goto("/");
     const controls = page.locator(".audio-controls");
-    await expect(controls.locator("summary")).toBeVisible();
-    await controls.locator("summary").tap();
+    const effects = controls.getByRole("checkbox", { name: "Sounds" });
+    const music = controls.getByRole("checkbox", { name: "Music" });
+    await expect(controls.locator("input")).toHaveCount(2);
+    await expect(effects).toBeChecked();
+    await expect(music).toBeChecked();
+    await effects.tap();
     await expect.poll(loops).toHaveLength(1);
     await expect.poll(peak).toBeGreaterThan(0.002);
     const [hall] = await loops();
-    const effects = controls.getByRole("slider", { name: "Sound effects" });
-    await effects.press("Home");
-    await expect(effects).toHaveValue("0");
     await page.getByRole("button", { name: "The Gauntlet", exact: true }).tap();
-    await expect(
-      page.getByRole("region", { name: "Gauntlet route" }),
-    ).toBeVisible();
-    await controls.locator("summary").tap();
+    await expect(page.locator(".atlas")).toBeVisible();
+    await expect(controls).toHaveCount(0);
+    await page.getByRole("link", { name: "Return to hall" }).tap();
+    await expect(effects).not.toBeChecked();
     await expect.poll(loops).toEqual([hall]);
-    await expect(effects).toHaveValue("0");
-    await controls.getByRole("checkbox", { name: "Mute all" }).check();
+    await music.tap();
     await expect.poll(peak).toBeLessThan(0.0001);
     await page.reload();
-    await controls.locator("summary").tap();
-    await expect(
-      controls.getByRole("checkbox", { name: "Mute all" }),
-    ).toBeChecked();
-    await expect(effects).toHaveValue("0");
+    await expect(music).not.toBeChecked();
+    await expect(effects).not.toBeChecked();
+    await effects.tap();
+    await expect(effects).toBeChecked();
     expect(await loops()).toEqual([]);
+    await music.tap();
+    await expect.poll(peak).toBeGreaterThan(0.002);
   });
+});
+
+test("a previous master mute disables both switches, including board cues", async ({
+  page,
+}) => {
+  await observeAudio(page);
+  await page.goto("/");
+  await page.evaluate(() =>
+    localStorage.setItem(
+      "wardens-hall.audio.v1",
+      JSON.stringify({ music: 52, effects: 68, muted: true }),
+    ),
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("checkbox", { name: "Sounds" }),
+  ).not.toBeChecked();
+  await expect(page.getByRole("checkbox", { name: "Music" })).not.toBeChecked();
+  await page.goto("/?seed=0&speed=0&delay=60000");
+  await tile(page, 11).click();
+  await tile(page, 12).click();
+  await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
+  expect(await tones(page)).toEqual([]);
+  await page.locator("#restart").click();
+  await expect(page.locator(".audio-controls")).toHaveCount(0);
 });

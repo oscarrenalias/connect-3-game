@@ -54,12 +54,13 @@ export function totals(s, side, id) {
   return parts.join(" · ");
 }
 
-export function spellTip(icon, labels) {
+export function spellTip(icon, labels, signal) {
   const tip = document.createElement("div");
   tip.id = "spell-tip";
   tip.setAttribute("role", "tooltip");
   tip.hidden = true;
   document.body.append(tip);
+  signal?.addEventListener("abort", () => tip.remove(), { once: true });
   let anchor;
   function hide() {
     anchor?.removeAttribute("aria-describedby");
@@ -87,8 +88,8 @@ export function spellTip(icon, labels) {
     tip.style.top =
       (up ? rect.top - gap - tip.offsetHeight : rect.bottom + gap) + "px";
   }
-  window.addEventListener("resize", position);
-  window.addEventListener("scroll", position, true);
+  window.addEventListener("resize", position, { signal });
+  window.addEventListener("scroll", position, { capture: true, signal });
   function show(button, s, side, input) {
     hide();
     anchor = button;

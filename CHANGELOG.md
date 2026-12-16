@@ -2,12 +2,15 @@
 
 ## Unreleased
 
+- Gauntlet combat music continues through results, level allocation and retry. The map prepares the next battle track and resumes its own music on return. Sounds and Music are independent main-menu switches. Previously muted channels stay off and enabled channels use the default mix.
+- Hellfire now spends five red mana, up from three. Save formats are unchanged. Old replays containing Hellfire may require their original build because the recorded mana balance differs.
+
 - Added six credited Gauntlet combat loops and a sampler with a loop-join preview. Returning to the map restores A Small Fire Will Do.
 
 - Added the approved shared menu, map and vendor track and a separate camp track. Direct movement between screens using the shared track continues the same playback.
 - Simplified the main menu to The Gauntlet and Duel. The Gauntlet opens its local run. A one-off duel starts with the selected champion. Open Playtest at `?playtest=1`.
 
-- Added board sounds for accepted swaps, natural match waves and extra turns. Audio controls save music and effects levels and mute.
+- Added board sounds for accepted swaps, natural match waves and extra turns.
 
 - Removed the turn counter and permanent swap instructions below the board. The active fighter, extra turns and encounter warnings remain visible.
 

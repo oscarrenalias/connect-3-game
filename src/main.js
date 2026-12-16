@@ -1,11 +1,6 @@
 import { heroes } from "./classes.js";
 import { encounter, newHero } from "./progression.js";
-import {
-  armAudio,
-  audioControls,
-  clearBoardAudio,
-  playBoardCue,
-} from "./audio.js";
+import { armAudio, clearBoardAudio, playBoardCue } from "./audio.js";
 import { combatArt, aftermath } from "./combat-art.js";
 import { defeatCause } from "./defeat.js";
 import { signatures, traits } from "./living.js";
@@ -149,6 +144,11 @@ function gallery() {
     true,
   );
 }
+// Map and shop views replace the board markup. Restore fresh controls for
+// each encounter while keeping the gesture-unlocked audio context alive.
+const battleShell = [
+  ...document.querySelectorAll("#app, #settings, #history, #panel"),
+].map((el) => el.cloneNode(true));
 let quietController = new AbortController();
 let quietRevision = 0;
 const quietNavigation = {
@@ -164,7 +164,7 @@ const quietNavigation = {
       if (revision !== quietRevision) return;
       clearQuietView();
       const campaign = playRun(next, icon, null, quietNavigation);
-      if (campaign) location.reload();
+      if (campaign) await duel(campaign);
     } else {
       clearQuietView();
       hall(manifest, next, icon, quietNavigation);
@@ -179,9 +179,11 @@ function clearQuietView() {
   quietController.abort();
   quietController = new AbortController();
   document
-    .querySelectorAll("#hall, dialog.run-panel")
+    .querySelectorAll("#hall, dialog.run-panel, dialog.spoils")
     .forEach((el) => el.remove());
-  document.body.classList.remove("running", "mapping");
+  document.body.classList.remove("running", "mapping", "combat");
+  for (const el of battleShell)
+    document.getElementById(el.id).replaceWith(el.cloneNode(true));
   const app = $("#app");
   app.hidden = false;
   app.className = "";
@@ -263,7 +265,12 @@ async function duel(campaign, oneOffHero) {
     .filter(([, r]) => typeof r.portrait === "number")
     .map(([id, f]) => '<option value="' + id + '">' + f.name + "</option>")
     .join("");
+  const signal = quietController.signal;
   const frame = await scene($("canvas"), manifest);
+  if (signal.aborted) {
+    frame.dispose();
+    return;
+  }
   const battleGold = document.createElement("span");
   battleGold.className = "battle-gold";
   battleGold.innerHTML = icon("C") + "<span></span>";
@@ -329,7 +336,7 @@ async function duel(campaign, oneOffHero) {
   }
   let focus = null,
     casting = null;
-  const tip = spellTip(icon, labels);
+  const tip = spellTip(icon, labels, signal);
   const motion = () =>
     +speed.value && !matchMedia("(prefers-reduced-motion: reduce)").matches;
   function dismiss() {
@@ -407,19 +414,27 @@ async function duel(campaign, oneOffHero) {
       else preview(mode);
     };
   }
-  document.addEventListener("pointerdown", (e) => {
-    if (e.target.closest(".book button")) return;
-    if (aiming() && e.target.closest("#cells")) tip.hide();
-    else cancelSelection();
-  });
-  document.addEventListener("focusin", (e) => {
-    if (
-      !e.target.closest(".book button") &&
-      !(aiming() && e.target.closest("#cells"))
-    )
-      cancelSelection();
-  });
-  window.addEventListener("blur", cancelSelection);
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (e.target.closest(".book button")) return;
+      if (aiming() && e.target.closest("#cells")) tip.hide();
+      else cancelSelection();
+    },
+    { signal },
+  );
+  document.addEventListener(
+    "focusin",
+    (e) => {
+      if (
+        !e.target.closest(".book button") &&
+        !(aiming() && e.target.closest("#cells"))
+      )
+        cancelSelection();
+    },
+    { signal },
+  );
+  window.addEventListener("blur", cancelSelection, { signal });
   function drawMagic() {
     $("#magic").hidden = s.version < 3;
     if (s.version < 3) return;
@@ -549,9 +564,13 @@ async function duel(campaign, oneOffHero) {
       b.setAttribute("aria-pressed", focus?.side === i && focus.spell === id);
     }
   }
-  window.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !$("dialog[open]")) cancelSelection();
-  });
+  window.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && !$("dialog[open]")) cancelSelection();
+    },
+    { signal },
+  );
   function aiming() {
     return (
       focus &&
@@ -693,8 +712,9 @@ async function duel(campaign, oneOffHero) {
     }, timing.hint);
   }
   for (const name of ["pointerdown", "keydown", "visibilitychange"])
-    document.addEventListener(name, resetHint, true);
+    document.addEventListener(name, resetHint, { capture: true, signal });
   function schedule() {
+    if (signal.aborted) return;
     resetHint();
     clearTimeout(timer);
     if (busy || pause.checked || $("dialog[open]")) return;
@@ -1147,6 +1167,20 @@ async function duel(campaign, oneOffHero) {
   rules.innerHTML =
     '<h2></h2><p></p><form method="dialog"><button>Return to battle</button></form>';
   document.body.append(rules);
+  signal.addEventListener(
+    "abort",
+    () => {
+      epoch++;
+      clearTimeout(timer);
+      clearTimeout(hintTimer);
+      clearBoardAudio();
+      window.onpointerup = null;
+      rules.remove();
+      art.dispose();
+      frame.dispose();
+    },
+    { once: true },
+  );
   panels[1].addEventListener("click", (event) => {
     if (
       busy ||
@@ -1348,7 +1382,7 @@ async function duel(campaign, oneOffHero) {
     $("#settings").innerHTML =
       '<form method="dialog"><button class="close">×</button></form><h2>Encounter</h2><p>Progress saves after each action.</p><button id="leave">Save and exit</button> <button id="abandon">Abandon</button><p></p>';
     $("#settings p:last-child").append(speed.parentElement);
-    $("#settings").append(audioControls());
+
     const snapshot = document.createElement("details");
     snapshot.innerHTML =
       '<summary>Duel snapshot</summary><textarea readonly aria-label="Duel snapshot"></textarea>';
@@ -1401,7 +1435,7 @@ async function duel(campaign, oneOffHero) {
       ' <a href="?duel=select">Choose champion</a>',
     );
   }
-  $("#settings").append(audioControls());
+
   $("#settings").insertAdjacentHTML("beforeend", ' <a href="./">Main menu</a>');
   if (oneOffHero) {
     const hero = newHero(roster[oneOffHero].name, oneOffHero);

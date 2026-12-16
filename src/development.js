@@ -1,3 +1,4 @@
+import { chime } from "./audio.js";
 import { hp, points, cost, cap } from "./progression.js";
 import { heroClass } from "./classes.js";
 import { stats } from "./relics.js";
@@ -281,29 +282,4 @@ export function celebrate(dialog, h, previous, open, instant) {
     }
   }
   requestAnimationFrame(frame);
-}
-function chime() {
-  if (!window.AudioContext || !navigator.userActivation?.hasBeenActive) return;
-  try {
-    const audio = new AudioContext();
-    if (audio.state === "suspended") {
-      audio.close();
-      return;
-    }
-    [392, 493.88, 587.33, 784].forEach((hz, i) => {
-      const tone = audio.createOscillator(),
-        gain = audio.createGain(),
-        t = audio.currentTime + i * 0.095;
-      tone.frequency.value = hz;
-      gain.gain.setValueAtTime(0, t);
-      gain.gain.linearRampToValueAtTime(0.035, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
-      tone.connect(gain).connect(audio.destination);
-      tone.start(t);
-      tone.stop(t + 0.6);
-    });
-    setTimeout(() => audio.close(), 1100);
-  } catch {
-    /* Sound is optional on mobile browsers. */
-  }
 }

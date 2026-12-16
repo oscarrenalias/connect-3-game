@@ -79,7 +79,7 @@ async function openMap(page, stop) {
   const local = page.waitForResponse((response) =>
     new URL(response.url()).pathname.endsWith("/music/fire.mp3"),
   );
-  await page.locator("#hall .audio-controls summary").tap();
+  await page.locator("#hall h1").tap();
   expect((await local).ok()).toBe(true);
   await expect.poll(() => events(page)).toHaveLength(1);
   await expect.poll(() => peak(page)).toBeGreaterThan(0.001);
@@ -100,6 +100,7 @@ test.describe("screen music on a touch viewport", () => {
     await openMap(page, "Merchant");
     const initial = await events(page);
     await page.locator(".stop.available.merchant").first().tap();
+    await expect(page.locator(".audio-controls")).toHaveCount(0);
     await expect(
       page.getByRole("heading", { name: "The Merchant" }),
     ).toBeVisible();
@@ -125,6 +126,7 @@ test.describe("screen music on a touch viewport", () => {
       new URL(response.url()).pathname.endsWith("/music/sleep.mp3"),
     );
     await page.locator(".stop.available.camp").first().tap();
+    await expect(page.locator(".audio-controls")).toHaveCount(0);
     await expect(
       page.getByRole("heading", { name: "The Encampment" }),
     ).toBeVisible();
@@ -145,9 +147,6 @@ test.describe("screen music on a touch viewport", () => {
     expect(sleepStops).toMatchObject({ event: "stop", id: 1 });
     expect(fireStarts.when).toBe(sleepStops.when);
     expect(fireStarts.duration).toBeCloseTo(64, 3);
-    const controls = page.locator(".audio-controls");
-    await controls.locator("summary").tap();
-    await controls.getByRole("checkbox", { name: "Mute all" }).check();
-    await expect.poll(() => peak(page)).toBeLessThan(0.0001);
+    await expect(page.locator(".audio-controls")).toHaveCount(0);
   });
 });

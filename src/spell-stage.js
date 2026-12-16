@@ -952,5 +952,13 @@ void main(){
     c.lineCap = "round";
     c.lineJoin = "round";
   }
-  return { draw, resize, skull };
+  return {
+    draw,
+    resize,
+    skull,
+    dispose() {
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
+  };
 }

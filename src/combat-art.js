@@ -146,5 +146,13 @@ export function combatArt(panels, cells, speed) {
       requestAnimationFrame(tick);
     });
   }
-  return { play, stop };
+  return {
+    play,
+    stop,
+    dispose() {
+      stop();
+      fx?.dispose();
+      root.remove();
+    },
+  };
 }

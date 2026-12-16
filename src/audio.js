@@ -3,13 +3,12 @@ import { boardCue } from "./audio-score.js";
 import "./audio.css";
 
 const key = "wardens-hall.audio.v1";
-const levels = { music: 52, effects: 68, muted: false };
+const defaults = { music: 52, effects: 68 };
+const levels = { ...defaults };
 try {
   const saved = JSON.parse(localStorage.getItem(key));
   for (const bus of ["music", "effects"])
-    if (Number.isFinite(saved?.[bus]))
-      levels[bus] = Math.max(0, Math.min(100, saved[bus]));
-  levels.muted = saved?.muted === true;
+    if (saved?.muted || saved?.[bus] === 0) levels[bus] = 0;
 } catch {
   // Audio remains usable if storage is unavailable.
 }
@@ -46,7 +45,7 @@ const voices = new Map();
 function applyLevels(initial = false) {
   if (!audio) return;
   for (const [node, value] of [
-    [master, levels.muted ? 0 : 0.78],
+    [master, 0.78],
     [music, levels.music / 100],
     [effects, levels.effects / 100],
   ]) {
@@ -63,27 +62,41 @@ async function loadTrack(id) {
   return audio.decodeAudioData(await response.arrayBuffer());
 }
 
+// Retain the map and one biome. Long decoded stereo tracks can otherwise
+// consume hundreds of megabytes over the course of a run.
+function bufferFor(id) {
+  if (!musicBuffers.has(id)) {
+    if (id !== "fire")
+      for (const key of musicBuffers.keys())
+        if (key !== "fire") musicBuffers.delete(key);
+    const pending = loadTrack(id).catch(() => {
+      if (musicBuffers.get(id) === pending) musicBuffers.delete(id);
+    });
+    musicBuffers.set(id, pending);
+  }
+  return musicBuffers.get(id);
+}
+let upcoming;
+export function prepareBiome(region) {
+  upcoming = biomeTracks[region];
+  if (upcoming && levels.music && audio?.state === "running")
+    void bufferFor(upcoming);
+}
+
 function syncMusic() {
-  const id = levels.muted || !levels.music ? undefined : wantedTrack;
+  const id = !levels.music ? undefined : wantedTrack;
   if (!id) {
     playing?.source.stop();
     playing = undefined;
     return;
   }
-  if (playing?.id === id || audio?.state !== "running") return;
-  if (!musicBuffers.has(id))
-    musicBuffers.set(
-      id,
-      loadTrack(id).catch(() => {
-        musicBuffers.delete(id);
-        return undefined;
-      }),
-    );
-  void musicBuffers.get(id).then((buffer) => {
+  if (audio?.state !== "running") return;
+  if (id === "fire" && upcoming) void bufferFor(upcoming);
+  if (playing?.id === id) return;
+  void bufferFor(id).then((buffer) => {
     if (
       !buffer ||
       wantedTrack !== id ||
-      levels.muted ||
       !levels.music ||
       playing?.id === id ||
       audio.state !== "running"
@@ -108,12 +121,7 @@ function syncMusic() {
 }
 
 function unlock(event) {
-  if (
-    !event.isTrusted ||
-    levels.muted ||
-    navigator.userActivation?.isActive === false
-  )
-    return;
+  if (!event.isTrusted || navigator.userActivation?.isActive === false) return;
   if (!levels.effects && (!wantedTrack || !levels.music)) return;
   try {
     if (!audio) {
@@ -153,6 +161,7 @@ export function armAudio() {
 }
 
 function selectMusic(id) {
+  upcoming = undefined;
   wantedTrack = id;
   if (id) armAudio();
   syncMusic();
@@ -173,7 +182,7 @@ export function gauntletMusic(region) {
 }
 
 export function playBoardCue(cue, depth = 1) {
-  if (levels.muted || !levels.effects || !audio) return;
+  if (!levels.effects || !audio) return;
   if (audio.state !== "running") {
     const stamp = epoch;
     void resuming?.then(() => {
@@ -213,31 +222,48 @@ export function clearBoardAudio() {
   nextCue = 0;
 }
 
+export function chime() {
+  if (!levels.effects || audio?.state !== "running") return;
+  [392, 493.88, 587.33, 784].forEach((hz, i) => {
+    const tone = audio.createOscillator(),
+      gain = audio.createGain(),
+      t = audio.currentTime + i * 0.095;
+    tone.frequency.value = hz;
+    gain.gain.setValueAtTime(0, t);
+    gain.gain.linearRampToValueAtTime(0.035, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+    tone.connect(gain).connect(effects);
+    tone.start(t);
+    tone.stop(t + 0.6);
+  });
+}
+
 export function audioControls() {
-  const root = document.createElement("details");
+  const root = document.createElement("div");
   root.className = "audio-controls";
-  root.innerHTML = `
-    <summary>Audio</summary>
-    <label>Music <input type="range" min="0" max="100" name="music"></label>
-    <label>Sound effects <input type="range" min="0" max="100" name="effects"></label>
-    <label><input type="checkbox" name="muted"> Mute all</label>
-  `;
-  for (const input of root.querySelectorAll("input")) {
-    const bus = input.name;
-    if (bus === "muted") input.checked = levels.muted;
-    else input.value = levels[bus];
-    input.oninput = (event) => {
-      levels[bus] = bus === "muted" ? input.checked : Number(input.value);
+  for (const [bus, name] of [
+    ["effects", "Sounds"],
+    ["music", "Music"],
+  ]) {
+    const label = document.createElement("label");
+    const toggle = document.createElement("input");
+    toggle.type = "checkbox";
+    toggle.name = bus;
+    toggle.checked = !!levels[bus];
+    toggle.onchange = (event) => {
+      levels[bus] = toggle.checked ? defaults[bus] : 0;
+      if (!levels.effects) clearBoardAudio();
       applyLevels();
-      if (levels.muted || !levels.effects) clearBoardAudio();
-      if (root.open) unlock(event);
+      unlock(event);
       syncMusic();
       try {
         localStorage.setItem(key, JSON.stringify(levels));
       } catch {
-        // Changes still apply for the current page.
+        /* Storage optional. */
       }
     };
+    label.append(toggle, name);
+    root.append(label);
   }
   return root;
 }

@@ -1,4 +1,4 @@
-import { audioControls, hallMusic } from "./audio.js";
+import { hallMusic, prepareBiome } from "./audio.js";
 import { host, finale } from "./run.js";
 import { generateMap, types } from "./gauntlet.js";
 import "./map.css";
@@ -184,7 +184,7 @@ export function showMap(params, run) {
     const saves = document.createElement("a");
     saves.href = run.saves;
     saves.textContent = "Gauntlet saves";
-    $(".foot").append(saves, audioControls());
+    $(".foot").append(saves);
     $(".actions").prepend(run.gear);
     $(".journey").after(run.stats);
     if (run.setup) {
@@ -192,6 +192,10 @@ export function showMap(params, run) {
       run.stats.before(run.setup);
     }
     load(run.seed);
+    const nextFight = available().find((n) =>
+      ["Combat", "Elite", "Boss"].includes(n.type),
+    );
+    prepareBiome(nextFight?.region);
     return;
   }
   const value = Number(params.get("seed"));

@@ -50,7 +50,8 @@ export async function scene(canvas, manifest) {
       render();
     }
   }
-  new ResizeObserver(resize).observe(canvas);
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
   resize();
   let eclipse;
   const rituals = new Map();
@@ -116,5 +117,10 @@ export async function scene(canvas, manifest) {
     });
     render();
   }
+  frame.dispose = () => {
+    observer.disconnect();
+    renderer.dispose();
+    renderer.forceContextLoss();
+  };
   return frame;
 }

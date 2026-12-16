@@ -348,3 +348,25 @@ test("a real deadlock announces one shuffle before handing over the same rewards
   await check(p, initial);
   await expect(p.locator("#entries")).toBeEmpty();
 });
+
+test("Hellfire needs five red mana and spends all five", async ({ page }) => {
+  const { encounter, newHero } = await import("../src/progression.js");
+  const state = encounter(newHero("Mara"), "demon", 2);
+  state.actor = 1;
+  await page.goto("/?seed=2&debug&speed=0&paused");
+  const spell = page.locator("article").last().locator("[data-spell=fire]");
+  for (const mana of [4, 5]) {
+    state.fighters[1].R = mana;
+    await page.fill("#json", JSON.stringify(state));
+    await page.click("#load");
+    await expect(page.locator("#notice")).toHaveText("Done");
+    await expect(spell.locator("[data-mana=R]")).toHaveText("5");
+    await expect(spell).toHaveAttribute("data-ready", String(mana === 5));
+  }
+  await page.click("#step");
+  await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
+  await page.click("#export");
+  const result = JSON.parse(await page.inputValue("#json"));
+  expect(result.fighters[1].R).toBe(0);
+  expect(result.fighters[0].statuses.burn).toBeTruthy();
+});
