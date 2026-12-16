@@ -232,7 +232,7 @@ export function characterSheet({
   panel.showModal();
 }
 
-export function celebrate(dialog, h, previous, open, instant) {
+export function celebrate(dialog, h, previous, open, signal, instant) {
   const progress = dialog.querySelector("progress"),
     labels = dialog.querySelectorAll(".levels span");
   const count = dialog.querySelector(".xp-count"),
@@ -250,6 +250,15 @@ export function celebrate(dialog, h, previous, open, instant) {
     complete();
     return;
   }
+  let timer;
+  signal.addEventListener(
+    "abort",
+    () => {
+      done = true;
+      clearTimeout(timer);
+    },
+    { once: true },
+  );
   const start = performance.now(),
     duration = Math.min(2400, (1 + h.level - previous.level) * 650);
   function frame(now) {
@@ -278,7 +287,7 @@ export function celebrate(dialog, h, previous, open, instant) {
     if (t < 1) requestAnimationFrame(frame);
     else {
       count.innerHTML = final;
-      if (award) setTimeout(complete, 450);
+      if (award) timer = setTimeout(complete, 450);
     }
   }
   requestAnimationFrame(frame);

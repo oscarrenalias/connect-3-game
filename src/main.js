@@ -1,6 +1,6 @@
 import { heroes } from "./classes.js";
 import { encounter, newHero } from "./progression.js";
-import { armAudio, clearBoardAudio, playBoardCue } from "./audio.js";
+import { hallMusic, armAudio, clearBoardAudio, playBoardCue } from "./audio.js";
 import { combatArt, aftermath } from "./combat-art.js";
 import { defeatCause } from "./defeat.js";
 import { signatures, traits } from "./living.js";
@@ -30,10 +30,8 @@ import {
   replay,
 } from "./engine.js";
 import { scenario } from "./fixtures.js";
-import { scene } from "./scene.js";
-const $ = (q) => document.querySelector(q),
-  params = new URLSearchParams(location.search);
-const duelChoice = params.get("duel");
+import { scene, loadTiles } from "./scene.js";
+const $ = (q) => document.querySelector(q);
 const manifest = await fetch("./art/manifest.json").then((r) => r.json());
 const revision = $('meta[name="build-revision"]').content;
 const build = document.createElement("small");
@@ -47,7 +45,7 @@ for (const name of ["cathedral", "frame", "sun", "mark-socket"]) {
     'url("' + new URL("./art/" + name + ".webp", location.href).href + '")',
   );
 }
-const names = ["Mara", "The Warden"],
+const defaultNames = ["Mara", "The Warden"],
   labels = {
     R: "Fire",
     B: "Water",
@@ -82,7 +80,7 @@ function portrait(el, side, state) {
       : (manifest.enemies[side] ?? manifest.portraits[side][state]));
   if (img.getAttribute("src") !== path) img.setAttribute("src", path);
 }
-function gallery() {
+function gallery(signal) {
   $("#app").id = "gallery";
   $("#gallery").innerHTML =
     '<h1>Art studies</h1><p><a href="./">Return to duel</a> · <button id="gray">Grayscale</button></p><div id="samples">' +
@@ -98,7 +96,7 @@ function gallery() {
       .map(
         (group, i) =>
           "<h2>" +
-          [...names, "Cael", "Rhea", "Orin"][i] +
+          [...defaultNames, "Cael", "Rhea", "Orin"][i] +
           "</h2>" +
           Object.entries(group)
             .map(
@@ -118,7 +116,7 @@ function gallery() {
       .map((k) => "<option>" + k + "</option>")
       .join("") +
     '</select><div id="examples">' +
-    names
+    defaultNames
       .map(
         (n) =>
           '<article><div class="face"><img class="portrait" alt="" draggable="false"></div><div class="stats"><h3>' +
@@ -141,98 +139,164 @@ function gallery() {
   $("body").addEventListener(
     "error",
     () => ($("#gallery h1").textContent = "Missing art asset"),
-    true,
+    { capture: true, signal },
   );
 }
-// Map and shop views replace the board markup. Restore fresh controls for
-// each encounter while keeping the gesture-unlocked audio context alive.
-const battleShell = [
-  ...document.querySelectorAll("#app, #settings, #history, #panel"),
-].map((el) => el.cloneNode(true));
-let quietController = new AbortController();
-let quietRevision = 0;
-const quietNavigation = {
+// Initial URLs, navigation and browser history all mount the same views.
+// Prepare lazy modules and board art before replacing the visible screen.
+const title = document.title;
+const cathedral = document.body.style.getPropertyValue("--cathedral");
+document.body.style.setProperty(
+  "--landscape",
+  'url("' + new URL("./art/hall.webp", location.href).href + '")',
+);
+const shell = document.querySelectorAll("#app, #settings, #history, #panel");
+let controller, disposeBoard;
+const navigation = {
   go(path) {
     history.pushState(null, "", path);
-    void quietNavigation.render();
+    void render();
   },
-  async render() {
-    const revision = ++quietRevision;
-    const next = new URLSearchParams(location.search);
-    if (next.has("run") || next.get("adventure") === "gauntlet") {
-      const { playRun } = await import("./run-view.js");
-      if (revision !== quietRevision) return;
-      clearQuietView();
-      const campaign = playRun(next, icon, null, quietNavigation);
-      if (campaign) await duel(campaign);
-    } else {
-      clearQuietView();
-      hall(manifest, next, icon, quietNavigation);
-    }
-  },
+  render,
   get signal() {
-    return quietController.signal;
+    return controller.signal;
   },
 };
 
-function clearQuietView() {
-  quietController.abort();
-  quietController = new AbortController();
-  document
-    .querySelectorAll("#hall, dialog.run-panel, dialog.spoils")
-    .forEach((el) => el.remove());
-  document.body.classList.remove("running", "mapping", "combat");
-  for (const el of battleShell)
-    document.getElementById(el.id).replaceWith(el.cloneNode(true));
-  const app = $("#app");
-  app.hidden = false;
-  app.className = "";
-  document.body.style.setProperty(
-    "--landscape",
-    'url("' + new URL("./art/hall.webp", location.href).href + '")',
-  );
-}
-window.addEventListener("popstate", () => {
-  if (quietRevision) void quietNavigation.render();
-});
-
-if (["king", "eclipse"].includes(params.get("practice"))) {
-  const { practiceFight } = await import("./king-practice.js");
-  const { playRun } = await import("./run-view.js");
-  await duel(playRun(params, icon, practiceFight(params)));
-} else if (
-  params.get("practice") === "world" ||
-  params.has("run") ||
-  params.get("adventure") === "gauntlet"
-) {
-  const run = (await import("./run-view.js")).playRun(
-    params,
-    icon,
-    null,
-    quietNavigation,
-  );
-  if (run) await duel(run);
-} else if (params.has("map")) (await import("./map-view.js")).showMap(params);
-else if (params.has("gallery")) gallery();
-else if (duelChoice && Object.hasOwn(heroes, duelChoice))
-  await duel(null, duelChoice);
-else if (
-  duelChoice === "select" ||
-  params.has("adventure") ||
-  params.get("playtest") === "1" ||
-  !params.size
-) {
-  document.body.style.setProperty(
-    "--landscape",
-    'url("' + new URL("./art/hall.webp", location.href).href + '")',
-  );
-  if (duelChoice === "select") showDuelPicker();
-  else {
-    const campaign = hall(manifest, params, icon, quietNavigation);
-    if (campaign) await duel(campaign);
+async function prepare(params) {
+  const practice = params.get("practice");
+  const king = ["king", "eclipse"].includes(practice);
+  const adventure = params.get("adventure");
+  const choice = params.get("duel");
+  if (
+    king ||
+    practice === "world" ||
+    params.has("run") ||
+    adventure === "gauntlet"
+  ) {
+    const [{ playRun, hasPractice }, shortcut, tiles] = await Promise.all([
+      import("./run-view.js"),
+      king && import("./king-practice.js"),
+      loadTiles(),
+    ]);
+    if (practice === "world" && !hasPractice())
+      return { redirect: "?adventure=practice" };
+    return () => {
+      const campaign = playRun(
+        params,
+        icon,
+        navigation,
+        king ? shortcut.practiceFight(params) : null,
+      );
+      if (campaign) duel(params, tiles, campaign);
+    };
   }
-} else await duel();
-function showDuelPicker() {
+  if (params.has("map")) {
+    const { showMap } = await import("./map-view.js");
+    return () => {
+      hallMusic(false);
+      showMap(params, navigation.signal);
+    };
+  }
+  if (params.has("gallery"))
+    return () => {
+      hallMusic(false);
+      gallery(navigation.signal);
+    };
+  if (choice === "select")
+    return () => {
+      hallMusic(false);
+      showDuelPicker(params);
+    };
+  const hero = Object.hasOwn(heroes, choice) ? choice : null;
+  const playtest = params.get("playtest") === "1";
+  if (!hero && (adventure !== null || playtest || !params.size)) {
+    const tools = playtest || ["saves", "practice"].includes(adventure);
+    const { worlds } = tools ? await import("./world-view.js") : {};
+    const tiles = adventure === "battle" && (await loadTiles());
+    return () => {
+      const campaign = hall(manifest, params, icon, navigation, worlds);
+      if (campaign) duel(params, tiles, campaign);
+    };
+  }
+  const tiles = await loadTiles();
+  return () => {
+    hallMusic(false);
+    duel(params, tiles, null, hero);
+  };
+}
+
+async function render() {
+  // Stop pending turns and handlers immediately. Keep the last WebGL frame
+  // in place until the replacement can paint in the same browser task.
+  controller?.abort();
+  controller = new AbortController();
+  const { signal } = controller;
+  // A modal escapes inherited inertness, so lock it explicitly as well.
+  document.body.inert = true;
+  for (const dialog of document.querySelectorAll("dialog[open]"))
+    dialog.inert = true;
+  let mount;
+  try {
+    mount = await prepare(new URLSearchParams(location.search));
+  } catch {
+    mount = () => {
+      hallMusic(false);
+      $("#app").innerHTML =
+        '<p role="alert">Could not load this screen.</p><button>Try again</button> <a href="./">Main menu</a>';
+      $("#app button").onclick = render;
+    };
+  }
+  if (signal.aborted) return;
+  if (mount.redirect) {
+    history.replaceState(null, "", mount.redirect);
+    return render();
+  }
+  disposeBoard?.();
+  disposeBoard = undefined;
+  document.title = title;
+  document.body.classList.remove("running", "mapping", "combat", "one-off");
+  document.body.style.setProperty("--cathedral", cathedral);
+  document.body.style.removeProperty("--scene");
+  document.body.replaceChildren(
+    ...Array.from(shell, (el) => el.cloneNode(true)),
+  );
+  document.body.inert = false;
+  mount();
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("popstate", render);
+document.addEventListener("click", (event) => {
+  const link = event.target.closest("a[href]");
+  if (
+    !link ||
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey ||
+    link.target ||
+    link.hasAttribute("download")
+  )
+    return;
+  // Leave downloads and standalone tools such as Spell-Gallery.html native.
+  const url = new URL(link.href);
+  if (
+    url.origin !== location.origin ||
+    url.hash ||
+    ![location.pathname, new URL("./", location.href).pathname].includes(
+      url.pathname,
+    )
+  )
+    return;
+  event.preventDefault();
+  navigation.go(url.href);
+});
+await render();
+
+function showDuelPicker(params) {
   $("#app").hidden = true;
   const root = document.createElement("section");
   root.id = "hall";
@@ -245,13 +309,13 @@ function showDuelPicker() {
     button.innerHTML = `<img alt="" src="./art/${art.idle}"><strong>${name}</strong><small>${hero.title}</small>`;
     button.onclick = () => {
       params.set("duel", id);
-      location.search = params.toString();
+      navigation.go("?" + params);
     };
     root.querySelector(".duel-champions").append(button);
   }
   document.body.append(root);
 }
-async function duel(campaign, oneOffHero) {
+function duel(params, tilesTexture, campaign, oneOffHero) {
   armAudio();
   let boardExtra = false;
   document.body.classList.add("combat");
@@ -265,12 +329,10 @@ async function duel(campaign, oneOffHero) {
     .filter(([, r]) => typeof r.portrait === "number")
     .map(([id, f]) => '<option value="' + id + '">' + f.name + "</option>")
     .join("");
-  const signal = quietController.signal;
-  const frame = await scene($("canvas"), manifest);
-  if (signal.aborted) {
-    frame.dispose();
-    return;
-  }
+  const signal = navigation.signal;
+  const frame = scene($("canvas"), manifest, tilesTexture);
+  disposeBoard = frame.dispose;
+  const names = [...defaultNames];
   const battleGold = document.createElement("span");
   battleGold.className = "battle-gold";
   battleGold.innerHTML = icon("C") + "<span></span>";
@@ -321,6 +383,14 @@ async function duel(campaign, oneOffHero) {
       delete b.dataset.arrow;
     }
   }
+  const timers = new Set();
+  function later(fn, ms) {
+    const handle = setTimeout(() => {
+      timers.delete(handle);
+      fn();
+    }, ms);
+    timers.add(handle);
+  }
   async function previewMove(a, c, next, stamp) {
     const from = runs(next.board).some((group) => group.includes(c)) ? a : c;
     const to = from === a ? c : a;
@@ -330,7 +400,7 @@ async function duel(campaign, oneOffHero) {
     ];
     cells[to].classList.add("ai-target");
     await new Promise((done) =>
-      setTimeout(done, timing.preview / Number(speed.value)),
+      later(done, timing.preview / Number(speed.value)),
     );
     if (stamp === epoch) clearCue();
   }
@@ -628,7 +698,7 @@ async function duel(campaign, oneOffHero) {
       else portrait(p, s.version >= 3 ? roster[f.id].portrait : i, state);
       if (i) countdown(p.querySelector(".face"), f, eclipseDamage(f));
       p.dataset.state = state;
-      names[i] = s.version >= 3 ? roster[f.id].name : ["Mara", "The Warden"][i];
+      names[i] = s.version >= 3 ? roster[f.id].name : defaultNames[i];
       if (i && campaign?.enemy) names[i] = campaign.enemy;
       if (s.version === 5 && !i) {
         if (campaign) names[i] = campaign.hero.name;
@@ -816,7 +886,7 @@ async function duel(campaign, oneOffHero) {
         ],
         timing.restoration,
       );
-    setTimeout(() => label.remove(), timing.restoration);
+    later(() => label.remove(), timing.restoration);
   }
   async function announceShuffle(event, stamp) {
     const line = document.createElement("li");
@@ -830,7 +900,7 @@ async function duel(campaign, oneOffHero) {
     $("#board").append(notice);
     if (!+speed.value) {
       notice.lastElementChild.textContent = "Board reshuffled";
-      setTimeout(() => notice.remove(), timing.shuffle);
+      later(() => notice.remove(), timing.shuffle);
       return;
     }
     await animate(event.board, [event], timing.shuffle, stamp);
@@ -907,7 +977,7 @@ async function duel(campaign, oneOffHero) {
           await animate(before.board, [eclipse], timing.eclipse, stamp);
           notice.remove();
           if (epoch !== stamp) return;
-        } else setTimeout(() => notice.remove(), 1400);
+        } else later(() => notice.remove(), 1400);
       }
       if (r.state.phase === "over" && r.state.winner === 1)
         cause = defeatCause(before, r.events);
@@ -1041,7 +1111,7 @@ async function duel(campaign, oneOffHero) {
             { duration: 210 },
           );
         if (!s.actor)
-          await new Promise((done) => setTimeout(done, 85 / +speed.value));
+          await new Promise((done) => later(done, 85 / +speed.value));
         if (stamp !== epoch) return;
       }
       const aim = spells[spell].target;
@@ -1055,7 +1125,7 @@ async function duel(campaign, oneOffHero) {
       );
       if (s.actor && !single)
         await new Promise((done) =>
-          setTimeout(
+          later(
             done,
             +speed.value ? timing.preview / +speed.value : timing.instantAI,
           ),
@@ -1122,15 +1192,19 @@ async function duel(campaign, oneOffHero) {
     cells[drag]?.classList.remove("pressed");
     drag = -1;
   };
-  window.onpointerup = (e) => {
-    const i = idx(e),
-      a = drag;
-    cells[a]?.classList.remove("pressed");
-    drag = -1;
-    if (i < 0 || a < 0 || busy || s.actor) return;
-    if (i === a || aiming()) select(i);
-    else play({ a, c: i });
-  };
+  window.addEventListener(
+    "pointerup",
+    (e) => {
+      const i = idx(e),
+        a = drag;
+      cells[a]?.classList.remove("pressed");
+      drag = -1;
+      if (i < 0 || a < 0 || busy || s.actor) return;
+      if (i === a || aiming()) select(i);
+      else play({ a, c: i });
+    },
+    { signal },
+  );
   cells.forEach((b, i) => {
     b.onkeydown = (e) => {
       const offset = {
@@ -1173,11 +1247,10 @@ async function duel(campaign, oneOffHero) {
       epoch++;
       clearTimeout(timer);
       clearTimeout(hintTimer);
+      for (const handle of timers) clearTimeout(handle);
       clearBoardAudio();
-      window.onpointerup = null;
       rules.remove();
       art.dispose();
-      frame.dispose();
     },
     { once: true },
   );
@@ -1408,7 +1481,7 @@ async function duel(campaign, oneOffHero) {
     if (campaign.practice) {
       $("#settings h2").textContent = "Hollow King practice";
       $("#settings p").textContent =
-        "Level 8 · Standard · Progress is not saved. Reload to restart.";
+        "Level 8 · Standard · Progress is not saved.";
       $("#leave").textContent = "Exit practice";
       $("#abandon").textContent = "Restart practice";
       const other = document.createElement("button");
@@ -1416,7 +1489,7 @@ async function duel(campaign, oneOffHero) {
       other.textContent = preview ? "Full battle" : "Watch Eclipse";
       other.onclick = () => {
         params.set("practice", preview ? "king" : "eclipse");
-        location.search = params.toString();
+        navigation.go("?" + params);
       };
       $("#abandon").after(other);
     }
@@ -1428,7 +1501,7 @@ async function duel(campaign, oneOffHero) {
     $("#debug").hidden = true;
     $("#quick").remove();
     $("#full").remove();
-    $("#again").onclick = () => location.assign("?duel=select");
+    $("#again").onclick = () => navigation.go("?duel=select");
     $("#settings h2").textContent = "Duel";
     $("#settings").insertAdjacentHTML(
       "beforeend",

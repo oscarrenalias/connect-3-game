@@ -44,7 +44,7 @@ function animateXP(before, h) {
     easing: "ease-out",
   });
 }
-export function hall(manifest, params, icon, navigation) {
+export function hall(manifest, params, icon, navigation, worlds) {
   const root = document.createElement("section");
   root.id = "hall";
   document.body.append(root);
@@ -103,8 +103,7 @@ export function hall(manifest, params, icon, navigation) {
     const q = new URLSearchParams({ adventure: page });
     for (const k of ["speed", "seed", "delay"])
       if (params.has(k)) q.set(k, params.get(k));
-    if (page === "gauntlet" && navigation) navigation.go("?" + q);
-    else location.search = q.toString();
+    navigation.go("?" + q);
   }
   function home() {
     actions.length = 0;
@@ -122,7 +121,9 @@ export function hall(manifest, params, icon, navigation) {
         options.push(
           `<p>${hero.name} · Level ${hero.level}${battle ? " · In battle" : ""}</p>`,
         );
-        options.push(button("Character", () => sheet(), "", !!battle));
+        options.push(
+          button("Character", () => route("character"), "", !!battle),
+        );
       }
       if (bad)
         options.push(
@@ -132,12 +133,12 @@ export function hall(manifest, params, icon, navigation) {
     }
     options.push(button("The Gauntlet", () => route("gauntlet"), "primary"));
     options.push(
-      button(
-        legacy ? "Standalone duel" : "Duel",
-        () => (location.search = legacy ? "duel" : "duel=select"),
+      button(legacy ? "Standalone duel" : "Duel", () =>
+        navigation.go(legacy ? "?duel" : "?duel=select"),
       ),
     );
-    if (legacy) options.push(button("Manage save", manage, "quiet"));
+    if (legacy)
+      options.push(button("Manage save", () => route("manage"), "quiet"));
     screen(
       `<div class="title-panel"><div class="sun">✦</div><h1><small>The</small>Warden’s<br>Hall</h1><div class="filigree">◆</div>${options.join("")}</div>`,
       "title-screen",
@@ -195,7 +196,7 @@ export function hall(manifest, params, icon, navigation) {
           }
         },
         "primary",
-      )} ${button("Back", home, "quiet")}</div>`,
+      )} ${button("Back", () => route("home"), "quiet")}</div>`,
     );
     $("#hall .parchment").append($(".build-id").cloneNode(true));
     const practice = document.createElement("div");
@@ -253,7 +254,7 @@ export function hall(manifest, params, icon, navigation) {
    })
    .join("")}</div>
  <p>Win to claim the listed bonus and a relic while eligible discoveries remain.</p>
- ${button("Character" + (points(hero) ? " · " + points(hero) + " points" : ""), () => sheet(), "primary")} ${button("Main menu", home)}</div>`);
+ ${button("Character" + (points(hero) ? " · " + points(hero) + " points" : ""), () => route("character"), "primary")} ${button("Main menu", () => route("home"))}</div>`);
   }
   function sheet(tab = "Attributes", slot = 0) {
     actions.length = 0;
@@ -338,7 +339,7 @@ export function hall(manifest, params, icon, navigation) {
           .join("");
     screen(`<div class="parchment character"><div><img class="mini" alt="" src="${art("mara")}"><h2>${h.name}</h2>${xp(h)}<h4>Relics</h4><div class="pair">${equipped(h.relics[0], 0)}${equipped(h.relics[1], 1)}</div><h4>Equipped spells</h4><div class="pair">${spellsBar}</div>${h.relics.includes("ash") ? "<p>+ Ashfall · Grimoire of Ash</p>" : ""}</div>
  <div><nav>${["Attributes", "Relics", "Spellbook"].map((k) => button(k, () => sheet(k), tab === k ? "picked" : "")).join("")}</nav><div class="library">${list}</div></div>
- <div class="bottom">${button("Encounters", choose, "primary")} ${button("Main menu", home)}</div></div>`);
+ <div class="bottom">${button("Encounters", () => route("encounters"), "primary")} ${button("Main menu", () => route("home"))}</div></div>`);
   }
   function result(s, before, summary) {
     actions.length = 0;
@@ -396,6 +397,7 @@ export function hall(manifest, params, icon, navigation) {
   const page =
     params.get("playtest") === "1" ? "practice" : params.get("adventure");
   if (page === "battle" && state) {
+    hallMusic(false);
     root.hidden = true;
     return {
       hero,
@@ -410,9 +412,7 @@ export function hall(manifest, params, icon, navigation) {
   }
   if (page === "saves" || page === "practice") {
     screen('<div class="parchment narrow"></div>');
-    import("./world-view.js").then(({ worlds }) =>
-      worlds($("#hall .parchment"), page === "practice"),
-    );
+    worlds($("#hall .parchment"), page === "practice", navigation);
   } else if (page === "manage") manage();
   else if (!hero || battle) home();
   else if (page === "character") sheet();

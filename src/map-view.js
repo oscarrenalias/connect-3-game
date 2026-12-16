@@ -11,7 +11,7 @@ function road(a, b) {
   const dy = (b.y - a.y) * 0.59;
   return `M${a.x} ${a.y} C${a.x + a.bend} ${a.y + dy} ${b.x + a.bend} ${b.y - dy} ${b.x} ${b.y}`;
 }
-export function showMap(params, run) {
+export function showMap(params, signal, run) {
   document.title = "The Gauntlet · Map preview";
   document.body.classList.add("mapping");
   const root = document.querySelector("#app");
@@ -160,21 +160,11 @@ export function showMap(params, run) {
     e.target.textContent = fit ? "Zoom in" : "Overview";
     follow(false);
   };
-  window.addEventListener("resize", () => follow(false), {
-    signal: run?.navigation?.signal,
-  });
+  window.addEventListener("resize", () => follow(false), { signal });
   if (matchMedia("(min-width: 900px) and (min-height: 700px)").matches)
     $("#zoom").click();
   if (run) {
     hallMusic(true);
-    if (run.navigation) {
-      $(".foot a").onclick = (event) => {
-        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
-          return;
-        event.preventDefault();
-        run.navigation.go("./");
-      };
-    }
     $("form").remove();
     $("#generate").remove();
     $("#reset-map").remove();

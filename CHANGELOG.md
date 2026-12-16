@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Duel, Gauntlet, Hall, save tools and practice now switch screens without reloading the page. Back and Forward use the same routes as bookmarked links. Saved games and replay formats are unchanged.
+
 - Gauntlet combat music continues through results, level allocation and retry. The map prepares the next battle track and resumes its own music on return. Sounds and Music are independent main-menu switches. Previously muted channels stay off and enabled channels use the default mix.
 - Hellfire now spends five red mana, up from three. Save formats are unchanged. Old replays containing Hellfire may require their original build because the recorded mana balance differs.
 
