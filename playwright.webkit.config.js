@@ -10,6 +10,7 @@ export default defineConfig({
     "living.spec.js",
     "game-audio.spec.js",
     "screen-music.spec.js",
+    "biome-audio.spec.js",
   ],
   outputDir: "test-results/webkit",
   reporter: [["list"], ["junit", { outputFile: "reports/webkit.xml" }]],

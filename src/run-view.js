@@ -1,4 +1,4 @@
-import { audioControls, campMusic, hallMusic } from "./audio.js";
+import { audioControls, campMusic, gauntletMusic, hallMusic } from "./audio.js";
 import { showMap } from "./map-view.js";
 import {
   newRun,
@@ -256,6 +256,7 @@ export function playRun(params, icon, practiceRun = null, navigation) {
   }
   if (run.phase === "fight" || run.finalBoard) {
     const region = run.node.region;
+    if (run.phase === "fight") gauntletMusic(region);
     const i = [
       "Village",
       "Blackwood",
@@ -287,6 +288,7 @@ export function playRun(params, icon, practiceRun = null, navigation) {
       picture: typeof run.foe === "number" ? img("host-" + run.foe) : null,
       relicButton,
       checkpoint: (s, action, cause) => {
+        if (s.phase === "over") gauntletMusic();
         if (practice) {
           if (s.phase === "over") {
             const dialog = document.createElement("dialog");

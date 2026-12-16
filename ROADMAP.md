@@ -74,6 +74,8 @@ Inspect both spellbooks in combat. Cast directly with a mouse or keyboard, confi
 
 **Approved screen music.** The main menu, map and vendor share A Small Fire Will Do. Camp uses Sleep Talking. See the [credits and playback notes](docs/design/m10-screen-music.md).
 
+**Approved biome music.** The six CC0 recordings and source credits are listed in the [M10 audio notes](docs/design/m10-audio.md).
+
 | Target | Exit condition |
 | --- | --- |
 | 10.1 | Build the audio engine with volume controls and mute settings that persist across sessions. |
