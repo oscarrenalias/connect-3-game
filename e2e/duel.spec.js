@@ -263,6 +263,8 @@ test("damage feedback, wound threshold and motion parity across a cascade", asyn
     await p.goto("/?classic&seed=" + seed + "&hp=5&delay=60000");
     const s = start(seed, 5),
       m = choose(s);
+    // The initial HTML arena is replaced once board art has loaded.
+    await check(p, s);
     await p.evaluate(() => {
       window.effects = [];
       new MutationObserver((list) => {
