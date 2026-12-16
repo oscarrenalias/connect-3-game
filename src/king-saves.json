@@ -5,8 +5,8 @@
     "hero": {
       "name": "Mara",
       "level": 8,
-      "xp": 91,
-      "gold": 138,
+      "xp": 85,
+      "gold": 137,
       "wins": 12,
       "stats": {
         "vitality": 8,
@@ -22,7 +22,7 @@
       "book": ["smite", "aegis", "lay_hands", "judgment"]
     },
     "cycle": 1,
-    "hp": 65,
+    "hp": 70,
     "path": [
       "0-0",
       "1-0",
