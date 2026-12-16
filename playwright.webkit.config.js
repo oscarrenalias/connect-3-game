@@ -12,6 +12,7 @@ export default defineConfig({
     "screen-music.spec.js",
     "main-menu.spec.js",
     "navigation.spec.js",
+    "pwa.spec.js",
     "biome-audio.spec.js",
   ],
   outputDir: "test-results/webkit",

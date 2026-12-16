@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Install The Warden’s Hall on the iOS Home Screen with a ruby-and-sun icon. After the first complete download, play offline. Updates wait for the main menu and preserve saves and replays (#132).
+
 - Duel, Gauntlet, Hall, save tools and practice now switch screens without reloading the page. Back and Forward use the same routes as bookmarked links. Saved games and replay formats are unchanged.
 
 - Gauntlet combat music continues through results, level allocation and retry. The map prepares the next battle track and resumes its own music on return. Sounds and Music are independent main-menu switches. Previously muted channels stay off and enabled channels use the default mix.
