@@ -1,6 +1,6 @@
 # M10 audio
 
-The original Hall loop plays in the main menu and on the Gauntlet route map. Gauntlet fights use the assigned biome loop. The Hollow Throne uses the Obsidian Keep track. The fight music stops when the result settles. Music and effects share the existing mixer controls and browser playback gesture.
+[A Small Fire Will Do](m10-screen-music.md) plays on the main menu, Gauntlet route map and vendor screen. Gauntlet fights use the assigned biome loop. The Hollow Throne uses the Obsidian Keep track. The fight music stops when the result settles. Music and effects share the existing mixer controls and browser playback gesture.
 
 ## Biome music credits
 

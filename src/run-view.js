@@ -1,4 +1,4 @@
-import { gauntletMusic } from "./audio.js";
+import { audioControls, campMusic, gauntletMusic, hallMusic } from "./audio.js";
 import { showMap } from "./map-view.js";
 import {
   newRun,
@@ -32,7 +32,7 @@ function item(id) {
   box.innerHTML = `<img alt="" src="${img("mark-" + id)}"><span>${items[id].name}<small>${items[id].effect}</small></span>`;
   return box;
 }
-export function playRun(params, icon, practiceRun = null) {
+export function playRun(params, icon, practiceRun = null, navigation) {
   const practice = !!practiceRun;
   const sandbox = params.get("practice") === "world",
     storage = sandbox ? sessionStorage : localStorage,
@@ -99,9 +99,13 @@ export function playRun(params, icon, practiceRun = null) {
     }
     raw = data;
   }
+  const hubPhases = ["map", "Merchant", "Camp"];
+  const quiet =
+    navigation && !practice && !sandbox && hubPhases.includes(run.phase);
   function reload() {
     save();
-    location.reload();
+    if (quiet && hubPhases.includes(run.phase)) void navigation.render();
+    else location.reload();
   }
   function end() {
     if (practice) return location.reload();
@@ -237,6 +241,7 @@ export function playRun(params, icon, practiceRun = null) {
     chooser.innerHTML = `<img alt="" src="${img(current + "-idle")}"><span><strong>Choose champion</strong><small>${title} · ${modes[mode].name}</small></span><b aria-hidden="true">›</b>`;
     showMap(params, {
       ...run,
+      navigation: quiet ? navigation : undefined,
       sandbox,
       saves,
       setup: run.cycle === 1 && !run.path.length && !h.wins ? chooser : null,
@@ -394,6 +399,8 @@ export function playRun(params, icon, practiceRun = null) {
     result();
     return;
   }
+  if (run.phase === "Merchant") hallMusic(true);
+  else campMusic();
   const merchant = run.phase === "Merchant",
     scene = merchant ? "merchant" : "camp";
   document.body.style.setProperty("--scene", 'url("' + img(scene) + '")');
@@ -471,5 +478,8 @@ export function playRun(params, icon, practiceRun = null) {
       reload();
     }),
   );
-  app.append(button("Gauntlet saves", () => location.assign(saves)));
+  app.append(
+    button("Gauntlet saves", () => location.assign(saves)),
+    audioControls(),
+  );
 }

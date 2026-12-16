@@ -1,5 +1,5 @@
 import { loopSource } from "./audio-loop.js";
-import { boardCue, renderHall } from "./audio-score.js";
+import { boardCue } from "./audio-score.js";
 import "./audio.css";
 
 const key = "wardens-hall.audio.v1";
@@ -30,6 +30,9 @@ const trackTiming = {
   abbey: [6040568, 44100, 6042240],
   pass: [6826598, 48000, 6827904],
   keep: [1994400, 48000, 1996416],
+
+  fire: [2822400, 44100, 2823552],
+  sleep: [1354752, 44100, 1355904],
 };
 
 let audio, master, music, effects, resuming;
@@ -53,7 +56,6 @@ function applyLevels(initial = false) {
 }
 
 async function loadTrack(id) {
-  if (id === "hall") return renderHall(audio);
   const response = await fetch(
     new URL("./music/" + id + ".mp3", location.href),
   );
@@ -63,11 +65,12 @@ async function loadTrack(id) {
 
 function syncMusic() {
   const id = levels.muted || !levels.music ? undefined : wantedTrack;
-  if (playing && playing.id !== id) {
-    playing.source.stop();
+  if (!id) {
+    playing?.source.stop();
     playing = undefined;
+    return;
   }
-  if (!id || playing || audio?.state !== "running") return;
+  if (playing?.id === id || audio?.state !== "running") return;
   if (!musicBuffers.has(id))
     musicBuffers.set(
       id,
@@ -82,14 +85,25 @@ function syncMusic() {
       wantedTrack !== id ||
       levels.muted ||
       !levels.music ||
-      playing ||
+      playing?.id === id ||
       audio.state !== "running"
     )
       return;
+    const now = audio.currentTime;
+    const start = playing ? now + 0.06 : now;
+    if (playing) {
+      playing.gain.gain.cancelScheduledValues(now);
+      playing.gain.gain.setTargetAtTime(0, now, 0.012);
+      playing.source.stop(start);
+    }
     const source = loopSource(audio, buffer, trackTiming[id]);
-    source.connect(music);
-    source.start(0, source.loopStart);
-    playing = { id, source };
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0, start);
+    gain.gain.linearRampToValueAtTime(1, start + 0.08);
+    source.connect(gain).connect(music);
+    source.onended = () => gain.disconnect();
+    source.start(start, source.loopStart);
+    playing = { id, source, gain };
   });
 }
 
@@ -145,7 +159,11 @@ function selectMusic(id) {
 }
 
 export function hallMusic(wanted) {
-  selectMusic(wanted ? "hall" : undefined);
+  selectMusic(wanted ? "fire" : undefined);
+}
+
+export function campMusic() {
+  selectMusic("sleep");
 }
 
 export function gauntletMusic(region) {

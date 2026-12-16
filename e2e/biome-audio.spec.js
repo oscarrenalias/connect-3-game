@@ -142,7 +142,7 @@ test.describe("Gauntlet music", () => {
     );
   }
 
-  test("a board turn keeps the Village loop and victory restores Hall music on the map", async ({
+  test("a board turn keeps the Village loop and victory restores A Small Fire Will Do on the map", async ({
     page,
   }) => {
     await probeAudio(page);
@@ -179,7 +179,7 @@ test.describe("Gauntlet music", () => {
     ).toBeVisible();
     await page.locator(".audio-controls summary").tap();
     await expect.poll(() => loops(page)).toHaveLength(1);
-    expect((await loops(page))[0].duration).toBeCloseTo((32 * 60) / 72, 2);
+    expect((await loops(page))[0].duration).toBeCloseTo(64, 2);
     await expect.poll(() => peak(page)).toBeGreaterThan(0.002);
   });
 });
