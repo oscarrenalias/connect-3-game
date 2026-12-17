@@ -165,10 +165,12 @@ test("the opponent extra turn banner is independent of the foe", async ({
     )
     .toContain("opponent’s extra turn");
 });
-test("idle hints prioritise damage, extra turns, then a legal triple and never play the move", async ({
+test("idle hints suggest a legal swap after 10 seconds without playing it", async ({
   page: p,
 }) => {
-  await p.clock.install();
+  const now = Date.now();
+  await p.clock.install({ time: now });
+  await p.clock.pauseAt(now + 10000);
   for (const [seed, a, c] of [
     [4, 1, 2],
     [6, 41, 42],
@@ -177,9 +179,9 @@ test("idle hints prioritise damage, extra turns, then a legal triple and never p
     await p.goto("/?seed=" + seed + "&speed=0&delay=60000");
     await expect(p.locator("#cells button")).toHaveCount(64);
     const suggested = p.locator(".suggested");
-    await p.clock.fastForward(30000);
+    await p.clock.fastForward(9999);
     await expect(suggested).toHaveCount(0);
-    await p.clock.fastForward(5100);
+    await p.clock.fastForward(1);
     await expect(suggested).toHaveCount(2);
     expect(
       await suggested.evaluateAll((list) =>
@@ -192,7 +194,7 @@ test("idle hints prioritise damage, extra turns, then a legal triple and never p
     await at(p, c).click();
     await expect(p.locator("#board")).toHaveAttribute("data-turn", "2");
     if (seed === 5) {
-      await p.clock.fastForward(36000);
+      await p.clock.fastForward(11000);
       await expect(suggested).toHaveCount(0);
     }
   }
