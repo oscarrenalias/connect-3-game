@@ -15,13 +15,13 @@ const world = (seed, id, plus = 0, relics = []) =>
     gold: 100,
     relics,
   });
-async function launch(p, r, query = "") {
+async function launch(p, r, query = "delay=0") {
   await p.goto("/");
   await p.evaluate(
     (run) => localStorage.setItem("gauntlet.v1", JSON.stringify(run)),
     readWorld(JSON.stringify(r)),
   );
-  await p.goto("/?run&delay=0" + query);
+  await p.goto("/?run&" + query);
 }
 const saved = (p) =>
   p.evaluate(() => JSON.parse(localStorage.getItem("gauntlet.v1")));
@@ -69,6 +69,54 @@ for (const [seed, id, foe] of [
       expect(errors).toEqual([]);
     },
   );
+}
+// Both bosses earn another move on each side of the player's swap.
+// Advance the AI delay explicitly so we can inspect each retained move.
+for (const [seed, special, counter, swap] of [
+  [95, "Rime", "clock", [9, 10]],
+  [111, "Eclipse", "eclipse", [18, 19]],
+]) {
+  test(special + " counts only enemy handoffs", async ({ page: p }) => {
+    const r = world(seed, "16-0");
+    r.battle.actor = 1;
+    r.battle.fighters[1][counter] = 2;
+    await p.clock.install();
+    await launch(p, r, "speed=0&delay=60000");
+    const badge = p.locator(".eclipse-clock");
+    const hits = p.locator("#entries li").filter({ hasText: special + " ·" });
+    await expect(badge).toHaveAttribute("data-remaining", "2");
+
+    async function check(remaining, fired = false) {
+      await expect(badge).toHaveAttribute("data-remaining", String(remaining));
+      const timing =
+        "after " + remaining + " enemy turn" + (remaining === 1 ? "" : "s");
+      await expect(p.locator("#warning")).toContainText(timing);
+      await expect(badge).toHaveAccessibleName(
+        new RegExp(timing + ".*Bonus moves don’t count"),
+      );
+      await expect(hits).toHaveCount(fired ? 1 : 0);
+    }
+
+    async function bonus(remaining) {
+      await p.clock.fastForward(60000);
+      await expect(p.locator("#status")).toContainText("Extra turn");
+      await check(remaining);
+    }
+    async function handoff() {
+      await p.clock.fastForward(60000);
+      await expect(p.locator("#status")).toHaveText("Your turn");
+    }
+
+    await bonus(2);
+    await handoff();
+    await check(1);
+    for (const cell of swap) await p.locator("#cells button").nth(cell).tap();
+    await expect(p.locator("#board")).toHaveAttribute("data-actor", "1");
+    await check(1);
+    await bonus(1);
+    await handoff();
+    await check(3, true);
+  });
 }
 test("every camp choice settles once through reload and rest", async ({
   page: p,

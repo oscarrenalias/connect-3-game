@@ -100,7 +100,8 @@ export function enemyAction(s, events) {
     events.push({ type: "burst", damage: 3, lost: hurt(p, 3, events) });
     if (!p.hp) return;
   }
-  if (!e.clock || --e.clock) return;
+  // Traits resolve on every move. Only a handoff advances the signature.
+  if (s.extra || !e.clock || --e.clock) return;
   const [name, period] = signatures[e.rite];
   e.clock = period;
   const damage = { 15: 3, 16: 3, 17: 6, 18: (e.marks?.length ?? 0) * 2, 19: 4 }[

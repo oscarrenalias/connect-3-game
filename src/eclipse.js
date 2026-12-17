@@ -105,6 +105,16 @@ export function eclipseScene(world) {
   };
 }
 
+export function bossWarning(boss, damage) {
+  const n = boss.clock ?? boss.eclipse;
+  const timing = `after ${n} enemy turn${n === 1 ? "" : "s"}`;
+  if (boss.clock) {
+    const [name, , detail] = signatures[boss.rite];
+    return `${name} ${timing}. ${detail} Bonus moves don’t count.`;
+  }
+  return `Eclipse · ${damage} damage ${timing}. At half HP or below, damage rises to 10. Bonus moves don’t count.`;
+}
+
 export function countdown(face, king, damage) {
   let badge = face.querySelector(".eclipse-clock");
   let tag = face.querySelector(".elite-trait");
@@ -127,15 +137,12 @@ export function countdown(face, king, damage) {
     badge.setAttribute("aria-haspopup", "dialog");
     face.append(badge);
   }
-  if (Number.isInteger(king.clock) && Object.hasOwn(signatures, king.rite)) {
-    const [name, , detail] = signatures[king.rite];
-    badge.title =
-      name +
-      " in " +
-      king.clock +
-      (king.clock === 1 ? " enemy action. " : " enemy actions. ") +
-      detail;
-    badge.setAttribute("aria-label", badge.title);
+  const text = bossWarning(king, damage);
+  if (king.eclipse && badge.title === text) return;
+  badge.title = text;
+  badge.setAttribute("aria-label", badge.title);
+  if (king.clock) {
+    const [name] = signatures[king.rite];
     badge.dataset.remaining = king.clock;
     badge.innerHTML =
       "<b>" +
@@ -152,17 +159,6 @@ export function countdown(face, king, damage) {
     return;
   }
   const n = king.eclipse;
-  const text =
-    "Eclipse · " +
-    damage +
-    " damage in " +
-    n +
-    " King action" +
-    (n === 1 ? "" : "s") +
-    ". Extra turns count. At half HP or below, damage rises to 10.";
-  if (badge.title === text) return;
-  badge.title = text;
-  badge.setAttribute("aria-label", text);
   badge.dataset.remaining = n;
   badge.innerHTML = `<b>${n}</b><span>Eclipse<small>${damage} dmg</small></span>`;
 }
