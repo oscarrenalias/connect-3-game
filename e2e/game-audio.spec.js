@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { equip, spells } from "../src/abilities.js";
 import { encounter, newHero } from "../src/progression.js";
 import { start } from "../src/engine.js";
+import { buildWorld } from "../src/world.js";
 
 async function observeAudio(page) {
   // Observe the browser's real Web Audio nodes, leaving synthesis and output intact.
@@ -267,7 +268,98 @@ test("Sounds off silences combat even with Music enabled", async ({ page }) => {
   expect(await tones(page)).toEqual([]);
 });
 
-test("the King's Ruin and Eclipse produce one full bell with reduced motion", async ({
+async function prepareRite(
+  page,
+  seed,
+  id,
+  remaining,
+  guard = 0,
+  muted = false,
+) {
+  await observeAudio(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const run = buildWorld({
+    seed,
+    id,
+    plus: 0,
+    hero: "mara",
+    mode: "standard",
+    level: 8,
+    gold: 100,
+    relics: [],
+  });
+  run.battle.actor = 1;
+  run.battle.fighters[1].clock = remaining;
+  if (guard) run.battle.fighters[0].statuses.aegis = guard;
+  await page.goto("/");
+  if (muted) await page.getByRole("checkbox", { name: "Sounds" }).uncheck();
+  await page.evaluate(
+    (r) => localStorage.setItem("gauntlet.v1", JSON.stringify(r)),
+    run,
+  );
+  await page.clock.install();
+  await page.goto("/?run&speed=0&delay=60000");
+
+  await page.locator(".eclipse-clock").hover();
+  await page.keyboard.press("a");
+  await expect
+    .poll(() => page.evaluate(() => window.audioProbe.loops.length))
+    .toBeGreaterThan(0);
+  expect(await shots(page)).not.toContain(4350);
+}
+
+test("Toll stays silent on an extra move and countdown", async ({ page }) => {
+  await prepareRite(page, 101, "4-1", 2);
+  for (const [status, count] of [
+    ["Extra turn", "2"],
+    ["Your turn", "1"],
+  ]) {
+    await page.clock.fastForward(60000);
+    await expect(page.locator("#status")).toContainText(status);
+    await expect(page.locator(".eclipse-clock")).toHaveAttribute(
+      "data-remaining",
+      count,
+    );
+    expect(await shots(page)).not.toContain(4350);
+  }
+});
+
+for (const [seed, id, name, guard = 0, muted = false] of [
+  [91, "4-1", "Toll"],
+  [146, "4-1", "Toll", 5],
+  [91, "4-1", "Toll", 0, true],
+  [92, "5-0", "Briars"],
+  [90, "12-1", "Caldera"],
+  [97, "16-0", "Hatch"],
+  [98, "16-0", "Rime"],
+]) {
+  test(`bell routing for ${name}, guard ${guard}, muted ${muted}`, async ({
+    page,
+  }) => {
+    await prepareRite(page, seed, id, 1, guard, muted);
+    await page.clock.fastForward(60000);
+    await expect(page.locator("#entries")).toContainText(
+      guard ? "Toll · 3 damage · 0 HP lost" : name,
+    );
+    await expect(page.locator(".eclipse-clock")).toHaveAttribute(
+      "data-remaining",
+      "3",
+    );
+    const bells = async () => (await shots(page)).filter((ms) => ms === 4350);
+    if (name === "Toll" && !muted) {
+      await expect.poll(bells).toEqual([4350]);
+      await expect
+        .poll(
+          () => page.evaluate(() => Math.max(0, ...window.audioProbe.ended)),
+          { timeout: 10000 },
+        )
+        .toBeGreaterThan(4.3);
+      expect(await bells()).toEqual([4350]);
+    } else expect(await bells()).toEqual([]);
+  });
+}
+
+test("Eclipse resolves without a bell with reduced motion", async ({
   page,
 }) => {
   await observeAudio(page);
@@ -283,13 +375,7 @@ test("the King's Ruin and Eclipse produce one full bell with reduced motion", as
     "data-remaining",
     "3",
   );
-  await expect.poll(() => shots(page)).toEqual([4350]);
-  await expect
-    .poll(() => page.evaluate(() => window.audioProbe.ended[0] ?? 0), {
-      timeout: 10000,
-    })
-    .toBeGreaterThan(4.3);
-  expect(await shots(page)).toEqual([4350]);
+  expect(await shots(page)).toEqual([]);
 });
 
 test("the sampler plays all five local recordings through the effects mixer", async ({
@@ -300,7 +386,7 @@ test("the sampler plays all five local recordings through the effects mixer", as
   const expected = [];
   for (const [name, ms] of [
     ["Fireball", 1420],
-    ["Eclipse bell", 4350],
+    ["Toll bell", 4350],
     ["Shield block", 560],
     ["Skull hit", 580],
     ["Ember Skull burst", 1240],
