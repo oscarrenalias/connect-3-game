@@ -86,6 +86,8 @@ test("a five-match and a Warden bonus are announced once each", async ({
   await swap(p, choose(start(12, 5)));
   await expect(p.locator("#status")).toHaveText("Your turn · Extra turn");
   await p.goto("/?classic&seed=9&speed=0&delay=350");
+  // Loading the tiles replaces the initial shell, including its status node.
+  await expect(p.locator("#status")).toHaveText("Your turn");
   await p.evaluate(() => {
     const status = document.querySelector("#status");
     window.turnLabels = [];
