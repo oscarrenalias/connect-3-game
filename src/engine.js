@@ -521,7 +521,7 @@ export function step(prev) {
       if (!s.fighters[0].hp) return finish(s, events, 1);
     }
     if (caster.guardWait) caster.guardWait--;
-    if (caster.eclipse && --caster.eclipse === 0) {
+    if (s.actor === 1 && !s.extra && caster.eclipse && --caster.eclipse === 0) {
       const target = s.fighters[0];
       const damage = eclipseDamage(caster);
       events.push({

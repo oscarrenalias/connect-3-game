@@ -11,8 +11,8 @@ import {
 import { spellFamily } from "./spell-art.js";
 import { combatArt, aftermath } from "./combat-art.js";
 import { defeatCause } from "./defeat.js";
-import { signatures, traits } from "./living.js";
-import { countdown } from "./eclipse.js";
+import { traits } from "./living.js";
+import { bossWarning, countdown } from "./eclipse.js";
 import { boardFeedback } from "./board-feedback.js";
 import { shield, curse } from "./status.js";
 import { renderStatuses } from "./status-view.js";
@@ -534,23 +534,8 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
     if (boss.trait)
       $("#warning").textContent +=
         boss.trait + " · " + (boss.spent ? "Spent." : traits[boss.trait]) + " ";
-    if (boss.rite)
-      $("#warning").textContent +=
-        signatures[boss.rite][0] +
-        " in " +
-        boss.clock +
-        " enemy action" +
-        (boss.clock === 1 ? "" : "s") +
-        ". " +
-        signatures[boss.rite][2];
-    if (boss.eclipse)
-      $("#warning").textContent +=
-        " Eclipse · " +
-        eclipseDamage(boss) +
-        " damage in " +
-        boss.eclipse +
-        (boss.eclipse === 1 ? " enemy action" : " enemy actions") +
-        " · 10 damage at half HP or below.";
+    if (boss.clock || boss.eclipse)
+      $("#warning").textContent += bossWarning(boss, eclipseDamage(boss));
     $("#detail").textContent = casting
       ? names[casting.side] +
         " casts " +

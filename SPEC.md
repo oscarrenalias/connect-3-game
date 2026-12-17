@@ -58,7 +58,7 @@ The Hall and `?run` open the same independent Gauntlet slot. A new paladin start
 
 Ordinary victories and elites award matched XP and gold plus 30 XP and 10 gold, each increased by the zero-based route step. Level gains increase both current and maximum HP. Recover 15% of maximum HP after victories, 25% with Pilgrim’s Chalice, and 40% at camps, rounded up and capped. Spend points and exchange spells on the map. All 19 unique relics activate immediately. Elites award one unowned relic while supplies last. Shops stock 3–5 unowned relics or the remainder, with no restocking after a purchase. See [the run rules](src/run.js) for costs and effects.
 
-The Death Knight has bonus skull damage. The Archlich opens with six green mana. Every third Hollow King action triggers Eclipse for 7 damage, increasing to 10 at half health. Victory opens a new ascent at full health with a new seed, retaining the entire build and gold. Enemies gain 7 HP and 4 Sorcery per ascent.
+The Death Knight has bonus skull damage. The Archlich opens with six green mana. Every third Hollow King turn triggers Eclipse for 7 damage, increasing to 10 at half health. Victory opens a new ascent at full health with a new seed, retaining the entire build and gold. Enemies gain 7 HP and 4 Sorcery per ascent.
 
 ## Gauntlet 4.2 and 5.0
 
@@ -79,7 +79,7 @@ Older saves need no migration. New replays using these champions require a build
 
 Persist the previous XP and level with victory rewards. Show level gains, automatic HP and three points per level before leaving the result. Skipping presentation opens development immediately. Unallocated points carry over. Changes to attributes and equipped spells remain provisional until confirmation. Discarding a draft leaves earned rewards intact. Show active relics and future unlocks. Combat inspection stays read-only.
 
-Display Eclipse on the King's portrait. Count completed enemy actions, including extra turns. Every third action deals 7 damage before shielding, or 10 when the King is at or below half health. The existing hit drives the 3D presentation and combat log. Reduced motion and instant play skip animation. No changes to damage, progression thresholds or saved battle state.
+Display Eclipse on the King's portrait. Count one turn when the King hands the board back to the player. Every third turn deals 7 damage before shielding, or 10 when the King is at or below half health. The existing hit drives the 3D presentation and combat log. Reduced motion and instant play skip animation. No changes to damage, progression thresholds or saved battle state.
 
 ## M6.5 · Gauntlet checkpoints and practice (#106)
 
@@ -97,7 +97,7 @@ Before a new Hollow King battle, set current HP to at least 30. This applies to 
 
 New Gauntlet runs and new ascents set `living: true`. Missing flags keep the prior roster, shop pool, King and camps through the current ascent. The Hall stays independent. Established map geometry, retry, progression and reward rules still apply. The expanded run pool contains 35 unique relics. The four rings grant line bonuses before doubling. Named pairs and conditional bonuses appear in the shop, camp and character descriptions.
 
-The final destination uses seed modulo three in King, Broodmother, Frost Sovereign order. Each starts at 38 HP before ascent scaling. All retain the 30 HP player entry floor. Every third enemy action, including retained turns, triggers a signature after direct damage and before status ticks. Tap a portrait counter or trait to inspect it. Reduced motion keeps the notice and skips the 3D scene.
+The final destination uses seed modulo three in King, Broodmother, Frost Sovereign order. Each starts at 38 HP before ascent scaling. All retain the 30 HP player entry floor. For all five signatures and Eclipse, advance the countdown once when the enemy hands the board back to the player. Player moves, retained moves and individual cascade waves never advance it. Every third handoff triggers the special after direct damage and before status ticks. Tap a portrait counter or trait to inspect it. Reduced motion keeps the notice and skips the 3D scene.
 
 | Foe | Signature |
 | --- | --- |

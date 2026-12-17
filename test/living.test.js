@@ -56,6 +56,22 @@ test("nests can be cleared before hatch, poison only at three, and reset on retr
     expect(round(r).battle.fighters[1]).toMatchObject({ rite: 18, clock: 3 });
   }
 });
+test("chained bonus moves advance traits every move but Hatch only once", () => {
+  let s = world(91, "16-0", 2).battle;
+  s.actor = 1;
+  const boss = s.fighters[1];
+  boss.hp -= 3;
+  expect(boss.trait).toBe("Regenerating");
+  for (const [a, c, actor, clock, missing] of [
+    [12, 13, 1, 3, 2],
+    [21, 22, 1, 3, 1],
+    [18, 26, 0, 2, 0],
+  ]) {
+    s = settle(act(s, { a, c }).state).state;
+    expect(s.actor).toBe(actor);
+    expect(s.fighters[1]).toMatchObject({ clock, hp: boss.max - missing });
+  }
+});
 test("transplanted traits, clocks and hazard cells are refused", () => {
   for (const change of [
     { clock: 0 },
