@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Moved the bell from the Hollow King’s Eclipse to Bell Keeper’s Toll (#141).
+
 - The board now highlights a legal swap after 10 seconds of inactivity on your turn, down from 35 seconds (#137).
 
 - Toll, Briars, Caldera, Hatch, Rime and Eclipse now count down once when the enemy returns the board to you. Bonus moves still advance traits and status effects. Existing checkpoints keep their remaining counts. Save and replay formats are unchanged, but older boss fights with bonus moves may play out differently (#138).

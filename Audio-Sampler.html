@@ -175,7 +175,7 @@
 
       const recordings = {
         fireball: ["Fireball", "Confirmed fire projectile"],
-        "eclipse-bell": ["Eclipse bell", "The Hollow King’s special"],
+        "toll-bell": ["Toll bell", "Bell Keeper’s Toll"],
         "shield-block": ["Shield block", "Guard absorbs the hit and holds"],
         "skull-hit": ["Skull hit", "Ordinary skull damage"],
         "ember-skull-burst": ["Ember Skull burst", "Exploding skulls"],
@@ -195,7 +195,7 @@
         skull: ["Skull damage", "Dry bone knock"],
         heal: ["Healing", "Warm rising tones"],
         shield: ["Shield break", "Cracked metal and falling shards"],
-        eclipse: ["Eclipse", "Low bell, pause, then the strike"],
+        toll: ["Toll (synth)", "Low bell, pause, then the strike"],
       };
       const sequences = {
         cascade: [
@@ -222,9 +222,9 @@
           ],
         ],
         boss: [
-          "Eclipse over music",
-          "Hear the Hollow King’s bell over the selected track",
-          [[0, "eclipse-bell"]],
+          "Toll over music",
+          "Hear the Bell Keeper’s bell over the selected track",
+          [[0, "toll-bell"]],
         ],
       };
       // Biome recordings use the same local files and mixer defaults as the game.
@@ -701,7 +701,7 @@
             strike(1130, 0.19, 0.12, { end: 740, type: "triangle" });
             rise([81, 76, 71], 0.15, 0.08, 0.048, "sine");
             break;
-          case "eclipse":
+          case "toll":
             bell(audio, out, when, 115, 0.41, 1.75);
             tone(audio, out, when + 0.86, {
               hz: 142,
@@ -763,10 +763,10 @@
           const gain = audio.createGain();
           gain.connect(effectsGain);
           const now = audio.currentTime;
-          const eclipse = events.some(([, name]) => name === "eclipse");
-          const lead = eclipse ? 0.18 : 0.015;
+          const toll = events.some(([, name]) => name === "toll");
+          const lead = toll ? 0.18 : 0.015;
           const start = now + lead;
-          if (eclipse) {
+          if (toll) {
             duckGain.gain.setTargetAtTime(0.28, start - 0.16, 0.09);
             duckGain.gain.setTargetAtTime(1, start + 1.45, 0.2);
           }
@@ -777,7 +777,7 @@
             else cue(gain, start + offset, name, lift);
             duration = Math.max(
               duration,
-              offset + (clip?.duration ?? (eclipse ? 1.8 : 0.85)),
+              offset + (clip?.duration ?? (toll ? 1.8 : 0.85)),
             );
           }
           effectLabel = label;

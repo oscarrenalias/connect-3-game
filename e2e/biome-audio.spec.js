@@ -228,7 +228,7 @@ test.describe("Gauntlet music", () => {
   });
 });
 
-test("sampler crosses all six loop joins and plays Eclipse over the selected Keep track", async ({
+test("sampler crosses all six loop joins and plays Toll over the selected Keep track", async ({
   page,
 }) => {
   test.setTimeout(60000);
@@ -257,10 +257,8 @@ test("sampler crosses all six loop joins and plays Eclipse over the selected Kee
     }
   }
   const before = (await loops(page)).length;
-  await page.getByRole("button", { name: "Eclipse over music" }).click();
-  await expect(status).toHaveText(
-    "Obsidian Keep · looping / Eclipse over music",
-  );
+  await page.getByRole("button", { name: "Toll over music" }).click();
+  await expect(status).toHaveText("Obsidian Keep · looping / Toll over music");
   await expect(status).toHaveText("Obsidian Keep · looping", {
     timeout: 10000,
   });

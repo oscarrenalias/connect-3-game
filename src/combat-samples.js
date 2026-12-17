@@ -2,7 +2,7 @@
 // the game and sampler. Each trigger gets its own finite, non-looping source.
 const gains = {
   fireball: 0.65,
-  "eclipse-bell": 0.68,
+  "toll-bell": 0.68,
   "shield-block": 0.9,
   "skull-hit": 0.8,
   "ember-skull-burst": 0.72,

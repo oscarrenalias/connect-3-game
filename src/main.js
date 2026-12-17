@@ -950,32 +950,28 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
           (r.events.some((e) => e.extra) ? " · Extra turn" : "");
         $("#entries").prepend(li);
       }
-      for (const eclipse of r.events) {
-        if (eclipse.type === "block") void playCombatCue("shield-block");
-        if (!["eclipse", "rite", "burst"].includes(eclipse.type)) continue;
-        if (eclipse.type === "eclipse") void playCombatCue("eclipse-bell");
+      for (const event of r.events) {
+        if (event.type === "block") void playCombatCue("shield-block");
+        if (!["eclipse", "rite", "burst"].includes(event.type)) continue;
+        if (event.type === "rite" && event.id === 15)
+          void playCombatCue("toll-bell");
         const label =
-          eclipse.name ?? (eclipse.type === "burst" ? "Explosive" : "Eclipse");
+          event.name ?? (event.type === "burst" ? "Explosive" : "Eclipse");
         const line = document.createElement("li"),
           notice = document.createElement("div");
         line.textContent =
-          label +
-          " · " +
-          eclipse.damage +
-          " damage · " +
-          eclipse.lost +
-          " HP lost";
+          label + " · " + event.damage + " damage · " + event.lost + " HP lost";
         $("#entries").prepend(line);
         notice.className = "eclipse-strike";
         notice.setAttribute("role", "alert");
-        notice.textContent = label + " · " + eclipse.damage + " damage";
+        notice.textContent = label + " · " + event.damage + " damage";
         $("#board").append(notice);
         if (
           +speed.value &&
           !matchMedia("(prefers-reduced-motion: reduce)").matches
         ) {
           notice.classList.add("totality");
-          await animate(before.board, [eclipse], timing.eclipse, stamp);
+          await animate(before.board, [event], timing.eclipse, stamp);
           notice.remove();
           if (epoch !== stamp) return;
         } else later(() => notice.remove(), 1400);
