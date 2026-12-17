@@ -225,10 +225,11 @@ const routes = {
   void: "ruin",
   curse: "grave_toll",
 };
+export function spellFamily(id) {
+  return Object.keys(routes).find((k) => routes[k].split(" ").includes(id));
+}
 export function spellArt({ id, name, description }) {
-  const family = Object.keys(routes).find((k) =>
-    routes[k].split(" ").includes(id),
-  );
+  const family = spellFamily(id);
   const [, label, color, duration] = byId[family];
   return [
     family,

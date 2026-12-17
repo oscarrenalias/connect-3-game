@@ -97,3 +97,16 @@ test("AI chooses a timely cleanse over an attack when Grave Toll is due", () => 
     statuses: {},
   });
 });
+
+test("a shield can block Ruin and break on Eclipse within the same step", () => {
+  const s = equip(start(2, 40));
+  s.actor = 1;
+  Object.assign(s.fighters[1], { R: 6, eclipse: 1 });
+  s.fighters[0].statuses.aegis = 5;
+  const result = settle(act(s, { spell: "ruin", target: null }).state);
+  expect(result.events.filter((e) => e.type === "block")).toEqual([
+    { type: "block", absorbed: 4, remaining: 1 },
+  ]);
+  expect(result.state.fighters[0]).toMatchObject({ hp: 34, statuses: {} });
+  expect(shield(result.state.fighters[0])).toBe(0);
+});

@@ -97,7 +97,7 @@ export function enemyAction(s, events) {
   if (e.trait === "Regenerating") e.hp = Math.min(e.max, e.hp + 1);
   if (e.trait === "Explosive" && !e.spent && e.hp * 2 <= e.max) {
     e.spent = true;
-    events.push({ type: "burst", damage: 3, lost: hurt(p, 3) });
+    events.push({ type: "burst", damage: 3, lost: hurt(p, 3, events) });
     if (!p.hp) return;
   }
   if (!e.clock || --e.clock) return;
@@ -119,7 +119,7 @@ export function enemyAction(s, events) {
     id: e.rite,
     name,
     damage,
-    lost: hurt(p, damage),
+    lost: hurt(p, damage, events),
     marks: e.marks,
   });
 }

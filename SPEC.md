@@ -125,4 +125,6 @@ Click or use Enter or Space to cast an available untargeted spell. Touch selects
 
 The main menu remembers independent Sounds and Music switches. The first user interaction unlocks browser audio. Gauntlet combat keeps one biome loop through results, retry and level allocation. Returning to the map automatically restores its shared menu and vendor music.
 
+Sounds includes [five local combat cues](docs/design/m10-audio.md#combat-sound-credits), also available in the Audio Sampler. Confirmed Cinder, Comet, Hellfire and Eruption casts sound at launch. The Hollow King’s Eclipse rings once at the start of the special. A fully absorbed hit sounds a block only if shield points remain at impact. A skull wave that damages HP sounds one hit, replaced by one burst if any Ember Skulls detonate. Reduced motion keeps the same cues.
+
 Hellfire costs five red mana for every caster. Its burn still deals three damage per turn for two turns.

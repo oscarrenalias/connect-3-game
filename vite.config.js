@@ -6,6 +6,7 @@ const revision = process.env.GITHUB_SHA ?? "local";
 if (!/^(local|[0-9a-f]{40})$/.test(revision))
   throw Error("Invalid build revision");
 export default defineConfig({
+  build: { rolldownOptions: { input: ["index.html", "Audio-Sampler.html"] } },
   plugins: [
     {
       name: "build-revision",

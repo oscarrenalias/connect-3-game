@@ -261,7 +261,9 @@ test("sampler crosses all six loop joins and plays Eclipse over the selected Kee
   await expect(status).toHaveText(
     "Obsidian Keep · looping / Eclipse over music",
   );
-  await expect(status).toHaveText("Obsidian Keep · looping");
+  await expect(status).toHaveText("Obsidian Keep · looping", {
+    timeout: 10000,
+  });
   expect(await loops(page)).toHaveLength(before);
   expect(await page.evaluate(() => window.musicProbe.maxVoices)).toBe(1);
 });

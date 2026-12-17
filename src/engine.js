@@ -439,7 +439,7 @@ export function step(prev) {
   const caster = s.fighters[s.actor];
   let row = null;
   if (s.pending) {
-    row = applyEffects(s, s.pending);
+    row = applyEffects(s, s.pending, events);
     // Report the actual gain before any end-of-action curse consumes it.
     const old = prev.fighters[s.actor];
     events.push({
@@ -489,10 +489,11 @@ export function step(prev) {
       const lost = hurt(
         target,
         damage + (s.version === 5 ? strike(actor, groups, s.board, target) : 0),
+        events,
       );
       if (actor.trait === "Vampiric")
         actor.hp = Math.min(actor.max, actor.hp + Math.min(2, lost));
-      if (target.hp && count(target, "thorns")) hurt(actor, 2);
+      if (target.hp && count(target, "thorns")) hurt(actor, 2, events);
       gain.S = s.version >= 3 ? lost : damage;
     }
     events.push(
@@ -523,7 +524,11 @@ export function step(prev) {
     if (caster.eclipse && --caster.eclipse === 0) {
       const target = s.fighters[0];
       const damage = eclipseDamage(caster);
-      events.push({ type: "eclipse", damage, lost: hurt(target, damage) });
+      events.push({
+        type: "eclipse",
+        damage,
+        lost: hurt(target, damage, events),
+      });
       caster.eclipse = 3;
       if (!target.hp) return finish(s, events, 1);
     }

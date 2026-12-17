@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added [five credited combat recordings](docs/design/m10-audio.md#combat-sound-credits) to battles and the Audio Sampler. Fireballs, Eclipse, surviving shields, skull hits and Ember bursts follow the Sounds switch. Combat rules, saves and replays are unchanged (#134).
+
 - Install The Warden’s Hall on the iOS Home Screen with a ruby-and-sun icon. After the first complete download, play offline. Updates wait for the main menu and preserve saves and replays (#132).
 
 - Duel, Gauntlet, Hall, save tools and practice now switch screens without reloading the page. Back and Forward use the same routes as bookmarked links. Saved games and replay formats are unchanged.

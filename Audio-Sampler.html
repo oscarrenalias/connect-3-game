@@ -162,15 +162,25 @@
         <div class="grid" id="board"></div>
       </section>
       <section aria-labelledby="combat-title">
-        <h2 id="combat-title">Combat effects</h2>
+        <h2 id="combat-title">Combat recordings</h2>
+        <div class="grid" id="recordings"></div>
+        <h2>Synthesised comparisons</h2>
         <div class="grid" id="combat"></div>
       </section>
     </main>
 
-    <script>
-      "use strict";
+    <script type="module">
+      import { combatSamples } from "./src/combat-samples.js";
+      let samples;
 
-      // Timbres, cue recipes and scores are original to this sampler.
+      const recordings = {
+        fireball: ["Fireball", "Confirmed fire projectile"],
+        "eclipse-bell": ["Eclipse bell", "The Hollow King’s special"],
+        "shield-block": ["Shield block", "Guard absorbs the hit and holds"],
+        "skull-hit": ["Skull hit", "Ordinary skull damage"],
+        "ember-skull-burst": ["Ember Skull burst", "Exploding skulls"],
+      };
+      // Synthesised comparisons are original to this sampler.
       const board = {
         swapA: ["Swap A", "Stone on slate"],
         swapB: ["Swap B", "Brighter, resonant stone"],
@@ -213,8 +223,8 @@
         ],
         boss: [
           "Eclipse over music",
-          "Hear the current combat loop drop under the bell and strike",
-          [[0, "eclipse"]],
+          "Hear the Hollow King’s bell over the selected track",
+          [[0, "eclipse-bell"]],
         ],
       };
       // Biome recordings use the same local files and mixer defaults as the game.
@@ -372,6 +382,7 @@
         if (!audio) {
           const Context = window.AudioContext || window.webkitAudioContext;
           audio = new Context();
+          samples = combatSamples(audio);
           master = audio.createGain();
           musicGain = audio.createGain();
           effectsGain = audio.createGain();
@@ -740,21 +751,37 @@
             if (!(await playTrack(track))) return;
           }
           if (request !== effectRequest) return;
+          const clips = await Promise.all(
+            events.map(async ([, name]) => {
+              if (!Object.hasOwn(recordings, name)) return;
+              const buffer = await samples.load(name);
+              if (!buffer) throw Error("Recording unavailable");
+              return buffer;
+            }),
+          );
+          if (request !== effectRequest) return;
           const gain = audio.createGain();
           gain.connect(effectsGain);
           const now = audio.currentTime;
           const eclipse = events.some(([, name]) => name === "eclipse");
-          const lead = withMusic ? 0.8 : eclipse ? 0.18 : 0.015;
+          const lead = eclipse ? 0.18 : 0.015;
           const start = now + lead;
           if (eclipse) {
             duckGain.gain.setTargetAtTime(0.28, start - 0.16, 0.09);
             duckGain.gain.setTargetAtTime(1, start + 1.45, 0.2);
           }
-          for (const [offset, name, lift] of events)
-            cue(gain, start + offset, name, lift);
+          let duration = 0;
+          for (const [i, [offset, name, lift]] of events.entries()) {
+            const clip = clips[i];
+            if (clip) samples.play(gain, name, clip, start + offset);
+            else cue(gain, start + offset, name, lift);
+            duration = Math.max(
+              duration,
+              offset + (clip?.duration ?? (eclipse ? 1.8 : 0.85)),
+            );
+          }
           effectLabel = label;
           describePlayback();
-          const tail = id === "eclipse" || id === "boss" ? 1.8 : 0.85;
           audition = {
             gain,
             finish: setTimeout(
@@ -765,7 +792,7 @@
                 effectLabel = "";
                 describePlayback();
               },
-              (start - now + events.at(-1)[0] + tail) * 1000,
+              (start - now + duration + 0.05) * 1000,
             ),
           };
         } catch {
@@ -826,7 +853,11 @@
           },
         );
       }
-      for (const [group, entries] of Object.entries({ board, combat })) {
+      for (const [group, entries] of Object.entries({
+        board,
+        recordings,
+        combat,
+      })) {
         addButtons(
           group,
           entries,

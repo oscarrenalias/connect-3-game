@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { equip, spells } from "../src/abilities.js";
+import { encounter, newHero } from "../src/progression.js";
 import { start } from "../src/engine.js";
 
 async function observeAudio(page) {
@@ -9,7 +10,12 @@ async function observeAudio(page) {
     const oscillator = Context.prototype.createOscillator;
     const startBuffer = AudioBufferSourceNode.prototype.start;
     const connect = AudioNode.prototype.connect;
-    const probe = (window.audioProbe = { tones: [], loops: [] });
+    const probe = (window.audioProbe = {
+      tones: [],
+      loops: [],
+      shots: [],
+      ended: [],
+    });
     let output;
     probe.peak = () => {
       if (!output) return 0;
@@ -43,6 +49,15 @@ async function observeAudio(page) {
       return node;
     };
     AudioBufferSourceNode.prototype.start = function (...args) {
+      // Synthetic board noise is mono. The approved recordings are stereo.
+      if (!this.loop && this.buffer.numberOfChannels === 2) {
+        const duration = Math.round(this.buffer.duration * 1000);
+        probe.shots.push(duration);
+        const start = this.context.currentTime;
+        this.addEventListener("ended", () =>
+          probe.ended.push(this.context.currentTime - start),
+        );
+      }
       if (this.loop) {
         const samples = this.buffer.getChannelData(0);
         probe.loops.push({
@@ -70,6 +85,7 @@ test("only an accepted swap plays the board cues and the cascade rises with moti
   await tile(page, 1).click();
   await expect(board).toHaveAttribute("data-turn", "1");
   expect(await tones(page)).toEqual([]);
+  expect(await shots(page)).toEqual([]);
   await tile(page, 11).click();
   await tile(page, 12).click();
   await expect(board).toHaveAttribute("data-turn", "2");
@@ -80,7 +96,7 @@ test("only an accepted swap plays the board cues and the cascade rises with moti
   expect(await page.evaluate(() => window.audioProbe.loops)).toEqual([]);
 });
 
-test("a spell-driven row clear has no swap, false match, or combat cue", async ({
+test("a row clear plays its Ember burst without a swap or false match", async ({
   page,
 }) => {
   await observeAudio(page);
@@ -94,6 +110,7 @@ test("a spell-driven row clear has no swap, false match, or combat cue", async (
   await tile(page, 24).click();
   await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
   expect(await tones(page)).toEqual([]);
+  await expect.poll(() => shots(page)).toEqual([1240]);
 });
 
 test.describe("phone audio", () => {
@@ -158,4 +175,143 @@ test("a previous master mute disables both switches, including board cues", asyn
   expect(await tones(page)).toEqual([]);
   await page.locator("#restart").click();
   await expect(page.locator(".audio-controls")).toHaveCount(0);
+});
+
+const shots = (page) => page.evaluate(() => window.audioProbe.shots);
+
+async function loadDuel(page, state, query = "speed=0") {
+  await page.goto("/?seed=0&debug&delay=60000&" + query);
+  await page.fill("#json", JSON.stringify(state));
+  await page.click("#load");
+  await expect(page.locator("#notice")).toHaveText("Done");
+  await page.keyboard.press("Escape");
+}
+
+async function swap(page, a, b) {
+  await tile(page, a).click();
+  await tile(page, b).click();
+  await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
+}
+
+for (const [guard, hp, expected] of [
+  [5, 40, [560]],
+  [3, 40, []],
+  [2, 39, [580]],
+  [0, 37, [580]],
+]) {
+  test("three skulls against " + guard + " guard", async ({ page }) => {
+    await observeAudio(page);
+    const s = equip(start(0, 40));
+    if (guard) s.fighters[1].statuses.aegis = guard;
+    await loadDuel(page, s);
+    await swap(page, 3, 11);
+    await expect(page.locator(".life span").last()).toHaveText(hp + " / 40");
+    const shield = page.locator("[data-status=aegis]");
+    if (guard === 5)
+      await expect(shield).toHaveAccessibleName("Aegis, 2 shield remaining");
+    else await expect(shield).toHaveCount(0);
+    await expect.poll(() => shots(page)).toEqual(expected);
+  });
+}
+
+test("two Ember Skulls in one wave play one burst, two skull waves play two hits", async ({
+  page,
+}) => {
+  await observeAudio(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await loadDuel(page, equip(start(20, 40)), "");
+  await swap(page, 5, 6);
+  await expect(page.locator("#entries")).toContainText("Ember Skull ×2");
+  await expect.poll(() => shots(page)).toEqual([1240]);
+  await loadDuel(page, equip(start(160, 40)), "");
+  await swap(page, 51, 59);
+  await expect(page.locator(".life span").last()).toHaveText("34 / 40");
+  await expect.poll(() => shots(page)).toEqual([580, 580]);
+});
+
+test.describe("touch combat", () => {
+  test.use({ hasTouch: true });
+  test("Cinder stays silent on cancellation and rejection, then sounds on confirmation", async ({
+    page,
+  }) => {
+    await observeAudio(page);
+    const s = encounter(newHero("Cael", "cael"), "warden", 2);
+    const cinder = page.locator("[data-spell=cinder]");
+    await loadDuel(page, s);
+    await cinder.tap();
+    await expect(page.locator("#board")).toHaveAttribute("data-turn", "1");
+    expect(await shots(page)).toEqual([]);
+    s.fighters[0].R = 6;
+    await loadDuel(page, s, "");
+    await cinder.tap();
+    await expect(cinder).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("Escape");
+    await cinder.tap();
+    await expect(cinder).toHaveAttribute("aria-pressed", "true");
+    expect(await shots(page)).toEqual([]);
+    await cinder.tap();
+    await expect(page.locator("[data-status=burn]")).toBeVisible();
+    await expect.poll(() => shots(page)).toEqual([1420]);
+  });
+});
+
+test("Sounds off silences combat even with Music enabled", async ({ page }) => {
+  await observeAudio(page);
+  await page.goto("/");
+  await page.getByRole("checkbox", { name: "Sounds" }).uncheck();
+  await expect(page.getByRole("checkbox", { name: "Music" })).toBeChecked();
+  await loadDuel(page, equip(start(20, 40)));
+  await swap(page, 5, 6);
+  await expect(page.locator("#entries")).toContainText("Ember Skull ×2");
+  expect(await shots(page)).toEqual([]);
+  expect(await tones(page)).toEqual([]);
+});
+
+test("the King's Ruin and Eclipse produce one full bell with reduced motion", async ({
+  page,
+}) => {
+  await observeAudio(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?practice=eclipse&delay=1500");
+  await expect(page.locator(".eclipse-clock")).toHaveAttribute(
+    "data-remaining",
+    "1",
+  );
+  await page.keyboard.press("a");
+  await expect(page.locator("#entries")).toContainText("Eclipse");
+  await expect(page.locator(".eclipse-clock")).toHaveAttribute(
+    "data-remaining",
+    "3",
+  );
+  await expect.poll(() => shots(page)).toEqual([4350]);
+  await expect
+    .poll(() => page.evaluate(() => window.audioProbe.ended[0] ?? 0), {
+      timeout: 10000,
+    })
+    .toBeGreaterThan(4.3);
+  expect(await shots(page)).toEqual([4350]);
+});
+
+test("the sampler plays all five local recordings through the effects mixer", async ({
+  page,
+}) => {
+  await observeAudio(page);
+  await page.goto("/Audio-Sampler.html");
+  const expected = [];
+  for (const [name, ms] of [
+    ["Fireball", 1420],
+    ["Eclipse bell", 4350],
+    ["Shield block", 560],
+    ["Skull hit", 580],
+    ["Ember Skull burst", 1240],
+  ]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    expected.push(ms);
+    await expect.poll(() => shots(page)).toEqual(expected);
+    await expect
+      .poll(() => page.evaluate(() => window.audioProbe.peak()), {
+        intervals: [20, 40, 60],
+      })
+      .toBeGreaterThan(0.001);
+  }
 });
