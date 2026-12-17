@@ -20,7 +20,7 @@ Every final encounter raises entry health to at least 30 HP. Defeat shows the fi
 
 When no adjacent swap can create a match after a cascade, the board announces the reshuffle before flipping to a playable arrangement. The battle log records it even with motion disabled. The shuffle spends no additional turn.
 
-After 35 idle seconds on your turn, the board highlights two adjacent tiles. Swap them for the suggested move or choose your own. The hint looks for immediate skull damage first, then an extra turn, then another match. Any tap or key clears it.
+After 10 seconds of inactivity on your turn, the board highlights two adjacent tiles. Swap them for the suggested move or choose your own. The hint looks for immediate skull damage first, then an extra turn, then another match. Any tap or key clears it.
 
 Victory shows the rewards above your level progress and current totals. **Active relics** counts everything equipped this run. Newly won relics appear separately. Shop purchases save immediately and update the remaining prices in place.
 

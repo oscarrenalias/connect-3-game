@@ -1,7 +1,7 @@
 // Milliseconds at normal speed. The Tools speed setting scales these at runtime.
 export const timing = Object.freeze({
   think: 700,
-  hint: 35000,
+  hint: 10000,
   preview: 650,
   // Per-spell durations live alongside their visuals in spell-art.js.
   swap: 340,
