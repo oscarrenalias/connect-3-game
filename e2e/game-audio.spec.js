@@ -1,3 +1,5 @@
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
 import { test, expect } from "@playwright/test";
 import { equip, spells } from "../src/abilities.js";
 import { encounter, newHero } from "../src/progression.js";
@@ -15,6 +17,7 @@ async function observeAudio(page) {
       tones: [],
       loops: [],
       shots: [],
+      phases: [],
       ended: [],
     });
     let output;
@@ -54,6 +57,7 @@ async function observeAudio(page) {
       if (!this.loop && this.buffer.numberOfChannels === 2) {
         const duration = Math.round(this.buffer.duration * 1000);
         probe.shots.push(duration);
+        probe.phases.push(document.querySelector("#time")?.value);
         const start = this.context.currentTime;
         this.addEventListener("ended", () =>
           probe.ended.push(this.context.currentTime - start),
@@ -382,41 +386,89 @@ test("Eclipse resolves without a bell with reduced motion", async ({
   await expect.poll(() => shots(page)).toEqual([720]);
 });
 
-test("the sampler plays all local recordings through the effects mixer", async ({
+test("Spell Gallery plays casts and conditional resolutions through Playtest", async ({
+  page,
+}) => {
+  test.setTimeout(60000);
+  await observeAudio(page);
+  await page.goto("/?adventure=practice");
+  await page.getByRole("link", { name: "Spell Gallery" }).click();
+  const choose = (name) =>
+    page.getByRole("button", { name, exact: true }).click();
+  await expect(page.locator("#problem")).toBeHidden();
+  await page.locator("#speed").selectOption("2");
+  await page.click("#spells");
+  await choose("Feint");
+  await expect.poll(() => shots(page)).toEqual([420]);
+  await expect
+    .poll(() => page.evaluate(() => window.audioProbe.peak()), {
+      intervals: [10, 20, 40],
+    })
+    .toBeGreaterThan(0.001);
+  await page.selectOption("#outcome", { label: "Target at full shield" });
+  await expect.poll(() => shots(page)).toEqual([420, 420, 560]);
+  expect((await page.evaluate(() => window.audioProbe.phases)).at(-1)).toBe(
+    "1000",
+  );
+  await choose("Radiance");
+  await expect.poll(() => shots(page)).toEqual([420, 420, 560, 880]);
+  await page.selectOption("#outcome", { label: "Remove poison" });
+  await expect
+    .poll(async () => (await shots(page)).slice(4).sort())
+    .toEqual([480, 880]);
+  await choose("Ruin");
+  await expect(page.locator("#caster")).toHaveValue("Hollow King");
+  await expect.poll(() => shots(page)).toHaveLength(7);
+  expect((await shots(page)).at(-1)).toBe(720);
+  await choose("Grave Toll");
+  await expect(page.locator("#audio-note")).toContainText("Visual only");
+  await page.click("#reference");
+  await expect(page.locator("#title")).toHaveText("Eclipse");
+  await expect(page.locator("#pause")).toHaveText("Play");
+  expect(await shots(page)).toHaveLength(7);
+});
+
+test("Spell Gallery cancels pending impacts and honors Sounds off", async ({
   page,
 }) => {
   await observeAudio(page);
-  await page.goto("/Audio-Sampler.html");
-  const expected = [];
-  for (const [name, ms] of [
-    ["Fireball", 1420],
-    ["Toll bell", 4350],
-    ["Shield block", 560],
-    ["Skull hit", 580],
-    ["Ember Skull burst", 1240],
-    ["Metal tap", 140],
-    ["Skull knock", 160],
-    ["Fire flick", 210],
-    ["Blade swish", 420],
-    ["Holy strike", 880],
-    ["Mana shimmer", 240],
-    ["Dark pull", 610],
-    ["Collapse", 720],
-    ["Falling fire", 960],
-    ["Poison cast", 590],
-    ["Wet hit", 250],
-    ["Cleanse release", 480],
-    ["Row sweep", 460],
-  ]) {
-    await page.getByRole("button", { name, exact: true }).click();
-    expected.push(ms);
-    await expect.poll(() => shots(page)).toEqual(expected);
-    await expect
-      .poll(() => page.evaluate(() => window.audioProbe.peak()), {
-        intervals: [20, 40, 60],
-      })
-      .toBeGreaterThan(0.001);
-  }
+  await page.goto("/");
+  await page.getByRole("checkbox", { name: "Sounds" }).uncheck();
+  await page.goto("/Spell-Gallery.html");
+  await expect(page.locator("#sound")).not.toBeChecked();
+  await page.click("#replay");
+  await expect(page.locator("#pause")).toHaveText("Play");
+  expect(await shots(page)).toEqual([]);
+  await page.check("#sound");
+  await expect.poll(() => shots(page)).toEqual([1420]);
+  await page.click("#spells");
+  await page.selectOption("#speed", ".25");
+  await page.getByRole("button", { name: "Ashfall", exact: true }).click();
+  await page.getByRole("button", { name: "Crush", exact: true }).click();
+  await expect(page.locator("#audio-note")).toContainText("Visual only");
+  await expect(page.locator("#pause")).toHaveText("Play", { timeout: 10000 });
+  expect(await shots(page)).toEqual([1420]);
+});
+
+test("Spell Gallery offline download plays Replay and omits a no-op cleanse", async ({
+  page,
+  context,
+}) => {
+  await observeAudio(page);
+  await context.setOffline(true);
+  await page.goto(pathToFileURL(resolve("dist/Spell-Gallery.html")).href);
+  await page.check("#sound");
+  await page.click("#replay");
+  await expect.poll(() => shots(page)).toEqual([1420]);
+  await page.click("#spells");
+  await page.getByRole("button", { name: "Ice Veil", exact: true }).click();
+  await expect(page.locator("#pause")).toHaveText("Play");
+  await page.selectOption("#outcome", { label: "Caster at full shield" });
+  await expect(page.locator("#audio-note")).toContainText("Shield full");
+  await expect(page.locator("#pause")).toHaveText("Play");
+  expect(await shots(page)).toEqual([1420]);
+  await page.selectOption("#outcome", { label: "Remove poison" });
+  await expect.poll(() => shots(page)).toEqual([1420, 480]);
 });
 
 test("Raise sounds only after confirmation and once alongside its skull wave", async ({

@@ -42,3 +42,8 @@ export function waveCues(before, { events, state }) {
     cues.push("mana-shimmer");
   return cues.slice(0, 2);
 }
+
+export function eventCue(event) {
+  if (event.type === "block") return "shield-block";
+  if (event.type === "rite" && event.id === 15) return "toll-bell";
+}

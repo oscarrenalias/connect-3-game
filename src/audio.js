@@ -1,10 +1,10 @@
-import { loopSource } from "./audio-loop.js";
+import { masterGain, defaults } from "./audio-mix.js";
+import { loopSource, trackTiming } from "./audio-loop.js";
 import { boardCue } from "./audio-score.js";
 import { combatSamples } from "./combat-samples.js";
 import "./audio.css";
 
 const key = "wardens-hall.audio.v1";
-const defaults = { music: 52, effects: 68 };
 const levels = { ...defaults };
 try {
   const saved = JSON.parse(localStorage.getItem(key));
@@ -23,18 +23,6 @@ const biomeTracks = {
   "The Hollow Throne": "keep",
 };
 
-const trackTiming = {
-  village: [2155388, 44100, 2156544],
-  blackwood: [1129472, 44100, 1131264],
-  cemetery: [3809964, 44100, 3811968],
-  abbey: [6040568, 44100, 6042240],
-  pass: [6826598, 48000, 6827904],
-  keep: [1994400, 48000, 1996416],
-
-  fire: [2822400, 44100, 2823552],
-  sleep: [1354752, 44100, 1355904],
-};
-
 let audio, master, music, effects, resuming, samples;
 const shots = new Set();
 let wantedTrack, playing;
@@ -47,7 +35,7 @@ const voices = new Map();
 function applyLevels(initial = false) {
   if (!audio) return;
   for (const [node, value] of [
-    [master, 0.78],
+    [master, masterGain],
     [music, levels.music / 100],
     [effects, levels.effects / 100],
   ]) {

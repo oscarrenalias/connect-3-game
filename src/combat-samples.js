@@ -21,12 +21,12 @@ const gains = {
   "ember-skull-burst": 0.72,
 };
 
-export function combatSamples(audio) {
+export function combatSamples(audio, url = (id) => "./sfx/" + id + ".wav") {
   const buffers = new Map();
   function load(id) {
     if (!Object.hasOwn(gains, id)) return;
     if (!buffers.has(id)) {
-      const pending = fetch("./sfx/" + id + ".wav")
+      const pending = fetch(url(id))
         .then(async (response) => {
           if (!response.ok) throw Error("Combat sound unavailable");
           return audio.decodeAudioData(await response.arrayBuffer());

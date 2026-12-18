@@ -72,4 +72,6 @@ The 4× oversampled renders cleared the 1 dB headroom target. Check perceived ba
 
 ## Audition
 
-Open [Audio-Sampler.html](../../Audio-Sampler.html) in the running build. Select any biome at the default mix or adjust music and effects separately. **Preview loop join** starts the selected recording two seconds before its loop point. Play **Cascade** with Ashen Village selected to judge the board cues in context. Play **Toll over music** with Obsidian Keep selected to hear the full 4.35-second bell. **Combat recordings** uses the same clips and gains as the game. The synthesised comparisons, including Shield break, remain sampler-only.
+Open **Playtest → Spell Gallery** and choose **All spells**. The gallery uses the game's cast and resolution cues, sample gains and default effects mix. Compare Radiance with and without a debuff, or Sap with and without mana to drain. The standalone [gallery](../../Spell-Gallery.html) embeds the required WAVs and credits.
+
+For music, open **Playtest → Music sampler** from a running build. Choose the Hall or a biome and use **Preview loop join** to start two seconds before the loop point. See the [launch instructions](../../README.md#spell-and-music-previews) for a downloaded build.

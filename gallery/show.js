@@ -1,12 +1,50 @@
+import { previewAudio } from "./sound.js";
 import { groups, all, byId, spellArt } from "../src/spell-art.js";
 import { spellStage } from "../src/spell-stage.js";
-const { art, catalog } = window.galleryData;
+const { art, catalog, previews, clips } = window.galleryData;
 const $ = (q) => document.querySelector(q);
 const stage = $("#stage"),
   canvas = $("canvas"),
   clock = $("#time"),
   pause = $("#pause"),
   caster = $("#caster");
+const sound = $("#sound"),
+  outcome = $("#outcome"),
+  note = $("#audio-note");
+const audio = previewAudio(clips, note);
+$("#music-link").hidden = location.protocol === "file:";
+try {
+  const saved = JSON.parse(localStorage.getItem("wardens-hall.audio.v1"));
+  sound.checked = !(saved?.muted || saved?.effects === 0);
+} catch {
+  /* Standalone files may not have storage access. */
+}
+let options,
+  pending = [];
+function silence() {
+  audio.stop();
+  pending = [];
+}
+function describe() {
+  const { cast, end, note: reason } = options[outcome.selectedIndex];
+  const names = [cast, ...end]
+    .filter(Boolean)
+    .map((id) => id.replaceAll("-", " "));
+  note.textContent = !sound.checked
+    ? "Preview muted"
+    : reason || names.join(" + ") || "Visual only · no sound for this outcome";
+}
+function begin(reset) {
+  silence();
+  describe();
+  if (!sound.checked) return;
+  const { cast, end } = options[outcome.selectedIndex];
+  const ids = [cast, ...end].filter(Boolean);
+  if (!ids.length) return;
+  audio.arm(ids);
+  if (reset && cast) void audio.play(cast);
+  pending = end;
+}
 stage.style.backgroundImage = "url(" + art.sky + ")";
 $("#ally img").src = art.mara;
 $("#foe img").src = art.king;
@@ -72,10 +110,24 @@ function menu(mode) {
   }
   $("aside").scrollTop = 0;
 }
-$("#effects").onclick = () => menu("effects");
-$("#spells").onclick = () => menu("spells");
+$("#effects").onclick = () => {
+  halt();
+  menu("effects");
+};
+$("#spells").onclick = () => {
+  halt();
+  menu("spells");
+};
 function select(entry, start = true) {
+  silence();
   current = entry;
+  options = previews[entry[5] ?? "study-" + entry[0]];
+  outcome.replaceChildren(
+    ...options.map(({ label }) => new Option(label || "Normal cast")),
+  );
+  outcome.selectedIndex = 0;
+  outcome.hidden = options.length === 1;
+  describe();
   $("#title").textContent = entry[1];
   $("#family").textContent = entry[6] || "";
   $("#desc").textContent = entry[4];
@@ -161,10 +213,15 @@ function step(now) {
     position += ((now - previous) * Number($("#speed").value)) / current[3];
   previous = now;
   if (position >= 1) {
+    for (const id of pending) void audio.play(id);
+    pending = [];
     if (!$("#loop").checked) {
       position = 1;
       playing = false;
-    } else if (position > 1 + 350 / current[3]) position = 0;
+    } else if (position > 1 + 350 / current[3]) {
+      position = 0;
+      begin(true);
+    }
   }
   update();
   if (playing) frame = requestAnimationFrame(step);
@@ -179,22 +236,37 @@ function play(reset) {
   cancelAnimationFrame(frame);
   previous = 0;
   if (reset || position >= 1) position = 0;
+  begin(position === 0);
   playing = true;
   update();
   frame = requestAnimationFrame(step);
 }
 $("#replay").onclick = () => play(true);
 caster.onchange = () => play(true);
+outcome.onchange = () => play(true);
+sound.onchange = () => {
+  silence();
+  describe();
+  if (sound.checked) play(true);
+};
+function halt() {
+  silence();
+  playing = false;
+  cancelAnimationFrame(frame);
+  pause.textContent = position >= 1 ? "Play" : "Resume";
+}
+window.addEventListener("pagehide", halt);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) halt();
+});
 pause.onclick = () => {
   if (playing) {
-    playing = false;
-    cancelAnimationFrame(frame);
+    halt();
     update();
   } else play(false);
 };
 clock.oninput = () => {
-  playing = false;
-  cancelAnimationFrame(frame);
+  halt();
   position = Number(clock.value) / 1000;
   update();
 };

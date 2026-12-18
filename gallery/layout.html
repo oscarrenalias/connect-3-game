@@ -369,6 +369,27 @@
           max-height: none;
         }
       }
+      #audio-note {
+        font-size: 13px;
+        color: var(--gold);
+        overflow-wrap: anywhere;
+      }
+      #sound-controls {
+        margin-top: 8px;
+      }
+      details {
+        margin: 16px 0;
+        color: var(--soft);
+        overflow-wrap: anywhere;
+      }
+      details li {
+        margin-bottom: 10px;
+      }
+      summary,
+      a {
+        color: var(--gold);
+        cursor: pointer;
+      }
     </style>
   </head>
   <body>
@@ -432,6 +453,14 @@
               <small id="family"></small>
             </div>
             <p id="desc"></p>
+            <div class="controls" id="sound-controls">
+              <label
+                ><input id="sound" type="checkbox" checked />Preview
+                sound</label
+              >
+              <select id="outcome" aria-label="Preview outcome" hidden></select>
+              <span id="audio-note" role="status"></span>
+            </div>
           </div>
         </section>
         <aside>
@@ -442,6 +471,15 @@
           <div id="library"></div>
         </aside>
       </div>
+      <details>
+        <summary>Sound credits and licenses</summary>
+        <ul>
+          <!-- credits -->
+        </ul>
+      </details>
+      <p id="music-link" hidden>
+        <a href="./Audio-Sampler.html">Music sampler</a>
+      </p>
     </main>
     <!-- bundle -->
   </body>

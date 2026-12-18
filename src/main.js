@@ -1,4 +1,4 @@
-import { castCue, waveCues } from "./combat-cues.js";
+import { castCue, waveCues, eventCue } from "./combat-cues.js";
 import { applyAtMenu, watchReleases } from "./updates.js";
 import { heroes } from "./classes.js";
 import { encounter, newHero } from "./progression.js";
@@ -952,10 +952,9 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
       }
       for (const cue of waveCues(before, r)) void playCombatCue(cue);
       for (const event of r.events) {
-        if (event.type === "block") void playCombatCue("shield-block");
+        const cue = eventCue(event);
+        if (cue) void playCombatCue(cue);
         if (!["eclipse", "rite", "burst"].includes(event.type)) continue;
-        if (event.type === "rite" && event.id === 15)
-          void playCombatCue("toll-bell");
         const label =
           event.name ?? (event.type === "burst" ? "Explosive" : "Eclipse");
         const line = document.createElement("li"),
