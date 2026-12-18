@@ -28,6 +28,10 @@ test("utility layers require an actual change", () => {
   expect(resolve("requiem", true)).toEqual(["row-sweep", "cleanse"]);
   expect(resolve("ice")).toEqual([]);
   expect(resolve("sting")).toEqual(["poison-cast"]);
+  expect(resolve("venom")).toEqual(["poison-cast"]);
+  expect(resolve("blight")).toEqual(["wet-hit"]);
+  for (const spell of ["judgment", "squall", "blizzard"])
+    expect(resolve(spell)).toEqual(["row-sweep"]);
   expect(resolve("flux")).toEqual(["mana-shimmer"]);
   expect(resolve("freeze")).toEqual([]);
   expect(resolve("cripple", false, 2)).toEqual(["mana-shimmer"]);

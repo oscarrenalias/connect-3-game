@@ -111,7 +111,9 @@ test("a row clear plays its Ember burst without a swap or false match", async ({
   await tile(page, 24).click();
   await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
   expect(await tones(page)).toEqual([]);
-  await expect.poll(() => shots(page)).toEqual([1240]);
+  await expect
+    .poll(async () => (await shots(page)).sort((a, b) => a - b))
+    .toEqual([460, 1240]);
 });
 
 test.describe("phone audio", () => {
@@ -375,10 +377,12 @@ test("Eclipse resolves without a bell with reduced motion", async ({
     "data-remaining",
     "3",
   );
-  expect(await shots(page)).toEqual([]);
+  // In this practice seed Ruin triggers Eclipse on the same turn.
+  await expect(page.locator("#entries")).toContainText("Ruin");
+  await expect.poll(() => shots(page)).toEqual([720]);
 });
 
-test("the sampler plays all eight local recordings through the effects mixer", async ({
+test("the sampler plays all local recordings through the effects mixer", async ({
   page,
 }) => {
   await observeAudio(page);
@@ -393,6 +397,16 @@ test("the sampler plays all eight local recordings through the effects mixer", a
     ["Metal tap", 140],
     ["Skull knock", 160],
     ["Fire flick", 210],
+    ["Blade swish", 420],
+    ["Holy strike", 880],
+    ["Mana shimmer", 240],
+    ["Dark pull", 610],
+    ["Collapse", 720],
+    ["Falling fire", 960],
+    ["Poison cast", 590],
+    ["Wet hit", 250],
+    ["Cleanse release", 480],
+    ["Row sweep", 460],
   ]) {
     await page.getByRole("button", { name, exact: true }).click();
     expected.push(ms);
@@ -485,3 +499,74 @@ test("leaving the encounter discards a late Toll download", async ({
   await page.clock.fastForward(5000);
   expect(await shots(page)).not.toContain(4350);
 });
+
+for (const [heroClass, spell, expected, condition] of [
+  ["rhea", "dispatch", [420]],
+  ["rhea", "sting", [590]],
+  ["orin", "drain", [610]],
+  ["cael", "flux", [240]],
+  ["rhea", "cripple", []],
+  ["rhea", "cripple", [240], "mana"],
+  ["mara", "radiance", [880]],
+  ["mara", "radiance", [480, 880], "poison"],
+  ["mara", "ash", [960]],
+]) {
+  test(
+    spell + " resolves once with " + (condition ?? "no conditions"),
+    async ({ page }) => {
+      await observeAudio(page);
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const hero = newHero("Test", heroClass);
+      hero.level = 10;
+      if (spell === "ash") {
+        hero.wins = 1;
+        hero.collection = hero.relics = ["ash"];
+      } else if (!hero.book.includes(spell)) hero.book[0] = spell;
+      const s = encounter(hero, "warden", 0);
+      Object.assign(s.fighters[0], spells[spell].cost);
+      if (condition === "poison") s.fighters[0].statuses.poison = 2;
+      if (condition === "mana") s.fighters[1].B = 2;
+      await loadDuel(page, s);
+      await page.click("[data-spell=" + spell + "]");
+      await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
+      await expect
+        .poll(async () => (await shots(page)).sort((a, b) => a - b))
+        .toEqual(expected);
+    },
+  );
+}
+
+test("Judgment sweeps only once as an Ember row cascades into a skull match", async ({
+  page,
+}) => {
+  await observeAudio(page);
+  const s = encounter(newHero("Mara"), "warden", 0);
+  Object.assign(s.fighters[0], spells.judgment.cost);
+  await loadDuel(page, s);
+  await page.click("[data-spell=judgment]");
+  await tile(page, 8).click();
+  await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
+  await expect
+    .poll(async () => (await shots(page)).sort((a, b) => a - b))
+    .toEqual([460, 580, 1240]);
+});
+
+for (const [spell, ms] of [
+  ["blight", 250],
+  ["ruin", 720],
+]) {
+  test(
+    "resuming the Witch's " + spell + " resolves one hit",
+    async ({ page }) => {
+      await observeAudio(page);
+      const s = encounter(newHero("Mara"), "witch", 0);
+      s.actor = 1;
+      s.phase = "resolve";
+      s.pending = { spell, target: null };
+      await loadDuel(page, s);
+      await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
+      await expect.poll(() => shots(page)).toEqual([ms]);
+      await expect(page.locator("[data-status=poison]")).toHaveCount(0);
+    },
+  );
+}

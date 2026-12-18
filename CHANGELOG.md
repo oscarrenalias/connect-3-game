@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Added quieter Raise, ignition and Iron Spikes accents (#143). Replays and combat rules are unchanged.
+- Added spell sounds for blade, holy, dark, fire, poison, cleanse, board and mana effects, plus quieter Raise, ignition and Iron Spikes accents (#143). Replays and combat rules are unchanged.
 
 - Moved the bell from the Hollow King’s Eclipse to Bell Keeper’s Toll (#141).
 

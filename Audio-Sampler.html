@@ -165,7 +165,129 @@
         <h2 id="combat-title">Combat recordings</h2>
         <div class="grid" id="recordings"></div>
         <details>
-          <summary>Accent credits</summary>
+          <summary>Spell and accent credits</summary>
+          <p>
+            Spell edits use short edge fades and peak normalization. Layer times
+            refer to the existing game samples.
+          </p>
+          <ul>
+            <li>
+              blade-swish.wav · Sword Swing 3, 0.045–0.465 s, upstream knife
+              recording by wilhellboy ·
+              <a href="https://freesound.org/people/Nomagician/sounds/840717/"
+                >Nomagician</a
+              >
+              (<a href="https://creativecommons.org/publicdomain/zero/1.0/"
+                >CC0 1.0</a
+              >) +
+              <a href="https://freesound.org/people/wilhellboy/sounds/351367/"
+                >wilhellboy</a
+              >
+              (<a href="https://creativecommons.org/publicdomain/zero/1.0/"
+                >CC0 1.0</a
+              >)
+            </li>
+            <li>
+              holy-strike.wav · Magic Strike, 0.300–1.180 s, 120 ms release ·
+              <a href="https://freesound.org/people/Aleks41/sounds/406063/"
+                >Aleks41</a
+              >
+              (<a href="https://creativecommons.org/publicdomain/zero/1.0/"
+                >CC0 1.0</a
+              >)
+            </li>
+            <li>
+              mana-shimmer.wav · Magic Strike, 0.620–0.920 s at 1.25× speed and
+              pitch ·
+              <a href="https://freesound.org/people/Aleks41/sounds/406063/"
+                >Aleks41</a
+              >
+              (<a href="https://creativecommons.org/publicdomain/zero/1.0/"
+                >CC0 1.0</a
+              >)
+            </li>
+            <li>
+              dark-pull.wav · Helium balloon, 0–0.610 s reversed into a swell ·
+              <a href="https://freesound.org/people/Sadiquecat/sounds/793438/"
+                >Sadiquecat</a
+              >
+              (<a href="https://creativecommons.org/publicdomain/zero/1.0/"
+                >CC0 1.0</a
+              >)
+            </li>
+            <li>
+              collapse.wav · Helium balloon, 0–0.640 s at 8/9 speed and pitch,
+              105 ms release, plus skull-hit 0–0.220 s at +190 ms, relative peak
+              0.48 ·
+              <a href="https://freesound.org/people/Sadiquecat/sounds/793438/"
+                >Sadiquecat</a
+              >
+              (<a href="https://creativecommons.org/publicdomain/zero/1.0/"
+                >CC0 1.0</a
+              >) +
+              <a
+                href="https://freesound.org/people/SilverIllusionist/sounds/513826/"
+                >SilverIllusionist</a
+              >
+              (<a href="https://creativecommons.org/licenses/by/4.0/"
+                >CC BY 4.0</a
+              >)
+            </li>
+            <li>
+              falling-fire.wav · Falling debris, 0–0.960 s, 120 ms release, plus
+              ember-skull-burst 0–0.490 s at +340 ms, relative peak 0.58 ·
+              <a href="https://freesound.org/people/iwanPlays/sounds/567249/"
+                >iwanPlays</a
+              >
+              (<a href="https://creativecommons.org/publicdomain/zero/1.0/"
+                >CC0 1.0</a
+              >) +
+              <a href="https://freesound.org/people/SoundFlakes/sounds/492236/"
+                >SoundFlakes</a
+              >
+              (<a href="https://creativecommons.org/licenses/by/4.0/"
+                >CC BY 4.0</a
+              >)
+            </li>
+            <li>
+              poison-cast.wav · CO2 Gas Bubbles #1, 5.220–5.810 s, 90 Hz
+              high-pass ·
+              <a href="https://freesound.org/people/lonemonk/sounds/108745/"
+                >lonemonk</a
+              >
+              (<a href="https://creativecommons.org/licenses/by/4.0/"
+                >CC BY 4.0</a
+              >)
+            </li>
+            <li>
+              wet-hit.wav · CO2 Gas Bubbles #1, 5.340–5.590 s, 90 Hz high-pass ·
+              <a href="https://freesound.org/people/lonemonk/sounds/108745/"
+                >lonemonk</a
+              >
+              (<a href="https://creativecommons.org/licenses/by/4.0/"
+                >CC BY 4.0</a
+              >)
+            </li>
+            <li>
+              cleanse.wav · Magic Dispell, 0.125–0.605 s ·
+              <a href="https://freesound.org/people/qubodup/sounds/817464/"
+                >qubodup</a
+              >
+              (<a href="https://creativecommons.org/publicdomain/zero/1.0/"
+                >CC0 1.0</a
+              >)
+            </li>
+            <li>
+              row-sweep.wav · Short deep whooshes, 0.775–1.235 s ·
+              <a href="https://freesound.org/people/susssounds/sounds/752068/"
+                >susssounds</a
+              >
+              (<a href="https://creativecommons.org/publicdomain/zero/1.0/"
+                >CC0 1.0</a
+              >)
+            </li>
+          </ul>
+          <h3>Reused accents</h3>
           <p>
             These edits use the first milliseconds of the game's recordings,
             with short edge fades and peak normalization. All three are licensed
@@ -205,6 +327,16 @@
       let samples;
 
       const recordings = {
+        "blade-swish": ["Blade swish", "Slash family"],
+        "holy-strike": ["Holy strike", "Smite, Sun Lance and Radiance"],
+        "mana-shimmer": ["Mana shimmer", "Flux or mana lost"],
+        "dark-pull": ["Dark pull", "Drain, Hunger and both Siphons"],
+        collapse: ["Collapse", "Ruin"],
+        "falling-fire": ["Falling fire", "Ashfall"],
+        "poison-cast": ["Poison cast", "Sting and Venom"],
+        "wet-hit": ["Wet hit", "Blight"],
+        cleanse: ["Cleanse release", "Debuff removed"],
+        "row-sweep": ["Row sweep", "One pass per cleared row"],
         "metal-tap": ["Metal tap", "Iron Spikes reflected damage"],
         "raise-knock": ["Skull knock", "Raise"],
         "fire-flick": ["Fire flick", "Pyre and Kindle the Dead"],

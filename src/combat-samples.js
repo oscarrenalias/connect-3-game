@@ -1,6 +1,16 @@
 // One set of decoded clips and playback levels per AudioContext, shared by
 // the game and sampler. Each trigger gets its own finite, non-looping source.
 const gains = {
+  "blade-swish": 0.54,
+  "holy-strike": 0.33,
+  "mana-shimmer": 0.17,
+  "dark-pull": 0.4,
+  collapse: 0.51,
+  "falling-fire": 0.49,
+  "poison-cast": 0.32,
+  "wet-hit": 0.42,
+  cleanse: 0.21,
+  "row-sweep": 0.39,
   "metal-tap": 0.32,
   "raise-knock": 0.35,
   "fire-flick": 0.3,

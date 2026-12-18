@@ -1,7 +1,6 @@
 import { spellFamily } from "./spell-art.js";
 
-// Only registered recordings reach the mixer. Keep the remaining routes
-// testable while the approved originals are awaiting download.
+// Cast sounds precede the animation. Impacts and accents belong to a single resolved wave.
 export function castCue(spell) {
   return { fire: "fireball", slash: "blade-swish" }[spellFamily(spell)];
 }
@@ -24,6 +23,7 @@ export function waveCues(before, { events, state }) {
     row: "row-sweep",
   }[family];
   if (primary) cues.push(primary);
+  if (spell === "blight") cues.push("wet-hit");
   if (
     family === "poison" &&
     spell !== "blight" &&
