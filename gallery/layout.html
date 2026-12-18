@@ -369,6 +369,11 @@
           max-height: none;
         }
       }
+      #loading {
+        padding: 12px;
+        text-align: center;
+        color: var(--gold);
+      }
       #audio-note {
         font-size: 13px;
         color: var(--gold);
@@ -393,7 +398,8 @@
     </style>
   </head>
   <body>
-    <main>
+    <p id="loading" role="status">Loading Spell Gallery…</p>
+    <main inert>
       <header>
         <div>
           <small>The Warden’s Hall &nbsp; / &nbsp; Combat studies</small>

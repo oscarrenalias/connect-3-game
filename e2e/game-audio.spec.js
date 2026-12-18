@@ -405,9 +405,11 @@ test("Spell Gallery plays casts and conditional resolutions through Playtest", a
   await page.getByRole("link", { name: "Spell Gallery" }).click();
   const choose = (name) =>
     page.getByRole("button", { name, exact: true }).click();
+  await expect(page.locator("#library button")).toHaveCount(25);
   await expect(page.locator("#problem")).toBeHidden();
   await page.locator("#speed").selectOption("2");
   await page.click("#spells");
+  await expect(page.locator("#library button")).toHaveCount(46);
   await choose("Feint");
   await expect.poll(() => shots(page)).toEqual([420]);
   await page.selectOption("#outcome", { label: "Target at full shield" });

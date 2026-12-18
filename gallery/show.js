@@ -149,6 +149,8 @@ $("#reference").onclick = () => {
   }
 };
 const fx = spellStage(stage, canvas, art.tiles, decorate, () => {
+  $("#loading").remove();
+  $("main").inert = false;
   $("#problem").hidden = false;
 });
 function decorate({
@@ -284,3 +286,8 @@ select(current, false);
 resize();
 new ResizeObserver(resize).observe(stage);
 fx.skull.onload = update;
+
+// The HTML controls arrive ahead of the embedded art and audio bundle.
+// Don't accept a click until the handlers and first frame are ready.
+$("#loading").remove();
+$("main").inert = false;
