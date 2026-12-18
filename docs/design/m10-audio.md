@@ -21,7 +21,7 @@ The encoded tracks measure −19.4 to −19.5 LUFS integrated. Ashen Village mea
 
 ## Combat sound credits
 
-The five recordings in [public/sfx](../../public/sfx) are stereo 44.1 kHz, 16-bit PCM WAVs. The supplied edits were cut, faded and peak-matched with headroom. The original downloads are not bundled. The Creative Commons terms below apply to these recordings separately from the code license. SoundFlakes describes the clips as part of a sound-redesign project and asks that they not be sold separately.
+The eight recordings in [public/sfx](../../public/sfx) are stereo 44.1 kHz, 16-bit PCM WAVs. The supplied edits were cut, faded and peak-matched with headroom. The original downloads are not bundled. The Creative Commons terms below apply to these recordings separately from the code license. SoundFlakes describes the clips as part of a sound-redesign project and asks that they not be sold separately.
 
 | Asset | Original and creator | License | Source window and edit |
 | --- | --- | --- | --- |
@@ -30,6 +30,11 @@ The five recordings in [public/sfx](../../public/sfx) are stereo 44.1 kHz, 16-bi
 | `shield-block.wav` | [Imperius - Spear Hit - 02.wav](https://freesound.org/people/SoundFlakes/sounds/492243/) by SoundFlakes | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 0.220–0.780 s; cut near the attack and keep a brief metallic ring. |
 | `skull-hit.wav` | [Massive Hammer Hit](https://freesound.org/people/SilverIllusionist/sounds/513826/) by SilverIllusionist | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 0.000–0.580 s; immediate thud, shorten decay. |
 | `ember-skull-burst.wav` | [Tyrael - Spellbreaking.wav](https://freesound.org/people/SoundFlakes/sounds/492236/) by SoundFlakes | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 0.395–1.635 s; cut most of the wind-up, keep the burst and fade. |
+| `metal-tap.wav` | [Imperius - Spear Hit - 02.wav](https://freesound.org/people/SoundFlakes/sounds/492243/) by SoundFlakes | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | First 140 ms of shield-block, gain 0.32. Only reflected HP loss without a block clang. |
+| `raise-knock.wav` | [Massive Hammer Hit](https://freesound.org/people/SilverIllusionist/sounds/513826/) by SilverIllusionist | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | First 160 ms of skull-hit, gain 0.35. Once on Raise. |
+| `fire-flick.wav` | [Tyrael - Spellbreaking.wav](https://freesound.org/people/SoundFlakes/sounds/492236/) by SoundFlakes | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | First 210 ms of ember-skull-burst, gain 0.30. Once on Pyre or Kindle. |
+
+All three derivatives use linear 2 ms attack and 50 ms tail fades and peak normalization to −3.00 dBFS. Measured 4× peaks in table order were −2.87, −2.90 and −2.81 dBTP. A reference render over the first eight seconds of Obsidian Keep (music 52%, effects 68%, master 78%) reached −14.69 dBTP with a flick at 1 s. A stress render reached −8.12 dBTP with knock, skull and tap at 1 s, Ember and block at 1.3 s and fireball at 1.6 s. These renders exclude synthetic board tones.
 
 The effects mixer applies gains of 0.65 for fireballs, 0.68 for Toll, 0.90 for blocks, 0.80 for ordinary skulls and 0.72 for Ember bursts. Resetting a fight, leaving it or switching off Sounds cancels outstanding clips and pending decodes for that fight.
 

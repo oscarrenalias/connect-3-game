@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added quieter Raise, ignition and Iron Spikes accents (#143). Replays and combat rules are unchanged.
+
 - Moved the bell from the Hollow King’s Eclipse to Bell Keeper’s Toll (#141).
 
 - The board now highlights a legal swap after 10 seconds of inactivity on your turn, down from 35 seconds (#137).

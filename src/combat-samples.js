@@ -1,6 +1,9 @@
 // One set of decoded clips and playback levels per AudioContext, shared by
 // the game and sampler. Each trigger gets its own finite, non-looping source.
 const gains = {
+  "metal-tap": 0.32,
+  "raise-knock": 0.35,
+  "fire-flick": 0.3,
   fireball: 0.65,
   "toll-bell": 0.68,
   "shield-block": 0.9,
@@ -11,6 +14,7 @@ const gains = {
 export function combatSamples(audio) {
   const buffers = new Map();
   function load(id) {
+    if (!Object.hasOwn(gains, id)) return;
     if (!buffers.has(id)) {
       const pending = fetch("./sfx/" + id + ".wav")
         .then(async (response) => {

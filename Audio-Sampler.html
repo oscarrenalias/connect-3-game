@@ -164,6 +164,37 @@
       <section aria-labelledby="combat-title">
         <h2 id="combat-title">Combat recordings</h2>
         <div class="grid" id="recordings"></div>
+        <details>
+          <summary>Accent credits</summary>
+          <p>
+            These edits use the first milliseconds of the game's recordings,
+            with short edge fades and peak normalization. All three are licensed
+            under
+            <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a
+            >.
+          </p>
+          <ul>
+            <li>
+              metal-tap.wav · 140 ms of shield-block ·
+              <a href="https://freesound.org/people/SoundFlakes/sounds/492243/"
+                >SoundFlakes</a
+              >
+            </li>
+            <li>
+              raise-knock.wav · 160 ms of skull-hit ·
+              <a
+                href="https://freesound.org/people/SilverIllusionist/sounds/513826/"
+                >SilverIllusionist</a
+              >
+            </li>
+            <li>
+              fire-flick.wav · 210 ms of ember-skull-burst ·
+              <a href="https://freesound.org/people/SoundFlakes/sounds/492236/"
+                >SoundFlakes</a
+              >
+            </li>
+          </ul>
+        </details>
         <h2>Synthesised comparisons</h2>
         <div class="grid" id="combat"></div>
       </section>
@@ -174,6 +205,9 @@
       let samples;
 
       const recordings = {
+        "metal-tap": ["Metal tap", "Iron Spikes reflected damage"],
+        "raise-knock": ["Skull knock", "Raise"],
+        "fire-flick": ["Fire flick", "Pyre and Kindle the Dead"],
         fireball: ["Fireball", "Confirmed fire projectile"],
         "toll-bell": ["Toll bell", "Bell Keeper’s Toll"],
         "shield-block": ["Shield block", "Guard absorbs the hit and holds"],

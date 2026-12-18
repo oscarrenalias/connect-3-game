@@ -378,7 +378,7 @@ test("Eclipse resolves without a bell with reduced motion", async ({
   expect(await shots(page)).toEqual([]);
 });
 
-test("the sampler plays all five local recordings through the effects mixer", async ({
+test("the sampler plays all eight local recordings through the effects mixer", async ({
   page,
 }) => {
   await observeAudio(page);
@@ -390,6 +390,9 @@ test("the sampler plays all five local recordings through the effects mixer", as
     ["Shield block", 560],
     ["Skull hit", 580],
     ["Ember Skull burst", 1240],
+    ["Metal tap", 140],
+    ["Skull knock", 160],
+    ["Fire flick", 210],
   ]) {
     await page.getByRole("button", { name, exact: true }).click();
     expected.push(ms);
@@ -400,4 +403,85 @@ test("the sampler plays all five local recordings through the effects mixer", as
       })
       .toBeGreaterThan(0.001);
   }
+});
+
+test("Raise sounds only after confirmation and once alongside its skull wave", async ({
+  page,
+}) => {
+  await observeAudio(page);
+  const s = encounter(newHero("Orin", "orin"), "warden", 0);
+  Object.assign(s.fighters[0], spells.raise.cost);
+  await loadDuel(page, s);
+  const raise = page.locator("[data-spell=raise]");
+  await raise.click();
+  await page.keyboard.press("Escape");
+  expect(await shots(page)).toEqual([]);
+  await raise.click();
+  await tile(page, 4).click();
+  await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
+  await expect.poll(async () => (await shots(page)).sort()).toEqual([160, 580]);
+});
+
+test("Pyre plays one flick on ignition", async ({ page }) => {
+  await observeAudio(page);
+  const hero = newHero("Orin", "orin");
+  hero.level = 2;
+  hero.book[0] = "pyre";
+  const s = encounter(hero, "warden", 0);
+  Object.assign(s.fighters[0], spells.pyre.cost);
+  await loadDuel(page, s);
+  await page.click("[data-spell=pyre]");
+  await tile(page, s.board.indexOf("S")).click();
+  await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
+  await expect.poll(() => shots(page)).toEqual([210]);
+});
+
+for (const [guard, expected] of [
+  [0, [140, 580]],
+  [2, [580]],
+  [4, [560, 580]],
+]) {
+  test("Iron Spikes reflecting into " + guard + " guard", async ({ page }) => {
+    await observeAudio(page);
+    const s = encounter(newHero("Mara"), "revenant", 0);
+    s.fighters[1].statuses.thorns = 1;
+    if (guard) s.fighters[0].statuses.aegis = guard;
+    await loadDuel(page, s);
+    await swap(page, 3, 11);
+    await expect.poll(async () => (await shots(page)).sort()).toEqual(expected);
+  });
+}
+
+test("Veil can add guard without a cleanse sound", async ({ page }) => {
+  await observeAudio(page);
+  const s = encounter(newHero("Rhea", "rhea"), "warden", 0);
+  Object.assign(s.fighters[0], spells.veil.cost);
+  await loadDuel(page, s);
+  await page.click("[data-spell=veil]");
+  await expect(page.locator("[data-status=aegis]")).toBeVisible();
+  expect(await shots(page)).toEqual([]);
+});
+
+test("leaving the encounter discards a late Toll download", async ({
+  page,
+}) => {
+  let release;
+  const gate = new Promise((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/sfx/toll-bell.wav", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await prepareRite(page, 91, "4-1", 1);
+  await page.clock.fastForward(60000);
+  await expect(page.locator("#entries")).toContainText("Toll");
+  await page.click("#restart");
+  await page.click("#leave");
+  await expect(page.locator("#board")).not.toBeVisible();
+  const loaded = page.waitForResponse("**/sfx/toll-bell.wav");
+  release();
+  await (await loaded).finished();
+  await page.clock.fastForward(5000);
+  expect(await shots(page)).not.toContain(4350);
 });

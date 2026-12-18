@@ -60,6 +60,13 @@ test("Home Screen metadata and icons launch a playable offline game", async ({
   }
   await page.waitForFunction(() => !!navigator.serviceWorker.controller);
   await context.setOffline(true);
+  for (const id of ["metal-tap", "raise-knock", "fire-flick"])
+    expect(
+      await page.evaluate(
+        async (id) => (await fetch("./sfx/" + id + ".wav")).ok,
+        id,
+      ),
+    ).toBe(true);
   await page.reload();
   const cells = page.locator("#cells button");
   await expect(cells).toHaveCount(64);

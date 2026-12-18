@@ -1,3 +1,4 @@
+import { castCue, waveCues } from "./combat-cues.js";
 import { applyAtMenu, watchReleases } from "./updates.js";
 import { heroes } from "./classes.js";
 import { encounter, newHero } from "./progression.js";
@@ -8,7 +9,6 @@ import {
   playBoardCue,
   playCombatCue,
 } from "./audio.js";
-import { spellFamily } from "./spell-art.js";
 import { combatArt, aftermath } from "./combat-art.js";
 import { defeatCause } from "./defeat.js";
 import { traits } from "./living.js";
@@ -950,6 +950,7 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
           (r.events.some((e) => e.extra) ? " · Extra turn" : "");
         $("#entries").prepend(li);
       }
+      for (const cue of waveCues(before, r)) void playCombatCue(cue);
       for (const event of r.events) {
         if (event.type === "block") void playCombatCue("shield-block");
         if (!["eclipse", "rite", "burst"].includes(event.type)) continue;
@@ -1144,7 +1145,8 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
     recordStart = { ...action, actor: s.actor };
     boardExtra = false;
     if (spell) {
-      if (spellFamily(spell) === "fire") void playCombatCue("fireball");
+      const cue = castCue(spell);
+      if (cue) void playCombatCue(cue);
       await art.play(spell, s.actor, target, s.board);
     } else {
       playBoardCue("swap");

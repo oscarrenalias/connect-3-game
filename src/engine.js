@@ -485,6 +485,7 @@ export function step(prev) {
     }
     if (s.version === 5 && s.actor === 0 && groups.length)
       s.longest = Math.max(s.longest, s.depth);
+    let reflected = 0;
     if (damage) {
       const lost = hurt(
         target,
@@ -493,12 +494,13 @@ export function step(prev) {
       );
       if (actor.trait === "Vampiric")
         actor.hp = Math.min(actor.max, actor.hp + Math.min(2, lost));
-      if (target.hp && count(target, "thorns")) hurt(actor, 2, events);
+      if (target.hp && count(target, "thorns"))
+        reflected = hurt(actor, 2, events);
       gain.S = s.version >= 3 ? lost : damage;
     }
     events.push(
       { type: "match", groups, depth: s.depth },
-      { type: "reward", gain, embers },
+      { type: "reward", gain, embers, ...(reflected && { reflected }) },
       {
         type: "clear",
         cells: [...removed],
