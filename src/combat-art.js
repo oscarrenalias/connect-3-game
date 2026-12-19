@@ -122,8 +122,10 @@ export function combatArt(panels, cells, speed) {
     const duration = entry[3];
     return new Promise((done) => {
       let start;
-      function tick(now) {
+      function tick() {
         if (token !== serial) return done();
+        // A queued frame timestamp can precede first draw during WebGL startup.
+        const now = performance.now();
         start ??= now;
         const t = Math.min(1, ((now - start) * Number(speed.value)) / duration);
         if (t >= 1 || !+speed.value) {

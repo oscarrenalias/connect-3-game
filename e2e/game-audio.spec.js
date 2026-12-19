@@ -682,8 +682,24 @@ test("Animated blade and full block both play during the strike", async ({
   const s = encounter(hero, "warden", 0);
   Object.assign(s.fighters[0], spells.feint.cost);
   s.fighters[1].statuses.aegis = 5;
+  const time = new Date("2026-01-01T00:00:00Z");
+  await page.clock.install({ time });
   await loadDuel(page, s, "speed=1");
+  // Draw both sides of the contact frame even on a software renderer
+  // that might otherwise drop the entire 620 ms slash between frames.
+  await page.clock.pauseAt(new Date(+time + 60000));
   await page.click("[data-spell=feint]");
+  await page.clock.fastForward(90);
+  await page.clock.fastForward(20);
+  await expect(page.locator(".combat-art")).toHaveAttribute(
+    "data-effect",
+    "slash",
+  );
+  await page.clock.fastForward(100);
+  await expect.poll(() => shots(page)).toEqual([420]);
+  await page.clock.fastForward(170);
+  await expect.poll(() => shots(page)).toEqual([420, 560]);
+  await page.clock.fastForward(400);
   await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
   expect(await shots(page)).toEqual([420, 560]);
   expect(await page.evaluate(() => window.audioProbe.effects)).toEqual([
