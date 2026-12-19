@@ -1,3 +1,4 @@
+import { marks } from "./spell-timing.js";
 import * as T from "three";
 import { eclipseScene } from "./eclipse.js";
 export function spellStage(stage, canvas, tiles, decorate, unavailable) {
@@ -521,7 +522,7 @@ void main(){
           );
       }
     }
-    burst(x, 0.62, clamp((t - 0.67) / 0.33), coal, 0.78);
+    burst(x, 0.62, clamp((t - marks.impact) / 0.33), coal, 0.78);
   }
   function draw(t, current, actor, layout = {}) {
     flames.visible = false;
@@ -544,7 +545,7 @@ void main(){
       }[id] || "#" + hex;
     const strength = clamp(t * 7) * clamp((1 - t) * 5),
       travel = clamp((t - 0.13) / 0.54),
-      hit = clamp((t - 0.67) / 0.33);
+      hit = clamp((t - marks.impact) / 0.33);
     const x = src + (dst - src) * travel ** 1.5,
       y = (layout.arc ?? -1.42) * sin(travel * Math.PI);
     const support = [
@@ -642,7 +643,7 @@ void main(){
         burst(
           dst,
           i * 0.31,
-          clamp((t - 0.59 - abs(i) * 0.047) / 0.31),
+          clamp((t - marks.ice - abs(i) * 0.047) / 0.31),
           ink,
           0.66,
           true,
@@ -711,7 +712,7 @@ void main(){
           );
         glow(u, 0, 2.2, ink, a);
         glow(dst, 0, 1.6, ink, a * beam);
-        burst(dst, 0, clamp((t - 0.55) / 0.45), ink);
+        burst(dst, 0, clamp((t - marks.beam) / 0.45), ink);
       }
     }
     if (kind === "dark") {
@@ -730,7 +731,7 @@ void main(){
         );
       }
       for (let j = 0; j < 5; j++) {
-        const progress = clamp((t - 0.16 - j * 0.027) / 0.57);
+        const progress = clamp((t - marks.pull - j * 0.027) / 0.57);
         const curve = (f) => [
           dst - dir * distance * f,
           sin(f * tau + t * 5 + j * 1.25) * sin(f * Math.PI) * 1.45,
@@ -752,7 +753,7 @@ void main(){
         j < (kind === "crush" ? 1 : id === "flurry" ? 5 : 2);
         j++
       ) {
-        const q = clamp((t - 0.08 - j * 0.1) / 0.51),
+        const q = clamp((t - marks.slash - j * 0.1) / 0.51),
           a = sin(q * Math.PI);
         c.save();
         c.translate(dst, 0);
@@ -774,7 +775,7 @@ void main(){
           );
         c.restore();
       }
-      burst(dst, 0, clamp((t - 0.46) * 1.86), ink, 1.07, true);
+      burst(dst, 0, clamp((t - marks.bladeHit) * 1.86), ink, 1.07, true);
     }
     if (["shield", "thorns", "break"].includes(kind) || id === "benediction")
       ward(src, t, ink, kind === "thorns", kind === "break");
@@ -790,7 +791,7 @@ void main(){
         id === "ice" ? "#87dcff" : kind === "heal" ? "#77ffb4" : "#ffe9ae";
       if (kind === "clean" || (id && id !== "benediction")) {
         seal(src, 0, 1.4 + t, "#b24be8", clamp(1 - t * 2.7), t, true);
-        burst(src, 0, clamp((t - 0.26) * 1.55), green, 0.89, true);
+        burst(src, 0, clamp((t - marks.release) * 1.55), green, 0.89, true);
       }
       for (let i = 0; i < (id === "ice" ? 9 : 48); i++) {
         const h = (rand(i) + t * 0.83) % 1,
@@ -885,7 +886,7 @@ void main(){
     }
     if (kind === "row") {
       const yy = layout.row ?? 0.47,
-        xx = dir * (ease((t - 0.17) * 1.43) * 7.52 - 3.76);
+        xx = dir * (ease((t - marks.sweep) * 1.43) * 7.52 - 3.76);
       line(
         [
           [-3.76, yy],
@@ -909,7 +910,8 @@ void main(){
         const at = dir * (i - 3.5) * 0.94;
         if (dir * (xx - at) > 0) {
           const q = clamp(
-            (t - 0.17 - (1 - pow(1 - (i + 0.5) / 8, 1 / 3)) * 0.7) / 0.39,
+            (t - marks.sweep - (1 - pow(1 - (i + 0.5) / 8, 1 / 3)) * 0.7) /
+              0.39,
           );
           burst(at, yy, q, ink, 0.5, true);
         }
@@ -927,7 +929,14 @@ void main(){
       const s = skull.width / 8;
       c.drawImage(
         skull,
-        s * (raising ? (t < 0.38 ? (layout.tile ?? 3) : 4) : t < 0.38 ? 4 : 7),
+        s *
+          (raising
+            ? t < marks.tile
+              ? (layout.tile ?? 3)
+              : 4
+            : t < marks.tile
+              ? 4
+              : 7),
         0,
         s,
         s,

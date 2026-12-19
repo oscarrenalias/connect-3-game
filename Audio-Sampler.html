@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>M10 Audio Sampler · The Warden’s Hall</title>
+    <title>Music Sampler · The Warden’s Hall</title>
     <style>
       :root {
         color-scheme: dark;
@@ -105,6 +105,9 @@
         color: #d3bfa4;
         font-size: 0.85rem;
       }
+      a {
+        color: #f8c784;
+      }
       #review-join {
         margin-top: 12px;
       }
@@ -117,778 +120,122 @@
   </head>
   <body>
     <main>
-      <h1>Audio sampler</h1>
+      <h1>Music sampler</h1>
       <p>
-        Audition the Gauntlet tracks at the game’s default mix. Play a loop,
-        then layer effects over it.
+        Choose a track to loop it. For spells and sound effects, open the
+        <a href="./Spell-Gallery.html">Spell Gallery</a>.
       </p>
       <section aria-labelledby="mix-title">
-        <h2 id="mix-title">Mix</h2>
-        <div class="mix">
-          <label for="music-level">
-            <span
-              >Music <output id="music-value" aria-hidden="true"></output
-            ></span>
-            <input type="range" id="music-level" min="0" max="100" />
-          </label>
-          <label for="effects-level">
-            <span
-              >Effects <output id="effects-value" aria-hidden="true"></output
-            ></span>
-            <input type="range" id="effects-level" min="0" max="100" />
-          </label>
-          <button id="mute" type="button" aria-pressed="false">Mute all</button>
-          <button id="stop" type="button">Stop all</button>
+        <h2 id="mix-title">Playback</h2>
+        <p id="launch">
+          If the player doesn’t start, serve the entire extracted build over
+          HTTP. In the folder containing index.html, run
+          <code>python3 -m http.server 8000 --bind 127.0.0.1</code> and open
+          <a href="http://127.0.0.1:8000/Audio-Sampler.html"
+            >the local music sampler</a
+          >. The sampler needs the assets and music folders alongside it.
+        </p>
+        <div id="player" hidden>
+          <div class="mix">
+            <label for="music-level"
+              ><span>Music <output id="music-value">52%</output></span>
+              <input type="range" id="music-level" min="0" max="100" value="52"
+            /></label>
+            <button id="stop" type="button" disabled>Stop music</button>
+          </div>
         </div>
-        <p id="playback" role="status">Ready</p>
+        <p id="playback" role="status">
+          Player unavailable until the music module loads.
+        </p>
       </section>
-      <section aria-labelledby="music-title">
-        <h2 id="music-title">Hall music</h2>
-        <div class="grid music-options" id="music"></div>
-      </section>
-      <section aria-labelledby="biome-title">
-        <h2 id="biome-title">Biome combat loops</h2>
-        <div class="grid music-options" id="biomes"></div>
-        <button id="review-join" type="button" disabled>
-          Preview loop join
-        </button>
-      </section>
-      <section aria-labelledby="sequence-title">
-        <h2 id="sequence-title">Listen in context</h2>
-        <div class="grid" id="sequences"></div>
-      </section>
-      <section aria-labelledby="board-title">
-        <h2 id="board-title">Board effects</h2>
-        <div class="grid" id="board"></div>
-      </section>
-      <section aria-labelledby="combat-title">
-        <h2 id="combat-title">Combat recordings</h2>
-        <div class="grid" id="recordings"></div>
-        <h2>Synthesised comparisons</h2>
-        <div class="grid" id="combat"></div>
-      </section>
+      <fieldset
+        disabled
+        id="tracks"
+        style="border: 0; padding: 0; margin: 0; min-width: 0"
+      >
+        <section aria-labelledby="music-title">
+          <h2 id="music-title">Hall music</h2>
+          <div class="grid music-options" id="music">
+            <button
+              type="button"
+              aria-label="The Hall"
+              aria-pressed="false"
+              data-track="hall"
+            >
+              The Hall<small>Plucked strings and a warm bowed bass</small>
+            </button>
+          </div>
+        </section>
+        <section aria-labelledby="biome-title">
+          <h2 id="biome-title">Biome combat loops</h2>
+          <div class="grid music-options" id="biomes">
+            <button
+              type="button"
+              aria-label="Ashen Village"
+              aria-pressed="false"
+              data-track="village"
+            >
+              Ashen Village<small
+                >Town in Ruins Loop · Brandon Morris</small
+              ></button
+            ><button
+              type="button"
+              aria-label="Blackwood"
+              aria-pressed="false"
+              data-track="blackwood"
+            >
+              Blackwood<small
+                >Iremos Forest Theme Loop · beardalaxy</small
+              ></button
+            ><button
+              type="button"
+              aria-label="Forgotten Cemetery"
+              aria-pressed="false"
+              data-track="cemetery"
+            >
+              Forgotten Cemetery<small
+                >Kokopelli’s Graveyard Theme · Cleyton Kauffman</small
+              ></button
+            ><button
+              type="button"
+              aria-label="Sunken Abbey"
+              aria-pressed="false"
+              data-track="abbey"
+            >
+              Sunken Abbey<small
+                >Cathedral in the Forest · congusbongus</small
+              ></button
+            ><button
+              type="button"
+              aria-label="Frozen Pass"
+              aria-pressed="false"
+              data-track="pass"
+            >
+              Frozen Pass<small
+                >Beyond the Frozen Veil · Synth-thetic</small
+              ></button
+            ><button
+              type="button"
+              aria-label="Obsidian Keep"
+              aria-pressed="false"
+              data-track="keep"
+            >
+              Obsidian Keep<small
+                >Inside the Overlord’s Domain · KarateStudios</small
+              >
+            </button>
+          </div>
+          <button id="review-join" type="button" disabled>
+            Preview loop join
+          </button>
+        </section>
+      </fieldset>
     </main>
-
-    <script type="module">
-      import { combatSamples } from "./src/combat-samples.js";
-      let samples;
-
-      const recordings = {
-        fireball: ["Fireball", "Confirmed fire projectile"],
-        "toll-bell": ["Toll bell", "Bell Keeper’s Toll"],
-        "shield-block": ["Shield block", "Guard absorbs the hit and holds"],
-        "skull-hit": ["Skull hit", "Ordinary skull damage"],
-        "ember-skull-burst": ["Ember Skull burst", "Exploding skulls"],
-      };
-      // Synthesised comparisons are original to this sampler.
-      const board = {
-        swapA: ["Swap A", "Stone on slate"],
-        swapB: ["Swap B", "Brighter, resonant stone"],
-        matchA: ["Match A", "Dry mineral chime"],
-        matchB: ["Match B", "Airier crystal chime"],
-        extraA: ["Extra turn A", "Two hammered notes"],
-        extraB: ["Extra turn B", "Three rising notes"],
-      };
-      const combat = {
-        cast: ["Spell cast", "Gathering air"],
-        impact: ["Spell impact", "Focused arcane strike"],
-        skull: ["Skull damage", "Dry bone knock"],
-        heal: ["Healing", "Warm rising tones"],
-        shield: ["Shield break", "Cracked metal and falling shards"],
-        toll: ["Toll (synth)", "Low bell, pause, then the strike"],
-      };
-      const sequences = {
-        cascade: [
-          "Cascade",
-          "Swap, four clear waves, and an extra turn",
-          [
-            [0, "swapA"],
-            [0.26, "matchA"],
-            [0.6, "matchA", 2],
-            [0.91, "matchA", 4],
-            [1.18, "matchA", 4],
-            [1.44, "extraA"],
-          ],
-        ],
-        encounter: [
-          "Short encounter",
-          "Cast, impact, shield break, skulls, healing",
-          [
-            [0, "cast"],
-            [0.63, "impact"],
-            [0.85, "shield"],
-            [1.46, "skull"],
-            [2.03, "heal"],
-          ],
-        ],
-        boss: [
-          "Toll over music",
-          "Hear the Bell Keeper’s bell over the selected track",
-          [[0, "toll-bell"]],
-        ],
-      };
-      // Biome recordings use the same local files and mixer defaults as the game.
-      const score = {
-        hall: {
-          label: "The Hall",
-          description: "Plucked strings and a warm bowed bass",
-          bpm: 72,
-          harmony: [
-            [50, 57, 65],
-            [46, 53, 62],
-            [48, 55, 64],
-            [50, 57, 65],
-            [43, 55, 62],
-            [46, 53, 65],
-            [45, 57, 64],
-            [50, 57, 62],
-          ],
-          melody: [
-            [0, 62],
-            [1.5, 65],
-            [2.5, 64],
-            [4, 57],
-            [7, 62],
-            [9, 64],
-            [11, 67],
-            [12.5, 65],
-            [15, 62],
-            [16, 62],
-            [17.5, 65],
-            [18.5, 64],
-            [20, 57],
-            [23, 65],
-            [25, 64],
-            [27, 60],
-            [28.5, 62],
-          ],
-        },
-        village: {
-          label: "Ashen Village",
-          description: "Town in Ruins Loop · Brandon Morris",
-        },
-        blackwood: {
-          label: "Blackwood",
-          description: "Iremos Forest Theme Loop · beardalaxy",
-        },
-        cemetery: {
-          label: "Forgotten Cemetery",
-          description: "Kokopelli’s Graveyard Theme · Cleyton Kauffman",
-        },
-        abbey: {
-          label: "Sunken Abbey",
-          description: "Cathedral in the Forest · congusbongus",
-        },
-        pass: {
-          label: "Frozen Pass",
-          description: "Beyond the Frozen Veil · Synth-thetic",
-        },
-        keep: {
-          label: "Obsidian Keep",
-          description: "Inside the Overlord’s Domain · KarateStudios",
-        },
-      };
-
-      const trackTiming = {
-        village: [2155388, 44100, 2156544],
-        blackwood: [1129472, 44100, 1131264],
-        cemetery: [3809964, 44100, 3811968],
-        abbey: [6040568, 44100, 6042240],
-        pass: [6826598, 48000, 6827904],
-        keep: [1994400, 48000, 1996416],
-      };
-
-      function loopSource(audio, buffer, timing) {
-        const source = audio.createBufferSource();
-        source.buffer = buffer;
-        source.loop = true;
-        if (timing) {
-          const [frames, rate, encodedFrames] = timing;
-          // Some Web Audio decoders retain both the LAME delay and the end padding.
-          const decodedFullFile =
-            buffer.duration >= encodedFrames / rate - 2 / buffer.sampleRate;
-          source.loopStart = decodedFullFile ? 1105 / rate : 0;
-          source.loopEnd = Math.min(
-            buffer.duration,
-            source.loopStart + frames / rate,
-          );
-        }
-        return source;
-      }
-
-      const $ = (id) => document.getElementById(id);
-      const status = $("playback");
-      const storageKey = "wardens-hall.audio-sampler.v1";
-      const mix = { music: 52, effects: 68, muted: false };
-      try {
-        const saved = JSON.parse(localStorage.getItem(storageKey));
-        for (const bus of ["music", "effects"]) {
-          if (Number.isFinite(saved?.[bus]))
-            mix[bus] = Math.max(0, Math.min(100, saved[bus]));
-        }
-        mix.muted = saved?.muted === true;
-      } catch {
-        // File URLs and private browsing may restrict storage.
-      }
-
-      let audio, master, musicGain, effectsGain, duckGain;
-      let musicRequest = 0;
-      let effectRequest = 0;
-      let activeMusic;
-      let selectedTrack;
-      let audition;
-      let effectLabel = "";
-      const renderedTracks = new Map();
-      const noiseBuffers = new WeakMap();
-
-      function describePlayback() {
-        status.textContent =
-          [
-            activeMusic && score[activeMusic.id].label + " · looping",
-            selectedTrack &&
-              selectedTrack !== activeMusic?.id &&
-              "Preparing " + score[selectedTrack].label,
-            effectLabel,
-          ]
-            .filter(Boolean)
-            .join("  /  ") || "Ready";
-      }
-
-      function syncMix(store = false) {
-        for (const bus of ["music", "effects"]) {
-          const control = $(bus + "-level");
-          const percentage = mix[bus] + "%";
-          control.value = mix[bus];
-          control.setAttribute("aria-valuetext", percentage);
-          $(bus + "-value").value = percentage;
-        }
-        $("mute").setAttribute("aria-pressed", mix.muted);
-        if (audio) {
-          const now = audio.currentTime;
-          master.gain.setTargetAtTime(mix.muted ? 0 : 0.78, now, 0.012);
-          musicGain.gain.setTargetAtTime(mix.music / 100, now, 0.012);
-          effectsGain.gain.setTargetAtTime(mix.effects / 100, now, 0.012);
-        }
-        if (store) {
-          try {
-            localStorage.setItem(storageKey, JSON.stringify(mix));
-          } catch {
-            // The controls remain usable when storage is unavailable.
-          }
-        }
-      }
-
-      async function startAudio() {
-        if (!audio) {
-          const Context = window.AudioContext || window.webkitAudioContext;
-          audio = new Context();
-          samples = combatSamples(audio);
-          master = audio.createGain();
-          musicGain = audio.createGain();
-          effectsGain = audio.createGain();
-          duckGain = audio.createGain();
-          master.gain.value = mix.muted ? 0 : 0.78;
-          musicGain.gain.value = mix.music / 100;
-          effectsGain.gain.value = mix.effects / 100;
-          musicGain.connect(duckGain).connect(master);
-          effectsGain.connect(master);
-          master.connect(audio.destination);
-        }
-        if (audio.state !== "running") await audio.resume();
-      }
-
-      function tone(
-        ctx,
-        out,
-        when,
-        {
-          hz,
-          end = hz,
-          length,
-          volume,
-          type = "sine",
-          attack = 0.008,
-          swell = false,
-          vibrato = 0,
-        },
-      ) {
-        const source = ctx.createOscillator();
-        const envelope = ctx.createGain();
-        const phase = when + (swell ? length * 0.68 : attack);
-        source.type = type;
-        source.frequency.setValueAtTime(hz, when);
-        source.frequency.exponentialRampToValueAtTime(end, when + length);
-        if (vibrato) {
-          const lfo = ctx.createOscillator();
-          const depth = ctx.createGain();
-          lfo.frequency.value = 4.3;
-          depth.gain.value = vibrato;
-          lfo.connect(depth).connect(source.detune);
-          lfo.start(when);
-          lfo.stop(when + length);
-        }
-        envelope.gain.setValueAtTime(0, when);
-        envelope.gain.linearRampToValueAtTime(volume, when + attack);
-        if (swell) envelope.gain.linearRampToValueAtTime(volume * 0.77, phase);
-        envelope.gain.exponentialRampToValueAtTime(
-          0.00005,
-          when + length - 0.006,
-        );
-        envelope.gain.linearRampToValueAtTime(0, when + length);
-        source.connect(envelope).connect(out);
-        source.start(when);
-        source.stop(when + length);
-      }
-
-      function noise(
-        ctx,
-        out,
-        when,
-        { hz, length, volume, q = 1, attack = 0.006 },
-      ) {
-        if (!noiseBuffers.has(ctx)) {
-          const buffer = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
-          let seed = 41;
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < data.length; i++) {
-            seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-            data[i] = seed / 2147483648 - 1;
-          }
-          noiseBuffers.set(ctx, buffer);
-        }
-        const node = ctx.createBufferSource();
-        const filter = ctx.createBiquadFilter();
-        const env = ctx.createGain();
-        node.buffer = noiseBuffers.get(ctx);
-        filter.type = "bandpass";
-        filter.frequency.value = hz;
-        filter.Q.value = q;
-        env.gain.setValueAtTime(0, when);
-        env.gain.linearRampToValueAtTime(volume, when + attack);
-        env.gain.exponentialRampToValueAtTime(0.00005, when + length - 0.006);
-        env.gain.linearRampToValueAtTime(0, when + length);
-        node.connect(filter).connect(env).connect(out);
-        node.start(when, (hz % 379) / 1000, length);
-      }
-
-      const pitch = (note) => 440 * 2 ** ((note - 69) / 12);
-
-      function pluck(ctx, out, when, hz, volume, length) {
-        tone(ctx, out, when, { hz, length, volume, type: "triangle" });
-        tone(ctx, out, when, {
-          hz: hz * 2.003,
-          length: length * 0.48,
-          volume: volume * 0.18,
-        });
-        tone(ctx, out, when, {
-          hz: hz * 3.018,
-          length: length * 0.24,
-          volume: volume * 0.095,
-        });
-        noise(ctx, out, when, {
-          hz: 1350,
-          length: 0.038,
-          volume: volume * 0.19,
-        });
-      }
-
-      function bow(ctx, out, when, hz, volume, length) {
-        tone(ctx, out, when, {
-          hz,
-          length,
-          volume,
-          type: "triangle",
-          attack: 0.24,
-          swell: true,
-          vibrato: 7,
-        });
-        tone(ctx, out, when + 0.03, {
-          hz: hz * 2.002,
-          length: length - 0.06,
-          volume: volume * 0.16,
-          attack: 0.28,
-          swell: true,
-          vibrato: 5,
-        });
-      }
-
-      function bell(ctx, out, when, hz, volume, length) {
-        [1, 2.01, 2.71, 4.12].forEach((partial, i) => {
-          tone(ctx, out, when, {
-            hz: hz * partial,
-            length: length / (1 + i * 0.62),
-            volume: volume / (1 + i * 2),
-            attack: 0.015,
-          });
-        });
-      }
-
-      function arrangeHall(ctx, out, beat, { harmony, melody }) {
-        for (const [bar, notes] of harmony.entries()) {
-          const when = 4 * bar * beat;
-          bow(ctx, out, when, pitch(notes[0] - 12), 0.15, 4.7 * beat);
-          bow(ctx, out, when + 0.34 * beat, pitch(notes[1]), 0.056, 3.8 * beat);
-          pluck(ctx, out, when + 0.5 * beat, pitch(notes[1]), 0.098, 1.5);
-          pluck(ctx, out, when + 2.75 * beat, pitch(notes[2]), 0.067, 1.53);
-        }
-        for (const [offset, note] of melody) {
-          pluck(ctx, out, beat * offset, pitch(note), 0.19, 1.73);
-        }
-      }
-
-      async function renderTrack(id) {
-        if (id !== "hall") {
-          const response = await fetch(
-            new URL("./music/" + id + ".mp3", location.href),
-          );
-          if (!response.ok) throw Error("Missing music file");
-          return audio.decodeAudioData(await response.arrayBuffer());
-        }
-        const rate = 24000;
-        const beat = 60 / score.hall.bpm;
-        const frames = Math.round(32 * beat * rate);
-        const Offline =
-          window.OfflineAudioContext || window.webkitOfflineAudioContext;
-        const ctx = new Offline(1, frames + 3 * rate, rate);
-        const out = ctx.createGain();
-        out.gain.value = 0.8;
-        out.connect(ctx.destination);
-        const reflection = ctx.createDelay();
-        const wet = ctx.createGain();
-        reflection.delayTime.value = 0.19;
-        wet.gain.value = 0.16;
-        out.connect(reflection).connect(wet).connect(ctx.destination);
-        arrangeHall(ctx, out, beat, score.hall);
-        const rendered = (await ctx.startRendering()).getChannelData(0);
-        const loop = audio.createBuffer(1, frames, rate);
-        const samples = loop.getChannelData(0);
-        for (let i = 0; i < frames; i++)
-          samples[i] = rendered[i] + (rendered[i + frames] ?? 0);
-        return loop;
-      }
-
-      function stopTrack(track) {
-        track.source.stop();
-      }
-
-      function updateTrackButtons() {
-        $("review-join").disabled =
-          !activeMusic || activeMusic.id !== selectedTrack;
-        for (const button of document.querySelectorAll("button[data-track]")) {
-          button.setAttribute(
-            "aria-pressed",
-            button.dataset.track === selectedTrack,
-          );
-        }
-      }
-
-      async function playTrack(id, reviewJoin = false) {
-        const request = ++musicRequest;
-        selectedTrack = id;
-        if (activeMusic) {
-          stopTrack(activeMusic);
-          activeMusic = undefined;
-        }
-        // Keep only the selected recording decoded on phones.
-        for (const track of renderedTracks.keys())
-          if (track !== id) renderedTracks.delete(track);
-        updateTrackButtons();
-        describePlayback();
-        try {
-          await startAudio();
-          if (request !== musicRequest) return false;
-          if (!renderedTracks.has(id)) {
-            renderedTracks.set(
-              id,
-              renderTrack(id).catch((error) => {
-                renderedTracks.delete(id);
-                throw error;
-              }),
-            );
-          }
-          const buffer = await renderedTracks.get(id);
-          if (request !== musicRequest) return false;
-          const now = audio.currentTime;
-
-          const source = loopSource(audio, buffer, trackTiming[id]);
-          const gain = audio.createGain();
-          gain.gain.setValueAtTime(0, now);
-          gain.gain.linearRampToValueAtTime(1, now + 0.47);
-          source.connect(gain).connect(musicGain);
-          source.onended = () => gain.disconnect();
-          activeMusic = { id, source, gain };
-          source.start(
-            now,
-            reviewJoin
-              ? Math.max(
-                  source.loopStart,
-                  (source.loopEnd || buffer.duration) - 2,
-                )
-              : source.loopStart,
-          );
-          updateTrackButtons();
-          describePlayback();
-          return true;
-        } catch {
-          if (request === musicRequest) {
-            selectedTrack = activeMusic?.id;
-            updateTrackButtons();
-            status.textContent =
-              "Could not start music. Try selecting a loop again.";
-          }
-          return false;
-        }
-      }
-
-      function cue(out, when, id, lift = 0) {
-        const strike = (hz, length, volume, options) =>
-          tone(audio, out, when, { hz, length, volume, ...options });
-        const texture = (hz, length, volume, q = 1, attack) =>
-          noise(audio, out, when, { hz, length, volume, q, attack });
-        const rise = (notes, length, volume, gap, type) =>
-          notes.forEach((note, i) =>
-            tone(audio, out, when + gap * i, {
-              hz: pitch(note + lift),
-              length,
-              volume,
-              type,
-            }),
-          );
-
-        switch (id) {
-          case "swapA":
-            texture(890, 0.105, 0.34);
-            strike(238, 0.056, 0.18, { end: 132, type: "triangle" });
-            break;
-          case "swapB":
-            texture(1330, 0.14, 0.22, 1.5);
-            strike(380, 0.15, 0.25, { end: 282, type: "triangle" });
-            strike(881, 0.095, 0.06);
-            break;
-          case "matchA":
-            texture(2200, 0.065, 0.27, 2);
-            rise([72, 79], 0.16, 0.18, 0.023, "triangle");
-            break;
-          case "matchB":
-            texture(3420, 0.14, 0.13, 2);
-            rise([72, 77, 84], 0.31, 0.15, 0.032, "sine");
-            break;
-          case "extraA":
-            rise([69, 74], 0.3, 0.26, 0.105, "triangle");
-            break;
-          case "extraB":
-            rise([69, 72, 77], 0.37, 0.19, 0.079, "sine");
-            rise([81, 84, 89], 0.22, 0.07, 0.079, "sine");
-            break;
-          case "cast":
-            texture(1360, 0.6, 0.49, 0.8, 0.47);
-            strike(173, 0.6, 0.14, { end: 440, attack: 0.45 });
-            break;
-          case "impact":
-            texture(1300, 0.24, 0.39);
-            strike(494, 0.24, 0.27, { end: 158, type: "triangle" });
-            break;
-          case "skull":
-            texture(540, 0.11, 0.52, 2.3);
-            strike(181, 0.14, 0.29, { end: 86, type: "triangle" });
-            break;
-          case "heal":
-            rise([60, 65, 69, 72], 0.49, 0.12, 0.074, "sine");
-            rise([72, 77, 81, 84], 0.32, 0.034, 0.074, "triangle");
-            break;
-          case "shield":
-            texture(2840, 0.25, 0.44, 1.7);
-            strike(1130, 0.19, 0.12, { end: 740, type: "triangle" });
-            rise([81, 76, 71], 0.15, 0.08, 0.048, "sine");
-            break;
-          case "toll":
-            bell(audio, out, when, 115, 0.41, 1.75);
-            tone(audio, out, when + 0.86, {
-              hz: 142,
-              end: 47,
-              length: 0.62,
-              volume: 0.37,
-              type: "triangle",
-            });
-            noise(audio, out, when + 0.86, {
-              hz: 760,
-              length: 0.51,
-              volume: 0.49,
-            });
-            break;
-        }
-      }
-
-      function releaseAudition() {
-        if (!audition) return;
-        const { gain, finish } = audition;
-        clearTimeout(finish);
-        gain.gain.setTargetAtTime(0, audio.currentTime, 0.012);
-        setTimeout(() => gain.disconnect(), 65);
-        audition = undefined;
-        effectLabel = "";
-        describePlayback();
-      }
-
-      function restoreMusic() {
-        const now = audio.currentTime;
-        duckGain.gain.cancelScheduledValues(now);
-        duckGain.gain.setTargetAtTime(1, now, 0.05);
-      }
-
-      async function playEffects(id, label, events, withMusic = false) {
-        const request = ++effectRequest;
-        try {
-          await startAudio();
-          if (request !== effectRequest) return;
-          releaseAudition();
-          restoreMusic();
-          if (withMusic && (!activeMusic || activeMusic.id === "hall")) {
-            const track =
-              selectedTrack && selectedTrack !== "hall"
-                ? selectedTrack
-                : "keep";
-            if (!(await playTrack(track))) return;
-          }
-          if (request !== effectRequest) return;
-          const clips = await Promise.all(
-            events.map(async ([, name]) => {
-              if (!Object.hasOwn(recordings, name)) return;
-              const buffer = await samples.load(name);
-              if (!buffer) throw Error("Recording unavailable");
-              return buffer;
-            }),
-          );
-          if (request !== effectRequest) return;
-          const gain = audio.createGain();
-          gain.connect(effectsGain);
-          const now = audio.currentTime;
-          const toll = events.some(([, name]) => name === "toll");
-          const lead = toll ? 0.18 : 0.015;
-          const start = now + lead;
-          if (toll) {
-            duckGain.gain.setTargetAtTime(0.28, start - 0.16, 0.09);
-            duckGain.gain.setTargetAtTime(1, start + 1.45, 0.2);
-          }
-          let duration = 0;
-          for (const [i, [offset, name, lift]] of events.entries()) {
-            const clip = clips[i];
-            if (clip) samples.play(gain, name, clip, start + offset);
-            else cue(gain, start + offset, name, lift);
-            duration = Math.max(
-              duration,
-              offset + (clip?.duration ?? (toll ? 1.8 : 0.85)),
-            );
-          }
-          effectLabel = label;
-          describePlayback();
-          audition = {
-            gain,
-            finish: setTimeout(
-              () => {
-                if (audition?.gain !== gain) return;
-                gain.disconnect();
-                audition = undefined;
-                effectLabel = "";
-                describePlayback();
-              },
-              (start - now + duration + 0.05) * 1000,
-            ),
-          };
-        } catch {
-          if (request === effectRequest)
-            status.textContent = "Could not play audio. Try the button again.";
-        }
-      }
-
-      function stopMusic() {
-        musicRequest++;
-        selectedTrack = undefined;
-        if (activeMusic) {
-          stopTrack(activeMusic);
-          activeMusic = undefined;
-        }
-        updateTrackButtons();
-        describePlayback();
-      }
-
-      function addButtons(group, entries, activate) {
-        for (const [id, [label, detail]] of Object.entries(entries)) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.setAttribute("aria-label", label);
-          const hint = document.createElement("small");
-          hint.id = "description-" + id;
-          hint.textContent = detail;
-          button.setAttribute("aria-describedby", hint.id);
-          button.append(label, hint);
-          if (group === "music" || group === "biomes") {
-            button.dataset.track = id;
-            button.setAttribute("aria-pressed", "false");
-          }
-          button.onclick = () => activate(id, label);
-          $(group).append(button);
-        }
-      }
-
-      const [scenes, biomes] = [
-        Object.entries(score).slice(0, 1),
-        Object.entries(score).slice(1),
-      ];
-      for (const [group, tracks] of [
-        ["music", scenes],
-        ["biomes", biomes],
-      ]) {
-        addButtons(
-          group,
-          Object.fromEntries(
-            tracks.map(([id, { label, description }]) => [
-              id,
-              [label, description],
-            ]),
-          ),
-          (id) => {
-            if (selectedTrack === id) stopMusic();
-            else void playTrack(id);
-          },
-        );
-      }
-      for (const [group, entries] of Object.entries({
-        board,
-        recordings,
-        combat,
-      })) {
-        addButtons(
-          group,
-          entries,
-          (id, label) => void playEffects(id, label, [[0, id]]),
-        );
-      }
-      addButtons(
-        "sequences",
-        sequences,
-        (id, label) =>
-          void playEffects(id, label, sequences[id][2], id === "boss"),
-      );
-      for (const bus of ["music", "effects"]) {
-        $(bus + "-level").oninput = (event) => {
-          mix[bus] = Number(event.target.value);
-          syncMix(true);
-        };
-      }
-      $("mute").onclick = () => {
-        mix.muted = !mix.muted;
-        syncMix(true);
-      };
-      $("review-join").onclick = () => void playTrack(activeMusic.id, true);
-      $("stop").onclick = () => {
-        effectRequest++;
-        releaseAudition();
-        if (audio) restoreMusic();
-        effectLabel = "";
-        stopMusic();
-      };
-      syncMix();
+    <script>
+      if (location.protocol === "file:")
+        document.getElementById("playback").textContent =
+          "Music cannot start from a local file. Open the HTTP link above after starting the server.";
     </script>
+    <script type="module" src="./src/music-sampler.js"></script>
   </body>
 </html>
