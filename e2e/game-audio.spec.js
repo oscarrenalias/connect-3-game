@@ -445,6 +445,40 @@ test("Spell Gallery plays casts and conditional resolutions through Playtest", a
   expect(await shots(page)).toHaveLength(7);
 });
 
+test("Gallery Replay survives a stale first frame timestamp", async ({
+  page,
+}) => {
+  await observeAudio(page);
+  await page.goto("/Spell-Gallery.html");
+  await page.click("#spells");
+  await page.selectOption("#speed", "2");
+  await page.getByRole("button", { name: "Feint", exact: true }).click();
+  await page.selectOption("#outcome", { label: "Target at full shield" });
+  await expect(page.locator("#pause")).toHaveText("Play");
+  const count = (await shots(page)).length;
+  // Reproduce a delayed compositor timestamp. Keep the real frame callback,
+  // animation, sample decoding and Web Audio graph.
+  await page.evaluate(() => {
+    const raf = requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (draw) =>
+      raf((timestamp) => {
+        const count = window.audioProbe.shots.length;
+        draw(timestamp - 2000);
+        if (window.audioProbe.shots.length > count)
+          window.requestAnimationFrame = raf;
+      });
+  });
+  await page.click("#replay");
+  await expect(page.locator("#pause")).toHaveText("Play");
+  expect((await shots(page)).slice(count)).toEqual([420, 560]);
+  const [blade, block] = await page.evaluate(() =>
+    window.audioProbe.phases.slice(-2).map(Number),
+  );
+  expect(blade).toBe(0);
+  expect(block).toBeGreaterThanOrEqual(315);
+  expect(block).toBeLessThan(1000);
+});
+
 test("Spell Gallery cancels pending impacts and honors Sounds off", async ({
   page,
 }) => {

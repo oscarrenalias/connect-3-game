@@ -208,12 +208,15 @@ function update() {
   pause.textContent = playing ? "Pause" : t === 1 ? "Play" : "Resume";
   fx.draw(t, current, caster.selectedIndex === 1);
 }
-function step(now) {
+function step() {
   if (!playing) return;
   if (audio.preparing()) {
     frame = requestAnimationFrame(step);
     return;
   }
+  // A queued frame timestamp can predate audio readiness by an entire
+  // spell on a busy renderer. Start the clock when we actually draw.
+  const now = performance.now();
   if (previous)
     position += ((now - previous) * Number($("#speed").value)) / current[3];
   previous = now;
