@@ -1,3 +1,4 @@
+import { marks, spellTimeline } from "../src/spell-timing.js";
 import { previewAudio } from "./sound.js";
 import { groups, all, byId, spellArt } from "../src/spell-art.js";
 import { spellStage } from "../src/spell-stage.js";
@@ -19,11 +20,10 @@ try {
 } catch {
   /* Standalone files may not have storage access. */
 }
-let options,
-  pending = [];
+let options, advance;
 function silence() {
   audio.stop();
-  pending = [];
+  advance = undefined;
 }
 function describe() {
   const { cast, end, note: reason } = options[outcome.selectedIndex];
@@ -34,7 +34,7 @@ function describe() {
     ? "Preview muted"
     : reason || names.join(" + ") || "Visual only · no sound for this outcome";
 }
-function begin(reset) {
+function begin() {
   silence();
   describe();
   if (!sound.checked) return;
@@ -42,8 +42,7 @@ function begin(reset) {
   const ids = [cast, ...end].filter(Boolean);
   if (!ids.length) return;
   audio.arm(ids);
-  if (reset && cast) void audio.play(cast);
-  pending = end;
+  advance = spellTimeline(ids, audio.play, position);
 }
 stage.style.backgroundImage = "url(" + art.sky + ")";
 $("#ally img").src = art.mara;
@@ -169,12 +168,12 @@ function decorate({
   const { sin } = Math;
   const cells = $("#grid").children;
   cells[26].style.backgroundPosition =
-    (100 * (kind === "raise" && t > 0.5 ? 4 : 3)) / 7 + "% center";
+    (100 * (kind === "raise" && t >= marks.tile ? 4 : 3)) / 7 + "% center";
   cells[27].style.backgroundPosition =
-    (100 * (kind === "ignite" && t > 0.5 ? 7 : 4)) / 7 + "% center";
+    (100 * (kind === "ignite" && t >= marks.tile ? 7 : 4)) / 7 + "% center";
   for (let i = 0; i < 8; i++) {
     const q = dir === 1 ? i : 7 - i,
-      arrival = 0.17 + (1 - pow(1 - (q + 0.5) / 8, 1 / 3)) * 0.7;
+      arrival = marks.sweep + (1 - pow(1 - (q + 0.5) / 8, 1 / 3)) * 0.7;
     cells[32 + i].style.opacity =
       kind === "row" ? 1 - ease((t - arrival) * 9) : 1;
   }
@@ -211,21 +210,26 @@ function update() {
 }
 function step(now) {
   if (!playing) return;
+  if (audio.preparing()) {
+    frame = requestAnimationFrame(step);
+    return;
+  }
   if (previous)
     position += ((now - previous) * Number($("#speed").value)) / current[3];
   previous = now;
   if (position >= 1) {
-    for (const id of pending) void audio.play(id);
-    pending = [];
     if (!$("#loop").checked) {
       position = 1;
       playing = false;
     } else if (position > 1 + 350 / current[3]) {
       position = 0;
-      begin(true);
+      previous = 0;
+      begin();
     }
   }
   update();
+  if (!audio.preparing())
+    advance?.(current, position, Number($("#speed").value));
   if (playing) frame = requestAnimationFrame(step);
 }
 function play(reset) {
@@ -238,7 +242,7 @@ function play(reset) {
   cancelAnimationFrame(frame);
   previous = 0;
   if (reset || position >= 1) position = 0;
-  begin(position === 0);
+  begin();
   playing = true;
   update();
   frame = requestAnimationFrame(step);

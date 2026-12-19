@@ -18,6 +18,7 @@ async function observeAudio(page) {
       loops: [],
       shots: [],
       phases: [],
+      effects: [],
       galleryPeak: 0,
       ended: [],
     });
@@ -67,6 +68,9 @@ async function observeAudio(page) {
       if (!this.loop && this.buffer.numberOfChannels === 2) {
         const duration = Math.round(this.buffer.duration * 1000);
         probe.shots.push(duration);
+        probe.effects.push(
+          document.querySelector(".combat-art")?.dataset.effect,
+        );
         probe.phases.push(document.querySelector("#time")?.value);
         const start = this.context.currentTime;
         this.addEventListener("ended", () =>
@@ -414,9 +418,12 @@ test("Spell Gallery plays casts and conditional resolutions through Playtest", a
   await expect.poll(() => shots(page)).toEqual([420]);
   await page.selectOption("#outcome", { label: "Target at full shield" });
   await expect.poll(() => shots(page)).toEqual([420, 420, 560]);
-  expect((await page.evaluate(() => window.audioProbe.phases)).at(-1)).toBe(
-    "1000",
+  const [, blade, guard] = await page.evaluate(() =>
+    window.audioProbe.phases.map(Number),
   );
+  expect(blade).toBe(0);
+  expect(guard).toBeGreaterThanOrEqual(315);
+  expect(guard).toBeLessThan(1000);
   await choose("Radiance");
   await expect.poll(() => shots(page)).toEqual([420, 420, 560, 880]);
   await expect
@@ -453,7 +460,7 @@ test("Spell Gallery cancels pending impacts and honors Sounds off", async ({
   await expect.poll(() => shots(page)).toEqual([1420]);
   await page.click("#spells");
   await page.selectOption("#speed", ".25");
-  await page.getByRole("button", { name: "Ashfall", exact: true }).click();
+  await page.getByRole("button", { name: "Ruin", exact: true }).click();
   await page.getByRole("button", { name: "Crush", exact: true }).click();
   await expect(page.locator("#audio-note")).toContainText("Visual only");
   await expect(page.locator("#pause")).toHaveText("Play", { timeout: 10000 });
@@ -632,3 +639,21 @@ for (const [spell, ms] of [
     },
   );
 }
+
+test("Animated blade and full block both play during the strike", async ({
+  page,
+}) => {
+  await observeAudio(page);
+  const hero = newHero("Test", "rhea");
+  const s = encounter(hero, "warden", 0);
+  Object.assign(s.fighters[0], spells.feint.cost);
+  s.fighters[1].statuses.aegis = 5;
+  await loadDuel(page, s, "speed=1");
+  await page.click("[data-spell=feint]");
+  await expect(page.locator("#board")).toHaveAttribute("data-turn", "2");
+  expect(await shots(page)).toEqual([420, 560]);
+  expect(await page.evaluate(() => window.audioProbe.effects)).toEqual([
+    "slash",
+    "slash",
+  ]);
+});

@@ -1,3 +1,4 @@
+import { spellTimeline } from "./spell-timing.js";
 import { castCue, waveCues, eventCue } from "./combat-cues.js";
 import { applyAtMenu, watchReleases } from "./updates.js";
 import { heroes } from "./classes.js";
@@ -904,6 +905,9 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
     await animate(event.board, [event], timing.shuffle, stamp);
     notice.remove();
   }
+  // Look ahead one pure engine step for conditional sounds. Commit it at
+  // the usual resolution point, even if the debugger pauses between them.
+  const staged = new WeakMap();
   async function resolve(single) {
     const stamp = epoch;
     busy = true;
@@ -912,7 +916,8 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
     let cause = "";
     while (s.phase === "resolve") {
       const before = s,
-        r = step(s),
+        preview = staged.get(s),
+        r = preview?.result ?? step(s),
         reward = r.events.find((e) => e.type === "reward"),
         gain = reward?.gain;
       const match = r.events.find((event) => event.type === "match");
@@ -950,8 +955,14 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
           (r.events.some((e) => e.extra) ? " · Extra turn" : "");
         $("#entries").prepend(li);
       }
-      for (const cue of waveCues(before, r)) void playCombatCue(cue);
+      staged.delete(before);
+      for (const cue of waveCues(before, r)) {
+        if (before.pending?.spell === "requiem" && cue === "cleanse") continue;
+        if (!preview?.played.has(cue)) void playCombatCue(cue);
+      }
       for (const event of r.events) {
+        if (event === preview?.block && preview.played.has("shield-block"))
+          continue;
         const cue = eventCue(event);
         if (cue) void playCombatCue(cue);
         if (!["eclipse", "rite", "burst"].includes(event.type)) continue;
@@ -979,7 +990,17 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
       if (r.state.phase === "over" && r.state.winner === 1)
         cause = defeatCause(before, r.events);
       for (const [name, actor] of aftermath(before, r.state, r.events)) {
-        await art.play(name, actor);
+        let released = false;
+        const release =
+          name === "clean"
+            ? spellTimeline(["cleanse"], (id) => {
+                released = true;
+                void playCombatCue(id);
+              })
+            : null;
+        await art.play(name, actor, null, null, release);
+        if (stamp === epoch && release && !released)
+          void playCombatCue("cleanse");
         if (epoch !== stamp) return;
       }
       const lost = before.fighters.map((f, i) => f.hp - r.state.fighters[i].hp);
@@ -1145,8 +1166,30 @@ function duel(params, tilesTexture, campaign, oneOffHero) {
     boardExtra = false;
     if (spell) {
       const cue = castCue(spell);
-      if (cue) void playCombatCue(cue);
-      await art.play(spell, s.actor, target, s.board);
+      if (motion() && !pause.checked) {
+        const result = step(r.state);
+        const effectIndex = result.events.findIndex((e) => e.type === "effect");
+        const block = result.events.find(
+          (e, i) => i < effectIndex && e.type === "block",
+        );
+        const ids = waveCues(r.state, result).filter(
+          (id) =>
+            id !== "metal-tap" && !(id === "cleanse" && spell === "requiem"),
+        );
+        if (cue) ids.unshift(cue);
+        if (block) ids.push("shield-block");
+        const played = new Set();
+        staged.set(r.state, { result, played, block });
+        const advance = spellTimeline(ids, (id) => {
+          played.add(id);
+          void playCombatCue(id);
+        });
+        await art.play(spell, s.actor, target, s.board, advance);
+        if (stamp === epoch && cue && !played.has(cue)) void playCombatCue(cue);
+      } else {
+        if (cue) void playCombatCue(cue);
+        await art.play(spell, s.actor, target, s.board);
+      }
     } else {
       playBoardCue("swap");
       await animate(s.board, r.events, timing.swap, stamp);

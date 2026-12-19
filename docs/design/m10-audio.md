@@ -75,3 +75,11 @@ The 4× oversampled renders cleared the 1 dB headroom target. Check perceived ba
 Open **Playtest → Spell Gallery** and choose **All spells**. The gallery uses the game's cast and resolution cues, sample gains and default effects mix. Compare Radiance with and without a debuff, or Sap with and without mana to drain. The standalone [gallery](../../Spell-Gallery.html) embeds the required WAVs and credits.
 
 For music, open **Playtest → Music sampler** from a running build. Choose the Hall or a biome and use **Preview loop join** to start two seconds before the loop point. See the [launch instructions](../../README.md#spell-and-music-previews) for a downloaded build.
+
+### Spell synchronization
+
+The gallery and combat advance the same cue timeline from drawn frames. A duel looks ahead one deterministic step to select sounds and commits the result at the usual point. Requiem in combat releases its cleanse in the separate follow-up visual. Reflection, skull, Ember and boss events retain their own resolution cues.
+
+At 1×, compare the blade swish against the opening slash and the shield clang against the blade burst (46%). Fireball and falling fire include their own flight and impact layers. Both start with the animation. The holy charge starts 400 ms ahead of beam contact (55%) to align its crest. A successful cleanse releases at 26%. Dark pull follows the first tendrils (16%), while collapse starts on contact (67%). The speed control leaves recordings at their original pitch and duration, so baked layers align best at 1×.
+
+On a fresh gallery load, compare the first play and Replay. Check phone speakers separately because browser audio analysis measures the rendered graph before hardware output.

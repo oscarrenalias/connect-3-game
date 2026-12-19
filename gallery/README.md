@@ -4,7 +4,7 @@ Download **Spell-Gallery.html** from the repository root with GitHub’s **Downl
 
 Choose **Effects** for 25 reusable studies or **All spells** for 46 catalogue entries, including the legacy Iron Spikes. Selecting a button plays the preview. Switch the caster, loop, replay, pause, adjust speed or drag the timeline. **Compare Eclipse** loads the existing boss animation and **Back to spell** returns to the previous selection.
 
-**Preview sound** starts with the game’s Sounds preference where available. Changing it here only affects the preview. Wind-ups play at the start and resolved sounds at the end. Switching, pausing and scrubbing stop playback. Resume continues to the next remaining cue. Use **Replay** to hear the opening again.
+**Preview sound** starts with the game’s Sounds preference where available. Changing it here only affects the preview. At normal speed, motion sounds follow the action and impacts follow contact. The first play holds frame zero while the selected sounds load. Speed controls change the visuals only, so use 1× to judge layered recordings. Switching, pausing and scrubbing stop playback. Resume continues to the next remaining cue. Use **Replay** to hear the opening again.
 
 Select a preview outcome for conditional sounds. For example, **Radiance** plays its strike alone or with a release when it removes poison. **Feint** adds a block only if the target’s shield holds. A rejected cast stays silent even though the gallery lets you inspect the animation. Spikes only make a tap on reflected damage in combat. Grave Toll, its curse trigger and Eclipse have no bell.
 

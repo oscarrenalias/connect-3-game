@@ -5,11 +5,14 @@ export function previewAudio(clips, status) {
   let context,
     samples,
     output,
-    ready,
+    preparing = false,
     epoch = 0;
+  const loaded = new Map();
   const active = new Set();
   function stop() {
     epoch++;
+    preparing = false;
+    loaded.clear();
     for (const source of active) source.stop();
     active.clear();
   }
@@ -18,9 +21,16 @@ export function previewAudio(clips, status) {
       status.textContent =
         "Sound unavailable. Check browser audio permissions and replay.";
   }
-  // Unlock from the selecting gesture, even for clips due after the last frame.
-  function arm(ids) {
+  // Resume on the gesture and decode in parallel before advancing frame zero.
+  async function arm(ids) {
     const stamp = epoch;
+    preparing = true;
+    const timeout = setTimeout(() => {
+      if (stamp === epoch) {
+        stop();
+        fail(epoch);
+      }
+    }, 1500);
     try {
       if (!context) {
         context = new (window.AudioContext || window.webkitAudioContext)();
@@ -29,21 +39,25 @@ export function previewAudio(clips, status) {
         output.gain.value = (masterGain * defaults.effects) / 100;
         output.connect(context.destination);
       }
-      ready = context.resume().catch(() => fail(stamp));
-      for (const id of ids) samples.load(id);
+      const [, ...buffers] = await Promise.all([
+        context.state === "running" ? undefined : context.resume(),
+        ...ids.map(samples.load),
+      ]);
+      if (stamp !== epoch) return;
+      ids.forEach((id, i) => loaded.set(id, buffers[i]));
     } catch {
       fail(stamp);
+    } finally {
+      clearTimeout(timeout);
+      if (stamp === epoch) preparing = false;
     }
   }
-  async function play(id) {
-    if (!samples) return;
-    const stamp = epoch;
-    const [buffer] = await Promise.all([samples.load(id), ready]);
-    if (stamp !== epoch) return;
-    if (!buffer || context.state !== "running") return fail(stamp);
+  function play(id) {
+    const buffer = loaded.get(id);
+    if (!buffer || context.state !== "running") return fail(epoch);
     const source = samples.play(output, id, buffer);
     active.add(source);
     source.addEventListener("ended", () => active.delete(source));
   }
-  return { arm, play, stop };
+  return { arm, play, stop, preparing: () => preparing };
 }

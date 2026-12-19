@@ -92,7 +92,7 @@ export function combatArt(panels, cells, speed) {
     root.hidden = true;
     delete root.dataset.effect;
   }
-  function play(name, actor, target = null, board = null) {
+  function play(name, actor, target = null, board = null, onFrame) {
     if (
       !+speed.value ||
       disabled ||
@@ -141,6 +141,7 @@ export function combatArt(panels, cells, speed) {
           done();
           return;
         }
+        onFrame?.(entry, t, Number(speed.value));
         requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);

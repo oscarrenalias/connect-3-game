@@ -1,6 +1,6 @@
 import { spellFamily } from "./spell-art.js";
 
-// Cast sounds precede the animation. Impacts and accents belong to a single resolved wave.
+// Cast cues are unconditional. The resolved wave selects outcome-dependent cues.
 export function castCue(spell) {
   return { fire: "fireball", slash: "blade-swish" }[spellFamily(spell)];
 }

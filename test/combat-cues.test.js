@@ -1,3 +1,4 @@
+import { cuePhase, spellTimeline } from "../src/spell-timing.js";
 import { expect, test } from "vitest";
 import { castCue, waveCues } from "../src/combat-cues.js";
 import { equip } from "../src/abilities.js";
@@ -35,4 +36,29 @@ test("utility layers require an actual change", () => {
   expect(resolve("flux")).toEqual(["mana-shimmer"]);
   expect(resolve("freeze")).toEqual([]);
   expect(resolve("cripple", false, 2)).toEqual(["mana-shimmer"]);
+});
+
+test("Spell audio follows the visible frame and compensates fixed sample lead-ins", () => {
+  const hits = [];
+  const tick = spellTimeline(["blade-swish", "shield-block"], (id) =>
+    hits.push(id),
+  );
+  const entry = ["slash", "", "", 620];
+  tick(entry, 0.08, 1);
+  expect(hits).toEqual(["blade-swish"]);
+  tick(entry, 0.46, 1);
+  tick(entry, 1, 1);
+  expect(hits).toEqual(["blade-swish", "shield-block"]);
+  for (const speed of [0.25, 1, 2]) {
+    const at = cuePhase("holy", "holy-strike", 850, speed);
+    expect(at).toBeCloseTo(Math.max(0, 0.55 - (400 * speed) / 850));
+    expect(cuePhase("holy", "cleanse", 850, speed)).toBe(0.26);
+    expect(cuePhase("void", "collapse", 810, speed)).toBe(0.67);
+    expect(cuePhase("dark", "dark-pull", 1050, speed)).toBe(0.16);
+    expect(cuePhase("ashfall", "falling-fire", 1050, speed)).toBe(0);
+  }
+  const resume = spellTimeline(hits, (id) => hits.push(id), 0.2);
+  resume(entry, 0.2, 1);
+  resume(entry, 1, 1);
+  expect(hits).toEqual(["blade-swish", "shield-block", "shield-block"]);
 });
