@@ -1,12 +1,49 @@
+import { marks, spellTimeline } from "../src/spell-timing.js";
+import { previewAudio } from "./sound.js";
 import { groups, all, byId, spellArt } from "../src/spell-art.js";
 import { spellStage } from "../src/spell-stage.js";
-const { art, catalog } = window.galleryData;
+const { art, catalog, previews, clips } = window.galleryData;
 const $ = (q) => document.querySelector(q);
 const stage = $("#stage"),
   canvas = $("canvas"),
   clock = $("#time"),
   pause = $("#pause"),
   caster = $("#caster");
+const sound = $("#sound"),
+  outcome = $("#outcome"),
+  note = $("#audio-note");
+const audio = previewAudio(clips, note);
+$("#music-link").hidden = location.protocol === "file:";
+try {
+  const saved = JSON.parse(localStorage.getItem("wardens-hall.audio.v1"));
+  sound.checked = !(saved?.muted || saved?.effects === 0);
+} catch {
+  /* Standalone files may not have storage access. */
+}
+let options, advance;
+function silence() {
+  audio.stop();
+  advance = undefined;
+}
+function describe() {
+  const { cast, end, note: reason } = options[outcome.selectedIndex];
+  const names = [cast, ...end]
+    .filter(Boolean)
+    .map((id) => id.replaceAll("-", " "));
+  note.textContent = !sound.checked
+    ? "Preview muted"
+    : reason || names.join(" + ") || "Visual only · no sound for this outcome";
+}
+function begin() {
+  silence();
+  describe();
+  if (!sound.checked) return;
+  const { cast, end } = options[outcome.selectedIndex];
+  const ids = [cast, ...end].filter(Boolean);
+  if (!ids.length) return;
+  audio.arm(ids);
+  advance = spellTimeline(ids, audio.play, position);
+}
 stage.style.backgroundImage = "url(" + art.sky + ")";
 $("#ally img").src = art.mara;
 $("#foe img").src = art.king;
@@ -72,10 +109,24 @@ function menu(mode) {
   }
   $("aside").scrollTop = 0;
 }
-$("#effects").onclick = () => menu("effects");
-$("#spells").onclick = () => menu("spells");
+$("#effects").onclick = () => {
+  halt();
+  menu("effects");
+};
+$("#spells").onclick = () => {
+  halt();
+  menu("spells");
+};
 function select(entry, start = true) {
+  silence();
   current = entry;
+  options = previews[entry[5] ?? "study-" + entry[0]];
+  outcome.replaceChildren(
+    ...options.map(({ label }) => new Option(label || "Normal cast")),
+  );
+  outcome.selectedIndex = 0;
+  outcome.hidden = options.length === 1;
+  describe();
   $("#title").textContent = entry[1];
   $("#family").textContent = entry[6] || "";
   $("#desc").textContent = entry[4];
@@ -97,6 +148,8 @@ $("#reference").onclick = () => {
   }
 };
 const fx = spellStage(stage, canvas, art.tiles, decorate, () => {
+  $("#loading").remove();
+  $("main").inert = false;
   $("#problem").hidden = false;
 });
 function decorate({
@@ -115,12 +168,12 @@ function decorate({
   const { sin } = Math;
   const cells = $("#grid").children;
   cells[26].style.backgroundPosition =
-    (100 * (kind === "raise" && t > 0.5 ? 4 : 3)) / 7 + "% center";
+    (100 * (kind === "raise" && t >= marks.tile ? 4 : 3)) / 7 + "% center";
   cells[27].style.backgroundPosition =
-    (100 * (kind === "ignite" && t > 0.5 ? 7 : 4)) / 7 + "% center";
+    (100 * (kind === "ignite" && t >= marks.tile ? 7 : 4)) / 7 + "% center";
   for (let i = 0; i < 8; i++) {
     const q = dir === 1 ? i : 7 - i,
-      arrival = 0.17 + (1 - pow(1 - (q + 0.5) / 8, 1 / 3)) * 0.7;
+      arrival = marks.sweep + (1 - pow(1 - (q + 0.5) / 8, 1 / 3)) * 0.7;
     cells[32 + i].style.opacity =
       kind === "row" ? 1 - ease((t - arrival) * 9) : 1;
   }
@@ -155,8 +208,15 @@ function update() {
   pause.textContent = playing ? "Pause" : t === 1 ? "Play" : "Resume";
   fx.draw(t, current, caster.selectedIndex === 1);
 }
-function step(now) {
+function step() {
   if (!playing) return;
+  if (audio.preparing()) {
+    frame = requestAnimationFrame(step);
+    return;
+  }
+  // A queued frame timestamp can predate audio readiness by an entire
+  // spell on a busy renderer. Start the clock when we actually draw.
+  const now = performance.now();
   if (previous)
     position += ((now - previous) * Number($("#speed").value)) / current[3];
   previous = now;
@@ -164,9 +224,15 @@ function step(now) {
     if (!$("#loop").checked) {
       position = 1;
       playing = false;
-    } else if (position > 1 + 350 / current[3]) position = 0;
+    } else if (position > 1 + 350 / current[3]) {
+      position = 0;
+      previous = 0;
+      begin();
+    }
   }
   update();
+  if (!audio.preparing())
+    advance?.(current, position, Number($("#speed").value));
   if (playing) frame = requestAnimationFrame(step);
 }
 function play(reset) {
@@ -179,22 +245,37 @@ function play(reset) {
   cancelAnimationFrame(frame);
   previous = 0;
   if (reset || position >= 1) position = 0;
+  begin();
   playing = true;
   update();
   frame = requestAnimationFrame(step);
 }
 $("#replay").onclick = () => play(true);
 caster.onchange = () => play(true);
+outcome.onchange = () => play(true);
+sound.onchange = () => {
+  silence();
+  describe();
+  if (sound.checked) play(true);
+};
+function halt() {
+  silence();
+  playing = false;
+  cancelAnimationFrame(frame);
+  pause.textContent = position >= 1 ? "Play" : "Resume";
+}
+window.addEventListener("pagehide", halt);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) halt();
+});
 pause.onclick = () => {
   if (playing) {
-    playing = false;
-    cancelAnimationFrame(frame);
+    halt();
     update();
   } else play(false);
 };
 clock.oninput = () => {
-  playing = false;
-  cancelAnimationFrame(frame);
+  halt();
   position = Number(clock.value) / 1000;
   update();
 };
@@ -212,3 +293,8 @@ select(current, false);
 resize();
 new ResizeObserver(resize).observe(stage);
 fx.skull.onload = update;
+
+// The HTML controls arrive ahead of the embedded art and audio bundle.
+// Don't accept a click until the handlers and first frame are ready.
+$("#loading").remove();
+$("main").inert = false;

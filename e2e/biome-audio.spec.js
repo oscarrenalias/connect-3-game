@@ -1,3 +1,5 @@
+import { pathToFileURL } from "node:url";
+import { resolve } from "node:path";
 import { test, expect } from "@playwright/test";
 import { spells } from "../src/abilities.js";
 import { generateMap } from "../src/gauntlet.js";
@@ -228,14 +230,23 @@ test.describe("Gauntlet music", () => {
   });
 });
 
-test("sampler crosses all six loop joins and plays Toll over the selected Keep track", async ({
+test("music sampler plays the Hall and crosses all six biome loop joins", async ({
   page,
 }) => {
   test.setTimeout(60000);
   await probeAudio(page);
-  await page.goto("/Audio-Sampler.html");
+  await page.goto("/?adventure=practice");
+  await page.getByRole("link", { name: "Music sampler" }).click();
+  await expect(page.getByRole("slider")).toHaveCount(1);
+  await expect(page.locator("#music-value")).toHaveText("52%");
+  await expect(
+    page.locator("#effects-level,#recordings,#sequences,#board"),
+  ).toHaveCount(0);
   const status = page.locator("#playback");
   const join = page.getByRole("button", { name: "Preview loop join" });
+  await page.getByRole("button", { name: "The Hall", exact: true }).click();
+  await expect(status).toHaveText("The Hall · looping");
+  await expect.poll(() => peak(page)).toBeGreaterThan(0.001);
   for (const [name, , duration] of scenes) {
     await page.getByRole("button", { name, exact: true }).click();
     await expect(status).toHaveText(name + " · looping");
@@ -247,21 +258,34 @@ test("sampler crosses all six loop joins and plays Toll over the selected Keep t
       .poll(() => page.evaluate(() => window.musicProbe.time()))
       .toBeGreaterThan(start + 2.06);
     await expect.poll(() => peak(page)).toBeGreaterThan(0.001);
-    if (name === "Ashen Village") {
-      const current = (await loops(page)).length;
-      await page.getByRole("button", { name: "Cascade", exact: true }).click();
-      await expect(status).toHaveText("Ashen Village · looping / Cascade");
-      await expect.poll(() => peak(page)).toBeGreaterThan(0.002);
-      await expect(status).toHaveText("Ashen Village · looping");
-      expect(await loops(page)).toHaveLength(current);
-    }
   }
-  const before = (await loops(page)).length;
-  await page.getByRole("button", { name: "Toll over music" }).click();
-  await expect(status).toHaveText("Obsidian Keep · looping / Toll over music");
-  await expect(status).toHaveText("Obsidian Keep · looping", {
-    timeout: 10000,
-  });
-  expect(await loops(page)).toHaveLength(before);
+  await page.click("#stop");
+  await expect(status).toHaveText("Stopped");
+  await expect
+    .poll(() => page.evaluate(() => window.musicProbe.active()))
+    .toBe(0);
   expect(await page.evaluate(() => window.musicProbe.maxVoices)).toBe(1);
+});
+
+test("music sampler gives local launch instructions and recovers from a missing track", async ({
+  page,
+}) => {
+  await probeAudio(page);
+  for (const file of ["Audio-Sampler.html", "dist/Audio-Sampler.html"]) {
+    await page.goto(pathToFileURL(resolve(file)).href);
+    await expect(page.locator("#launch")).toBeVisible();
+    await expect(page.locator("#playback")).toContainText("local file");
+    await expect(page.locator("[data-track]")).toHaveCount(7);
+    await expect(page.locator("#music button")).toBeDisabled();
+  }
+  await page.goto("/Audio-Sampler.html");
+  await page.route("**/music/keep.mp3", (r) => r.fulfill({ status: 404 }), {
+    times: 1,
+  });
+  const keep = page.getByRole("button", { name: "Obsidian Keep", exact: true });
+  await keep.click();
+  await expect(page.locator("#playback")).toContainText("Could not play");
+  await keep.click();
+  await expect(page.locator("#playback")).toHaveText("Obsidian Keep · looping");
+  await expect.poll(() => peak(page)).toBeGreaterThan(0.001);
 });

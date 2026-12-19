@@ -1,3 +1,5 @@
+import { examples } from "./outcomes.js";
+import { all, spellFamily } from "../src/spell-art.js";
 import { rolldown } from "rolldown";
 import { readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
@@ -25,11 +27,43 @@ const catalog = Object.entries(spells).map(([id, { name, description }]) => ({
   name,
   description,
 }));
+const previews = {};
+for (const [kind] of all) previews["study-" + kind] = examples(kind);
+for (const { id } of catalog) previews[id] = examples(spellFamily(id), id);
+const clips = {};
+for (const { cast, end } of Object.values(previews).flat()) {
+  for (const id of [cast, ...end]) {
+    if (!id || clips[id]) continue;
+    const wav = await readFile("public/sfx/" + id + ".wav");
+    clips[id] = "data:audio/wav;base64," + wav.toString("base64");
+  }
+}
+// Keep attribution in the standalone download even when the docs are offline.
+const doc = await readFile("docs/design/m10-audio.md", "utf8");
+const credits = doc
+  .split("\n")
+  .filter((line) => line.startsWith("| `") && line.includes(".wav`"))
+  .map(
+    (line) =>
+      "<li>" +
+      line
+        .split("|")
+        .slice(1, 5)
+        .join(" · ")
+        .replaceAll("`", "")
+        .replace(/\[([^\]]+)\]\((https:[^)]+)\)/g, '<a href="$2">$1</a>') +
+      "</li>",
+  )
+  .join("");
+for (const id of Object.keys(clips))
+  if (!credits.includes(id + ".wav")) throw Error("Missing credit for " + id);
 await writeFile(
   "Spell-Gallery.html",
-  html.replace(
-    "<!-- bundle -->",
-    () =>
-      `<!-- ${license} --><script>window.galleryData=${JSON.stringify({ art, catalog })};${output[0].code.replaceAll("</script", "<\\/script")}</script>`,
-  ),
+  html
+    .replace("<!-- credits -->", () => credits)
+    .replace(
+      "<!-- bundle -->",
+      () =>
+        `<!-- ${license} --><script>window.galleryData=${JSON.stringify({ art, catalog, previews, clips })};${output[0].code.replaceAll("</script", "<\\/script")}</script>`,
+    ),
 );

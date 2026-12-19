@@ -114,6 +114,10 @@ A failed live check flags the run after publication. Inspect the smoke logs and 
 - For a quick test choose [Full battle](https://renalias.net/connect-3-game/?practice=king) or [Watch Eclipse](https://renalias.net/connect-3-game/?practice=eclipse). Select a champion under [Hall saves](https://renalias.net/connect-3-game/?adventure=manage). Reload these shortcuts to restart.
 
 
-## Spell effects
+## Spell and music previews
 
-Open [Spell Gallery](https://renalias.net/connect-3-game/Spell-Gallery.html) from [`?playtest=1`](https://renalias.net/connect-3-game/?playtest=1) to compare spells, pause or scrub. Download the HTML for offline use. The gallery and combat share the renderer in `src/spell-stage.js` and the catalogue in `src/spell-art.js`. After changing those, regenerate the offline file using `npm run assets:build && node gallery/build.js`. Combat respects the speed selector and reduced motion.
+Open [Playtest](https://renalias.net/connect-3-game/?playtest=1) and choose **Spell Gallery** or **Music sampler**. The [gallery](gallery/README.md) pairs each spell animation with its game sounds. Choose **All spells**, select a spell, then use **Replay** or change the preview outcome. The standalone `Spell-Gallery.html` includes the audio and works offline.
+
+For a downloaded **playable-preview** artifact, extract the entire ZIP. From the directory containing `index.html`, run `python3 -m http.server 8000 --bind 127.0.0.1`. Open [Playtest](http://127.0.0.1:8000/?playtest=1), [Spell Gallery](http://127.0.0.1:8000/Spell-Gallery.html) or [Music sampler](http://127.0.0.1:8000/Audio-Sampler.html). The music page needs HTTP and the accompanying assets and music directories. Opening it from disk can block the module imports.
+
+From a checkout use `npm ci` and `npm run dev`. The gallery shares the renderer, catalogue, game outcomes and audio routing. Regenerate the standalone file after changing them or the audio assets and credits with `npm run assets:build && node gallery/build.js`.

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Synchronized Spell Gallery and combat sounds to motion, contact and release. First play prepares the selected sounds before the gallery advances.
+- Spell Gallery now previews combat sounds offline and shows conditional outcomes. Playtest links to the music-only sampler, with launch instructions for downloaded builds.
+
+- Added spell sounds for blade, holy, dark, fire, poison, cleanse, board and mana effects, plus quieter Raise, ignition and Iron Spikes accents (#143). Replays and combat rules are unchanged.
+
 - Moved the bell from the Hollow King’s Eclipse to Bell Keeper’s Toll (#141).
 
 - The board now highlights a legal swap after 10 seconds of inactivity on your turn, down from 35 seconds (#137).

@@ -92,7 +92,7 @@ export function combatArt(panels, cells, speed) {
     root.hidden = true;
     delete root.dataset.effect;
   }
-  function play(name, actor, target = null, board = null) {
+  function play(name, actor, target = null, board = null, onFrame) {
     if (
       !+speed.value ||
       disabled ||
@@ -122,8 +122,10 @@ export function combatArt(panels, cells, speed) {
     const duration = entry[3];
     return new Promise((done) => {
       let start;
-      function tick(now) {
+      function tick() {
         if (token !== serial) return done();
+        // A queued frame timestamp can precede first draw during WebGL startup.
+        const now = performance.now();
         start ??= now;
         const t = Math.min(1, ((now - start) * Number(speed.value)) / duration);
         if (t >= 1 || !+speed.value) {
@@ -141,6 +143,7 @@ export function combatArt(panels, cells, speed) {
           done();
           return;
         }
+        onFrame?.(entry, t, Number(speed.value));
         requestAnimationFrame(tick);
       }
       requestAnimationFrame(tick);
