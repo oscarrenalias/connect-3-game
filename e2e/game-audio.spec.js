@@ -416,6 +416,22 @@ test("Spell Gallery plays casts and conditional resolutions through Playtest", a
   await expect(page.locator("#library button")).toHaveCount(46);
   await choose("Feint");
   await expect.poll(() => shots(page)).toEqual([420]);
+  await page.evaluate(() => {
+    const clock = document.querySelector("#time");
+    const value = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      "value",
+    );
+    window.audioProbe.frames = [];
+    Object.defineProperty(clock, "value", {
+      ...value,
+      set(t) {
+        if (t === 0) window.audioProbe.frames.length = 0;
+        window.audioProbe.frames.push(t);
+        value.set.call(this, t);
+      },
+    });
+  });
   await page.selectOption("#outcome", { label: "Target at full shield" });
   await expect.poll(() => shots(page)).toEqual([420, 420, 560]);
   const [, blade, guard] = await page.evaluate(() =>
@@ -423,7 +439,10 @@ test("Spell Gallery plays casts and conditional resolutions through Playtest", a
   );
   expect(blade).toBe(0);
   expect(guard).toBeGreaterThanOrEqual(315);
-  expect(guard).toBeLessThan(1000);
+  // The first frame after the wind-up can be the last on a busy GPU.
+  // Check the first drawn crossing. Allow rounding to the nearest 0.1%.
+  const frames = await page.evaluate(() => window.audioProbe.frames);
+  expect(guard).toBeLessThanOrEqual(frames.find((t) => t >= 316) ?? 315);
   await choose("Radiance");
   await expect.poll(() => shots(page)).toEqual([420, 420, 560, 880]);
   await expect
@@ -449,6 +468,8 @@ test("Gallery Replay survives a stale first frame timestamp", async ({
   page,
 }) => {
   await observeAudio(page);
+  const time = new Date("2026-01-01T00:00:00Z");
+  await page.clock.install({ time });
   await page.goto("/Spell-Gallery.html");
   await page.click("#spells");
   await page.selectOption("#speed", "2");
@@ -456,6 +477,7 @@ test("Gallery Replay survives a stale first frame timestamp", async ({
   await page.selectOption("#outcome", { label: "Target at full shield" });
   await expect(page.locator("#pause")).toHaveText("Play");
   const count = (await shots(page)).length;
+  await page.clock.pauseAt(new Date(+time + 60000));
   // Reproduce a delayed compositor timestamp. Keep the real frame callback,
   // animation, sample decoding and Web Audio graph.
   await page.evaluate(() => {
@@ -469,6 +491,18 @@ test("Gallery Replay survives a stale first frame timestamp", async ({
       });
   });
   await page.click("#replay");
+  await expect
+    .poll(async () => {
+      await page.clock.fastForward(16);
+      return (await shots(page)).slice(count);
+    })
+    .toEqual([420]);
+  // At 2× the 620 ms slash hits at 143 ms. The clang leads by 45 ms.
+  await page.clock.fastForward(80);
+  expect((await shots(page)).slice(count)).toEqual([420]);
+  await page.clock.fastForward(40);
+  expect((await shots(page)).slice(count)).toEqual([420, 560]);
+  await page.clock.fastForward(200);
   await expect(page.locator("#pause")).toHaveText("Play");
   expect((await shots(page)).slice(count)).toEqual([420, 560]);
   const [blade, block] = await page.evaluate(() =>
@@ -476,7 +510,7 @@ test("Gallery Replay survives a stale first frame timestamp", async ({
   );
   expect(blade).toBe(0);
   expect(block).toBeGreaterThanOrEqual(315);
-  expect(block).toBeLessThan(1000);
+  expect(block).toBeLessThan(460);
 });
 
 test("Spell Gallery cancels pending impacts and honors Sounds off", async ({
